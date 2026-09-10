@@ -41,7 +41,7 @@ const DESKTOP_LATEST = {
 /// points at it. When the app reaches Google Play, this one line changes and
 /// every button in the extension and on the site follows.
 const ANDROID_LATEST = {
-  version: '1.8.1',
+  version: '1.9.0',
   url: 'https://github.com/mjandreas125/subtitle-notes/releases/latest/download/SubtitleNotes.apk',
   // What it is, so a page can warn about installing outside a store.
   source: 'github',
