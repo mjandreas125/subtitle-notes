@@ -266,6 +266,7 @@ function translatePage() {
 function paintSettings() {
   view('capture').textContent = snHotkeyLabel(settings.hotkey);
   view('subtitles').checked = settings.subtitles !== false;
+  view('selectionButton').checked = settings.selectionButton !== false;
   view('pauseVideo').checked = settings.pauseVideo !== false;
   view('speak').checked = Boolean(settings.speak);
   view('compactCard').checked = settings.compactCard !== false;
@@ -332,6 +333,7 @@ view('resetKey').addEventListener('click', async () => {
 });
 
 view('subtitles').addEventListener('change', (event) => store({ subtitles: event.target.checked }));
+view('selectionButton').addEventListener('change', (event) => store({ selectionButton: event.target.checked }));
 view('pauseVideo').addEventListener('change', (event) => store({ pauseVideo: event.target.checked }));
 view('speak').addEventListener('change', (event) => store({ speak: event.target.checked }));
 view('compactCard').addEventListener('change', (event) => store({ compactCard: event.target.checked }));

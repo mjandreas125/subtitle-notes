@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Bu sitede Subtitle Notes devreye girmiyor - istediğiniz gibi."
+  },
+  "optPick": {
+    "message": "Seçimin yanında bir düğme"
+  },
+  "optPickHelp": {
+    "message": "Bir şey seçtiğinde yanında küçük bir işaret belirir. Ona tıkla, cümle okunur - tuş basılı tutmaya gerek yok."
   }
 }

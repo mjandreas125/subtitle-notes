@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Sellel saidil Subtitle Notes ei tööta - nii sa palusid."
+  },
+  "optPick": {
+    "message": "Nupp valiku kõrval"
+  },
+  "optPickHelp": {
+    "message": "Vali midagi ja selle kõrvale ilmub väike märk. Vajuta seda ja rida loetakse - klahve pole vaja all hoida."
   }
 }

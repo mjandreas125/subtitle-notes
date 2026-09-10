@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "O Subtitle Notes fica fora deste site, como você pediu."
+  },
+  "optPick": {
+    "message": "Um botão ao lado da seleção"
+  },
+  "optPickHelp": {
+    "message": "Selecione qualquer coisa e uma pequena marca aparece ao lado. Clique nela e a frase é lida, sem segurar teclas."
   }
 }

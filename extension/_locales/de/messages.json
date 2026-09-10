@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Auf dieser Seite hält sich Subtitle Notes heraus, wie gewünscht."
+  },
+  "optPick": {
+    "message": "Schaltfläche neben der Markierung"
+  },
+  "optPickHelp": {
+    "message": "Markiere etwas, und daneben erscheint ein kleines Zeichen. Ein Klick darauf liest die Zeile - ohne Tasten zu halten."
   }
 }

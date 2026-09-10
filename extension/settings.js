@@ -67,6 +67,13 @@ const SN_DEFAULTS = {
   /// sentence to see what it means should not quietly fill the library with
   /// whole subtitles. Someone who does want that can say so.
   spaceSaves: false,
+  /// A button by the selection, for people who would rather not hold keys.
+  ///
+  /// Highlight anything and a small mark appears at the end of it; click it
+  /// and the line is read. Nothing is sent anywhere until that click - the
+  /// button is drawn from what the browser already knows about the selection,
+  /// and highlighting alone still costs nothing.
+  selectionButton: true,
 };
 
 function snMatchesHotkey(event, hotkey) {

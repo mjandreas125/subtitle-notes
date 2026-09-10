@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Subtitle Notes håller sig borta från den här webbplatsen, som du bad om."
+  },
+  "optPick": {
+    "message": "En knapp bredvid markeringen"
+  },
+  "optPickHelp": {
+    "message": "Markera något så dyker ett litet märke upp bredvid. Klicka på det så läses repliken - utan att hålla ned tangenter."
   }
 }

@@ -37,6 +37,26 @@
          somewhere else; a reading panel should sit quietly on the page it is
          explaining. */
       :host { all: initial; }
+
+      /* The mark that appears at the end of a selection. Small enough to be
+         ignored, close enough to be obvious, and it never covers the words it
+         belongs to: it sits after the end of the selection, not on it. */
+      .pick {
+        position: fixed; display: grid; place-items: center;
+        width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px;
+        background: var(--accent, #1e7a4c); color: #fff; cursor: pointer;
+        box-shadow: 0 2px 6px rgb(0 0 0 / .18), 0 8px 20px -10px rgb(0 0 0 / .45);
+        opacity: 0; transform: scale(.82);
+        transition: opacity .13s ease, transform .13s cubic-bezier(.2, .8, .3, 1);
+      }
+      .pick[data-on="1"] { opacity: 1; transform: scale(1); }
+      .pick:hover { filter: brightness(1.08); }
+      .pick:active { transform: scale(.94); }
+      .pick svg { display: block; }
+      @media (prefers-reduced-motion: reduce) {
+        .pick { transition: opacity .13s ease; transform: none; }
+        .pick[data-on="1"] { transform: none; }
+      }
       * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       .layer { position: fixed; top: 0; left: 0;
         --paper: #faf8f4; --ink: #14201c; --soft: #6b7a74; --hair: #e2ddd3;
@@ -709,19 +729,80 @@
     return { text, rect, context: sentenceAround(selection, text) };
   }
 
+  /* ---- the button by the selection ------------------------------------ */
+
+  const pick = document.createElement('button');
+  pick.className = 'pick';
+  pick.type = 'button';
+  pick.setAttribute('aria-label', 'Subtitle Notes');
+  pick.innerHTML =
+    '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">'
+    + '<rect x="3.5" y="5" width="17" height="14" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/>'
+    + '<rect x="6.6" y="9.2" width="10.8" height="1.9" rx=".95" fill="currentColor"/>'
+    + '<rect x="6.6" y="13.1" width="5.4" height="1.9" rx=".95" fill="currentColor"/></svg>';
+  root.appendChild(pick);
+
+  let pending = null;
+
+  function hidePick() {
+    pending = null;
+    delete pick.dataset.on;
+    // Out of the way as well as invisible, so it cannot take a click while
+    // it is fading.
+    pick.style.left = '-999px';
+  }
+
+  function showPick(found) {
+    pending = found;
+    const gap = 8;
+    const size = 30;
+    // After the end of the selection, and inside the window: a button that
+    // hangs off the edge of the screen is a button nobody can press.
+    let left = Math.min(found.rect.right + gap, window.innerWidth - size - 6);
+    let top = found.rect.bottom + gap;
+    if (top + size > window.innerHeight - 6) top = found.rect.top - size - gap;
+    pick.style.left = Math.max(6, left) + 'px';
+    pick.style.top = Math.max(6, top) + 'px';
+    pick.dataset.on = '1';
+  }
+
+  pick.addEventListener('mousedown', (event) => {
+    // The page must not lose the selection to this click before we read it.
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  pick.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const found = pending;
+    hidePick();
+    if (found) saveNow(found.rect, found.text, found.context, snMediaInfo());
+  });
+
+  // It follows nothing: a selection that scrolls away takes its button with it.
+  addEventListener('scroll', hidePick, { passive: true, capture: true });
+  addEventListener('resize', hidePick, { passive: true });
+
   document.addEventListener('mouseup', (event) => {
     if (asleep || event.target === host) return;
     // Let the click that dismisses the panel finish before reading the selection.
     setTimeout(() => {
       const found = currentSelection();
       if (!found) {
+        hidePick();
         if (panel?.classList.contains('chip')) close();
         return;
       }
       const instant = snMatchesHotkey(event, settings.hotkey);
       // A plain browser selection belongs to the page. Reading, saving and
-      // network requests begin only with the configured Ctrl+Alt shortcut.
-      if (instant) saveNow(found.rect, found.text, found.context, snMediaInfo());
+      // network requests begin only with the shortcut - or with a deliberate
+      // click on the button, for people who would rather not hold keys.
+      if (instant) {
+        hidePick();
+        saveNow(found.rect, found.text, found.context, snMediaInfo());
+        return;
+      }
+      if (settings.selectionButton && !snInField(event.target)) showPick(found);
     }, 10);
   });
 
@@ -735,8 +816,12 @@
     // ever tidying up.
     if (event.key === 'Escape') {
       window.getSelection()?.removeAllRanges();
+      hidePick();
       return close();
     }
+    // Any typing dismisses it: a mark hovering beside a text field while
+    // somebody writes is in the way, whatever it offers.
+    if (event.key.length === 1 || event.key === 'Backspace') hidePick();
     if (asleep || !armed) return;
     if (!snMatchesHotkey(event, settings.hotkey)) return;
     const found = currentSelection();
@@ -749,8 +834,19 @@
     armed = true;
   });
 
+  /// Typing surfaces are somebody else's: a button that offers to translate
+  /// what you are writing is noise, and on a password field it is worse.
+  function snInField(node) {
+    const el = node && node.nodeType === 1 ? node : node?.parentElement;
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  }
+
   document.addEventListener('mousedown', (event) => {
     if (event.target === host) return;
+    hidePick();
     // Picking the next word out of a subtitle should not count as dismissing
     // the answer to the last one: the card is replaced a moment later anyway,
     // and closing it here made it flash away on every click in the player.

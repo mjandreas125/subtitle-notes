@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Subtitle Notes no actúa en este sitio, como pediste."
+  },
+  "optPick": {
+    "message": "Un botón junto a la selección"
+  },
+  "optPickHelp": {
+    "message": "Selecciona cualquier cosa y aparecerá una pequeña marca al lado. Púlsala y se lee la frase, sin mantener teclas."
   }
 }

@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Na tej stronie Subtitle Notes się nie włącza - tak ustawiłeś."
+  },
+  "optPick": {
+    "message": "Przycisk obok zaznaczenia"
+  },
+  "optPickHelp": {
+    "message": "Zaznacz cokolwiek, a obok pojawi się mały znak. Kliknij go, a zdanie zostanie odczytane - bez przytrzymywania klawiszy."
   }
 }

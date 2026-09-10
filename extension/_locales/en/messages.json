@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Subtitle Notes stays off this site, as you asked."
+  },
+  "optPick": {
+    "message": "A button by the selection"
+  },
+  "optPickHelp": {
+    "message": "Highlight anything and a small mark appears beside it. Click it and the line is read - no keys held."
   }
 }

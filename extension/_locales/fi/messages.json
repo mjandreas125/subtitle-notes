@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Subtitle Notes pysyy poissa tältä sivustolta, kuten pyysit."
+  },
+  "optPick": {
+    "message": "Painike valinnan vieressä"
+  },
+  "optPickHelp": {
+    "message": "Maalaa mitä tahansa, niin viereen ilmestyy pieni merkki. Napsauta sitä, niin rivi luetaan - näppäimiä ei tarvitse pitää pohjassa."
   }
 }

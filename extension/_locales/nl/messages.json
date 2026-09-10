@@ -373,5 +373,11 @@
   },
   "pageOff": {
     "message": "Subtitle Notes blijft van deze site af, zoals gevraagd."
+  },
+  "optPick": {
+    "message": "Een knop naast de selectie"
+  },
+  "optPickHelp": {
+    "message": "Selecteer iets en er verschijnt een klein teken ernaast. Klik erop en de zin wordt gelezen - zonder toetsen ingedrukt te houden."
   }
 }
