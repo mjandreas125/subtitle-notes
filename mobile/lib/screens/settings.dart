@@ -46,6 +46,60 @@ class _SettingsTabState extends State<SettingsTab> {
   bool _widgetBusy = false;
   bool _deleteBusy = false;
   bool _languageBusy = false;
+  bool _keyBusy = false;
+  Usage? _usage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsage();
+  }
+
+  /// Quiet on failure. A phone out of signal should show the plan it last
+  /// knew about, not an error where a number belongs.
+  Future<void> _loadUsage() async {
+    try {
+      final value = await widget.api.usage();
+      if (mounted) setState(() => _usage = value);
+    } on Object {
+      // Nothing to say. The section falls back to the profile.
+    }
+  }
+
+  Future<void> _askForKey() async {
+    final chosen = await showDialog<_KeyEntry>(
+      context: context,
+      builder: (_) => _KeyDialog(
+        provider: widget.profile?.ownKeyProvider ?? 'openai',
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _keyBusy = true);
+    try {
+      widget.onProfileChanged(
+        await widget.api.setAiKey(provider: chosen.provider, key: chosen.key),
+      );
+      await _loadUsage();
+      if (mounted) _toast(context.t('The key is in place.'));
+    } on ApiException catch (error) {
+      _toast(error.message, error: true);
+    } finally {
+      if (mounted) setState(() => _keyBusy = false);
+    }
+  }
+
+  Future<void> _removeKey() async {
+    setState(() => _keyBusy = true);
+    try {
+      widget.onProfileChanged(await widget.api.clearAiKey());
+      await _loadUsage();
+      if (mounted) _toast(context.t('The key is gone.'));
+    } on ApiException catch (error) {
+      _toast(error.message, error: true);
+    } finally {
+      if (mounted) setState(() => _keyBusy = false);
+    }
+  }
 
   void _apply(AppSettings value) => widget.onSettingsChanged(value);
 
@@ -179,6 +233,115 @@ class _SettingsTabState extends State<SettingsTab> {
     // The account is gone, so the session it belonged to is meaningless.
     await widget.onSignOut();
   }
+
+  /// What this account is allowed, and the one lever a reader has over it.
+  /// Deliberately near the top: somebody who wonders why a word came back
+  /// thinner than usual should find the answer before the wallpaper switch.
+  Widget _proSection(BuildContext context) {
+    final c = context.c;
+    final profile = widget.profile;
+    final usage = _usage;
+    final provider = profile?.ownKeyProvider;
+    final onOwnKey = provider != null && provider.isNotEmpty;
+    final pro = profile?.isPro ?? usage?.plan == 'pro';
+    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 25;
+    final spent = usage?.smart ?? 0;
+
+    return _Section(
+      title: 'Subtitle Notes Pro',
+      icon: Icons.auto_awesome_rounded,
+      color: pro ? c.amber : c.green,
+      children: [
+        Row(
+          children: [
+            Pill(
+              label: pro ? 'Pro' : context.t('Free'),
+              icon: pro
+                  ? Icons.workspace_premium_rounded
+                  : Icons.eco_outlined,
+              color: pro ? c.onAmber : c.ink2,
+              background: pro ? c.amber : null,
+              dense: true,
+            ),
+            if (pro && profile?.planUntil != null) ...[
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text(
+                  '${context.t('Works until')}: ${_day(profile!.planUntil!)}',
+                  style: font(size: 13, weight: 700, color: c.ink2),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpace.md),
+        Text(
+          pro
+              ? context.t('No daily ceiling, and the slower, closer reading whenever a line needs it.')
+              : onOwnKey
+              ? context.t('You are reading on your own key, so nothing here is counted.')
+              : context.t('Twenty-five readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.'),
+          style: font(size: 14, weight: 600, color: c.ink2, height: 1.5),
+        ),
+        if (!pro && !onOwnKey && usage != null) ...[
+          const SizedBox(height: AppSpace.md),
+          ProgressTrack(
+            value: perDay == 0 ? 0 : spent / perDay,
+            color: spent >= perDay ? c.amber : c.green,
+            height: 10,
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            '${context.t('Read today')}: $spent / $perDay',
+            style: font(size: 13, weight: 700, color: c.ink3),
+          ),
+        ],
+        const SizedBox(height: AppSpace.lg),
+        Text(
+          context.t('Your own key'),
+          style: font(size: 14, weight: 800, color: c.ink),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          onOwnKey
+              ? '${_providerName(provider)} · ${profile?.ownKeyHint ?? ''}'
+              : context.t('A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.'),
+          style: font(size: 13, weight: 600, color: c.ink2, height: 1.5),
+        ),
+        const SizedBox(height: AppSpace.md),
+        PushButton(
+          label: onOwnKey
+              ? context.t('Replace the key')
+              : context.t('Use my own key'),
+          icon: Icons.key_rounded,
+          tone: PushTone.neutral,
+          loading: _keyBusy,
+          onPressed: _askForKey,
+        ),
+        if (onOwnKey) ...[
+          const SizedBox(height: AppSpace.sm),
+          PushButton(
+            label: context.t('Remove the key'),
+            icon: Icons.link_off_rounded,
+            tone: PushTone.ghost,
+            loading: _keyBusy,
+            onPressed: _removeKey,
+          ),
+        ],
+      ],
+    );
+  }
+
+  static String _day(DateTime value) =>
+      '${value.day.toString().padLeft(2, '0')}.'
+      '${value.month.toString().padLeft(2, '0')}.${value.year}';
+
+  static String _providerName(String id) => const {
+    'openai': 'OpenAI',
+    'anthropic': 'Anthropic',
+    'gemini': 'Google Gemini',
+    'openrouter': 'OpenRouter',
+  }[id] ?? id;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +482,8 @@ class _SettingsTabState extends State<SettingsTab> {
                   ),
                 ],
               ),
+
+              _proSection(context),
 
               _Section(
                 title: context.t('Friends'),
@@ -642,6 +807,114 @@ class _Metric extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What the dialog hands back: which service the key is for, and the key.
+class _KeyEntry {
+  const _KeyEntry(this.provider, this.key);
+  final String provider, key;
+}
+
+/// One field and four services. The key is never echoed back into this field
+/// on a second visit - a key already in place is replaced, not edited, which
+/// is also why nothing here ever has to read one back off the server.
+class _KeyDialog extends StatefulWidget {
+  const _KeyDialog({required this.provider});
+  final String provider;
+
+  @override
+  State<_KeyDialog> createState() => _KeyDialogState();
+}
+
+class _KeyDialogState extends State<_KeyDialog> {
+  static const _providers = <String, String>{
+    'openai': 'OpenAI',
+    'anthropic': 'Anthropic',
+    'gemini': 'Google Gemini',
+    'openrouter': 'OpenRouter',
+  };
+
+  late String _provider = _providers.containsKey(widget.provider)
+      ? widget.provider
+      : 'openai';
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final key = _field.text.trim();
+    if (key.length < 16) return;
+    Navigator.pop(context, _KeyEntry(_provider, key));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return AlertDialog(
+      backgroundColor: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.panelR),
+      title: Text(
+        context.t('Your own key'),
+        style: font(size: 19, weight: 800, color: c.ink),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: _providers.entries
+                .map(
+                  (entry) => Squish(
+                    onTap: () => setState(() => _provider = entry.key),
+                    child: Pill(
+                      label: entry.value,
+                      color: _provider == entry.key ? c.onGreen : c.ink2,
+                      background: _provider == entry.key ? c.green : null,
+                      dense: true,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: AppSpace.md),
+          TextField(
+            controller: _field,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: font(size: 15, weight: 600, color: c.ink),
+            decoration: InputDecoration(
+              hintText: context.t('Paste the key'),
+              hintStyle: font(size: 15, weight: 600, color: c.ink3),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            context.t('Cancel'),
+            style: font(size: 15, weight: 700, color: c.ink3),
+          ),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(
+            context.t('Save'),
+            style: font(size: 15, weight: 800, color: c.green),
+          ),
+        ),
+      ],
     );
   }
 }

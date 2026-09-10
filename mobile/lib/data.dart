@@ -264,6 +264,11 @@ class Profile {
     required this.friendCount,
     required this.followerCount,
     required this.language,
+    required this.plan,
+    required this.planUntil,
+    required this.ownKeyProvider,
+    required this.ownKeyHint,
+    required this.smartPerDay,
   });
 
   final String id, email, displayName;
@@ -274,6 +279,25 @@ class Profile {
   /// The language new cards are explained in. Already saved cards keep the
   /// language they were written in.
   final String language;
+
+  /// 'pro' while the subscription is paid up, 'free' otherwise. Only the
+  /// server ever decides this - nothing in the app can promote itself, and a
+  /// phone with no network shows what it was last told rather than guessing.
+  final String plan;
+  final DateTime? planUntil;
+
+  /// Which service the reader's own key is for, and its last few characters.
+  /// The key itself is sealed on the server and never comes back, so there is
+  /// nothing here worth stealing off a phone.
+  final String? ownKeyProvider;
+  final String? ownKeyHint;
+
+  /// The free ceiling, as the server counts it. Read from the server rather
+  /// than written here, so the number in the app can never disagree with the
+  /// number that is actually enforced.
+  final int smartPerDay;
+
+  bool get isPro => plan == 'pro';
 
   /// What other people see. Falls back to the Google name until a nickname is
   /// chosen, so nobody ever appears as a blank row.
@@ -298,6 +322,45 @@ class Profile {
     language: (json['language'] as String?)?.trim().isNotEmpty == true
         ? json['language'] as String
         : 'ru',
+    plan: (json['plan'] as String?) == 'pro' ? 'pro' : 'free',
+    planUntil: DateTime.tryParse(
+      (json['plan_until'] as String?) ?? '',
+    )?.toLocal(),
+    ownKeyProvider:
+        (json['own_key'] as Map<String, dynamic>?)?['provider'] as String?,
+    ownKeyHint: (json['own_key'] as Map<String, dynamic>?)?['hint'] as String?,
+    smartPerDay:
+        (json['limits'] as Map<String, dynamic>?)?['smart_per_day'] as int? ??
+        25,
+  );
+}
+
+/// What today has cost so far. Its own request on purpose: a screen that
+/// wants nothing but the number should not have to fetch a whole profile for
+/// it, and the number changes far more often than the profile does.
+class Usage {
+  const Usage({
+    required this.plan,
+    required this.smart,
+    required this.perDay,
+    required this.ownKey,
+  });
+
+  final String plan;
+  final int smart;
+  final int perDay;
+  final String? ownKey;
+
+  /// A paid account and an account reading on its own key both sit above the
+  /// ceiling - the ceiling exists to cap what this service pays for.
+  bool get unlimited => plan == 'pro' || ownKey != null;
+  int get left => unlimited ? -1 : (perDay - smart).clamp(0, perDay);
+
+  factory Usage.fromJson(Map<String, dynamic> json) => Usage(
+    plan: (json['plan'] as String?) == 'pro' ? 'pro' : 'free',
+    smart: json['smart'] as int? ?? 0,
+    perDay: json['smart_per_day'] as int? ?? 25,
+    ownKey: json['own_key'] as String?,
   );
 }
 
@@ -789,6 +852,39 @@ class SyncApi {
       throw _fail(body, response.statusCode);
     }
     return Profile.fromJson(body);
+  }
+
+  Future<Usage> usage() async => Usage.fromJson(await _get('/usage'));
+
+  /// Hands over a key the reader owns. It is sealed on the server the moment
+  /// it arrives and never comes back - what returns is the service it belongs
+  /// to and its last few characters, which is all a person needs to recognise
+  /// which key is in place.
+  Future<Profile> setAiKey({
+    required String provider,
+    required String key,
+  }) async {
+    final response = await http
+        .put(
+          _uri('/ai-key'),
+          headers: _headers,
+          body: jsonEncode({'provider': provider, 'key': key}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+    return me();
+  }
+
+  Future<Profile> clearAiKey() async {
+    final response = await http
+        .delete(_uri('/ai-key'), headers: _headers)
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+    return me();
   }
 
   Future<List<Person>> searchPeople(String query) async =>

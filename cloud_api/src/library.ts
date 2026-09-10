@@ -392,7 +392,7 @@ export const libraryPage = (lang: string, clientId: string) => {
   :root { --gutter: max(20px, calc((100vw - 1120px) / 2 + 20px)) }
   [hidden] { display:none!important }
 
-  header { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:14px;
+  header { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:18px;
            padding:12px var(--gutter); border-bottom:1px solid var(--hair);
            background:color-mix(in srgb,var(--paper) 92%,transparent); backdrop-filter:blur(12px) }
   .mark { display:grid; place-items:center; width:34px; height:34px; border-radius:10px;
@@ -495,9 +495,27 @@ export const libraryPage = (lang: string, clientId: string) => {
   /* Every view is at least this tall, so the page does not shrink under
      the pointer when a short one is chosen. */
   main { width:min(1120px,100%); margin:0 auto; padding:24px 20px 56px; min-height:72dvh }
+  /* The search sits in the bar, takes the space that was empty, and holds a
+     hint of the key that focuses it - the shortcut is discoverable rather than
+     documented. It grows on focus, which is the only movement in this bar. */
+  .find { flex:1 1 auto; max-width:440px; margin:0 auto; display:flex; align-items:center; gap:9px;
+          height:38px; padding:0 12px; border:1px solid var(--hair); border-radius:11px;
+          background:var(--card); color:var(--soft);
+          transition:border-color .18s ease, box-shadow .18s ease, max-width .22s cubic-bezier(.2,.7,.3,1) }
+  .find:focus-within { max-width:560px; border-color:var(--accent);
+                       box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent) }
+  .find svg { flex:0 0 auto }
+  .find input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--ink);
+                font-size:14px }
+  .find input::placeholder { color:var(--soft) }
+  .find kbd { flex:0 0 auto; display:grid; place-items:center; width:19px; height:19px;
+              border:1px solid var(--hair); border-radius:5px; background:var(--wash);
+              color:var(--soft); font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace }
+  .find:focus-within kbd { opacity:0 }
+  @media (max-width: 720px) { .find { display:none } }
+  @media (prefers-reduced-motion: reduce) { .find { transition:border-color .18s ease } }
+
   .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px }
-  .toolbar input { flex:1; min-width:200px; padding:10px 13px; border:1px solid var(--hair);
-                   border-radius:10px; color:var(--ink); background:var(--card); outline-color:var(--accent) }
   .chips { display:flex; gap:6px }
   .chip { padding:8px 13px; border:1px solid var(--hair); border-radius:999px; background:transparent;
           color:var(--soft); font-weight:700; font-size:13.5px; cursor:pointer;
@@ -619,7 +637,14 @@ export const libraryPage = (lang: string, clientId: string) => {
 <header>
   <div class="mark">▤</div>
   <div><h1>Subtitle Notes</h1><div id="count" class="count"></div></div>
-  <div class="spacer"></div>
+  <div class="find" id="find" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20"/>
+    </svg>
+    <input id="search" type="search" autocomplete="off">
+    <kbd id="slash">/</kbd>
+  </div>
   <a id="pro" class="pro" hidden></a>
   <button id="gear" class="icon" hidden aria-label="Settings" title="Settings">
     <!-- A cog built from circles: the teeth are a thick dashed rim, the hub a
@@ -644,7 +669,6 @@ export const libraryPage = (lang: string, clientId: string) => {
 
   <section id="view-words" hidden>
     <div class="toolbar">
-      <input id="search" type="search" autocomplete="off">
       <div class="chips" id="filters"></div>
       <button id="clear" class="ghost"></button>
       <button id="refresh" class="ghost"></button>
@@ -1162,6 +1186,7 @@ export const libraryPage = (lang: string, clientId: string) => {
       $('login').hidden = true;
       $('tabbar').hidden = false;
       $('gear').hidden = false;
+      $('find').hidden = false;
       dressPro();
       show(view);
     } catch (error) {
@@ -1230,6 +1255,16 @@ export const libraryPage = (lang: string, clientId: string) => {
     };
     $('refresh').onclick = load;
     $('gear').onclick = function () { show(view === 'settings' ? 'words' : 'settings'); };
+    document.addEventListener('keydown', function (event) {
+      // Not while somebody is typing into something else, and not while a
+      // modifier is held: a shortcut that fires inside a text field is a bug.
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      var inField = /^(INPUT|TEXTAREA|SELECT)$/.test((event.target || {}).tagName || '');
+      if (inField || (event.target || {}).isContentEditable) return;
+      event.preventDefault();
+      if (view !== 'words') show('words');
+      $('search').focus();
+    });
     $('detail').onclick = function (event) { if (event.target === $('detail')) closeSheet(); };
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') closeSheet();
