@@ -1815,9 +1815,17 @@ class StudyDetail extends StudyCard {
     this.explain,
     this.contextTranslation,
     this.refining = false,
+    this.lifeSame = const [],
+    this.lifeOther = const [],
   });
   final List<String> variants;
   final List<StudyExample> examples;
+
+  /// Sentences people wrote, from Tatoeba, that use the expression in the
+  /// same sense as this scene - and ones that use the same words for
+  /// something else, each with that other sense. Sorted by the server.
+  final List<LifeSentence> lifeSame;
+  final List<LifeSentence> lifeOther;
 
   /// Why the meaning is the right one in this line, written by the server's
   /// slow pass. Null on cards it has not read again yet.
@@ -1858,6 +1866,8 @@ class StudyDetail extends StudyCard {
       explain: _text(json['explain']),
       contextTranslation: _text(json['context_translation']),
       refining: json['refining'] == true,
+      lifeSame: LifeSentence.listFrom((json['life'] as Map?)?['same']),
+      lifeOther: LifeSentence.listFrom((json['life'] as Map?)?['other']),
     );
   }
 
@@ -1865,6 +1875,45 @@ class StudyDetail extends StudyCard {
     final text = (value as String? ?? '').trim();
     return text.isEmpty ? null : text;
   }
+}
+
+/// One real sentence from Tatoeba, with a human translation, and for one
+/// that uses the words differently, what they mean there.
+class LifeSentence {
+  const LifeSentence({
+    required this.id,
+    required this.text,
+    required this.translation,
+    this.sense,
+  });
+
+  final int id;
+  final String text, translation;
+  final String? sense;
+
+  /// Where the sentence lives on Tatoeba, which its licence asks to show.
+  Uri get source => Uri.parse('https://tatoeba.org/en/sentences/show/$id');
+
+  static List<LifeSentence> listFrom(Object? value) =>
+      (value is List ? value : const [])
+          .whereType<Map>()
+          .map(
+            (item) => LifeSentence(
+              id: (item['id'] as num?)?.toInt() ?? 0,
+              text: (item['text'] as String? ?? '').trim(),
+              translation: (item['translation'] as String? ?? '').trim(),
+              sense: (item['sense'] as String?)?.trim().isEmpty == true
+                  ? null
+                  : (item['sense'] as String?)?.trim(),
+            ),
+          )
+          .where(
+            (item) =>
+                item.id > 0 &&
+                item.text.isNotEmpty &&
+                item.translation.isNotEmpty,
+          )
+          .toList();
 }
 
 String timecode(int milliseconds) {

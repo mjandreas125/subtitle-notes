@@ -33,6 +33,7 @@ import { proPage } from './pro';
 import { localizeError, requestLanguage } from './errors';
 import { confirmPlay, paysThroughPlay, playAccountId, refreshPlay } from './play';
 import { GUIDE_LANGUAGES, guidePage, guideSitemapEntries, guidesIndexPage } from './guides';
+import { type Life, lifePrompt, pickLife, tatoebaCandidates } from './life';
 import { homePage, HOME_LANGUAGES } from './home';
 
 /// The landing page lets a visitor try one reading without an account. It
@@ -768,18 +769,20 @@ const DEEP_HOSTS: { route: string; url: string; model: string; key: (env: Env) =
 async function callHost(env: Env, host: (typeof DEEP_HOSTS)[number], key: string, input: ModelInput) {
   let outcome = 'fail';
   let wait = Infinity;
+  const { effort, ...request } = input;
+  const reasoning = effort ?? DEEP_REASONING;
   try {
     const response = await fetch(host.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: host.model,
-        ...input,
+        ...request,
         // Now and then the model thinks a long while about an ordinary word
         // ("ghosted" ran past 2,700) and the answer is cut off. Both bill
         // what is used, not the ceiling, so the ceiling can be generous.
         max_tokens: Math.min(14_000, input.max_tokens + 2000),
-        ...(DEEP_REASONING ? { reasoning_effort: DEEP_REASONING } : {}),
+        ...(reasoning ? { reasoning_effort: reasoning } : {}),
       }),
       signal: AbortSignal.timeout(30_000),
     });
@@ -823,9 +826,11 @@ async function runDeep(env: Env, input: ModelInput, popup = false) {
   // Cloudflare reads a card in 15-30 s: fine for a card that improves itself
   // in the background, not for a popup over a paused film.
   if (popup) return null;
+  const { effort, ...request } = input;
+  const reasoning = effort ?? DEEP_REASONING;
   return runCloudflare(env, 'cloudflare-deep', SMART_MODEL_DEEP, {
-    ...input,
-    ...(DEEP_REASONING ? { reasoning: { effort: DEEP_REASONING } } : {}),
+    ...request,
+    ...(reasoning ? { reasoning: { effort: reasoning } } : {}),
   });
 }
 
@@ -842,7 +847,13 @@ async function runCloudflare(env: Env, route: string, model: string, input: unkn
   }
 }
 
-type ModelInput = { messages: { role: string; content: string }[]; max_tokens: number; temperature: number };
+type ModelInput = {
+  messages: { role: string; content: string }[];
+  max_tokens: number;
+  temperature: number;
+  /** How hard the deep model thinks; DEEP_REASONING when absent. */
+  effort?: 'low' | 'medium' | 'high';
+};
 
 /// Who may answer one reading. The reader's own key comes first when they
 /// brought one; ours after it, each only within the ordinary daily ceiling,
@@ -969,6 +980,41 @@ async function deepReadingKnown(env: Env, line: string, context: string, languag
     if (await cachedReading(env, await readingKey(model, true, language, 'auto', line, context))) return true;
   }
   return false;
+}
+
+/// Real sentences for a card: Tatoeba's, with the expression, sorted by the
+/// model against this scene. Kept in the shared cache like a reading, since
+/// the same words in the same line sort the same way. Null when the model
+/// could not be asked; an empty result when Tatoeba has nothing.
+const LIFE_VERSION = 3;
+
+async function lifeExamples(env: Env, expression: string, meaning: string, line: string, language: string, source: string): Promise<Life | null> {
+  if (!expression || !meaning || !source || source === 'auto' || source === language) return null;
+  const raw = ['life', LIFE_VERSION, language, source, clean(expression).toLowerCase(), clean(meaning).toLowerCase(), clean(line).toLowerCase()].join('\u0001');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const known = await cachedReading(env, key);
+  if (known) return known as Life;
+  const candidates = await tatoebaCandidates(expression, source, language);
+  if (!candidates.length) {
+    const nothing: Life = { same: [], other: [] };
+    await storeReading(env, key, nothing);
+    return nothing;
+  }
+  try {
+    // The model thinks as long as for a reading: with little thought it put
+    // a sports record beside a criminal record (tested).
+    const reply = await runDeep(env, {
+      messages: [{ role: 'user', content: lifePrompt(expression, meaning, line, languageName(language), candidates) }],
+      max_tokens: 2600,
+      temperature: 0,
+    });
+    const life = reply ? pickLife(smartText(reply), candidates) : null;
+    if (life) await storeReading(env, key, life);
+    return life;
+  } catch {
+    return null;
+  }
 }
 
 async function smartReading(
@@ -1500,7 +1546,9 @@ using your library.</p>
 
 <h2>Who else sees the text</h2>
 <p>To translate a highlighted line, the text of that line can be sent to Google
-Translate, MyMemory, Cerebras, Groq or Cloudflare Workers AI. If you choose to connect your own
+Translate, MyMemory, Cerebras, Groq or Cloudflare Workers AI. For a saved card,
+the selected expression alone is also searched on Tatoeba, an open collection
+of sentences, to show real example sentences. If you choose to connect your own
 AI key, it can also be sent to the provider you selected. Only the line and its
 context are sent - never your email, your name, or anything identifying you.
 These services return the translation or explanation.</p>
@@ -1971,6 +2019,12 @@ async function enrich(
   // source of the examples. When the model did answer and nobody is waiting on
   // examples, that round trip buys nothing, so it is not made.
   const needDictionary = full || !smart?.term;
+  // Real sentences from Tatoeba, sorted against this scene, for a card kept
+  // for study. They go out beside the dictionary, so the card waits for
+  // neither one after the other.
+  const lifeLookup: Promise<Life | null> = full && smart?.term
+    ? lifeExamples(env, phraseTerm, smart.term, clean(context) || selected, language, sourceLanguage)
+    : Promise.resolve(null);
   const [inflected, base] = await Promise.all([
     needDictionary
       ? translate(env, phraseTerm, full, language, sourceLanguage)
@@ -2014,6 +2068,7 @@ async function enrich(
   // What enough readers have already agreed this expression means, if they
   // have. Their wording wins over the model's.
   const agreed = await agreedCorrection(env, item.phrase || item.word || selected, language);
+  const life = await lifeLookup;
   return {
     source_lang: main.source || '',
     corrected: Boolean(agreed),
@@ -2057,7 +2112,7 @@ async function enrich(
     // (the day's allowance spent, a timeout) the card stays unread, so the
     // next opening reads it then instead of keeping it empty for good.
     reading: rich && smart
-      ? { v: READING_VERSION, explain: smart.explain || null, context_translation: contextTranslation || null }
+      ? { v: READING_VERSION, explain: smart.explain || null, context_translation: contextTranslation || null, life }
       : null,
   };
 }
@@ -2065,7 +2120,7 @@ async function enrich(
 /// Cards whose reading_json is older than this are read again the next time
 /// they are opened. 3: cards opened while the models were out on 02.10 were
 /// marked as read with nothing in them; this reads them once more.
-const READING_VERSION = 3;
+const READING_VERSION = 4;
 
 
 /// The column for the study fields. Added by the Worker itself, once: the
@@ -3115,6 +3170,9 @@ async function detail(row: any) {
     context: row.context ?? null,
     explain: reading?.explain ?? null,
     context_translation: reading?.context_translation ?? null,
+    // Sentences people wrote, from Tatoeba: the same sense as in this scene,
+    // and the same words meaning something else.
+    life: reading?.life ?? null,
     reading_json: undefined,
   };
 }

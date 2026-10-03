@@ -71,6 +71,55 @@ Future<void> _scrollTo(WidgetTester tester, String text) =>
     );
 
 void main() {
+  testWidgets('real sentences show the same sense, then the other senses', (
+    tester,
+  ) async {
+    final json = {
+      ..._sentence(),
+      'life': {
+        'same': [
+          {
+            'id': 11522941,
+            'text': 'He has a clean record.',
+            'translation': 'У него нет судимостей.',
+          },
+        ],
+        'other': [
+          {
+            'id': 6364329,
+            'text': 'Change the record.',
+            'translation': 'Смени пластинку.',
+            'sense': 'пластинка',
+          },
+          // A sentence without a translation is never shown.
+          {'id': 1, 'text': 'Broken.', 'translation': ''},
+        ],
+      },
+    };
+    final card = StudyDetail.fromJson(json);
+    expect(card.lifeSame, hasLength(1));
+    expect(card.lifeOther, hasLength(1));
+    await _open(tester, _StudyApi(card), card);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, 'Change the record.');
+    expect(find.text('Real sentences'), findsOneWidget);
+    expect(find.text('In the same sense as in your scene'), findsOneWidget);
+    expect(find.text('He has a clean record.'), findsOneWidget);
+    expect(find.text('Used differently'), findsOneWidget);
+    expect(find.text('пластинка'), findsOneWidget);
+    expect(find.text('Broken.'), findsNothing);
+  });
+
+  testWidgets('a card without real sentences has no such section', (
+    tester,
+  ) async {
+    final card = StudyDetail.fromJson(_sentence());
+    expect(card.lifeSame, isEmpty);
+    await _open(tester, _StudyApi(card), card);
+    await tester.pumpAndSettle();
+    expect(find.text('Real sentences'), findsNothing);
+  });
+
   testWidgets(
     'a sentence card shows its key word, synonyms, why and the scene',
     (tester) async {

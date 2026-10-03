@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../i18n.dart';
@@ -373,6 +374,8 @@ class _DetailPageState extends State<DetailPage> {
                       ),
                     if (item.examples.isNotEmpty)
                       _ExampleSection(examples: item.examples, color: c.green),
+                    if (item.lifeSame.isNotEmpty || item.lifeOther.isNotEmpty)
+                      _LifeSection(same: item.lifeSame, other: item.lifeOther),
                     if (!item.isSentenceSelection && item.variants.isNotEmpty)
                       _ListSection(
                         title: context.t('All meanings'),
@@ -796,6 +799,137 @@ class _ListSection extends StatelessWidget {
 
 /// Example sentences with their Russian reading underneath. The English line
 /// stays the loud one - the translation is support, not the point.
+/// Sentences people wrote, from Tatoeba: first the ones that use the
+/// expression the way this scene does, then the same words meaning something
+/// else, each labelled with that other sense. A tap opens the sentence on
+/// Tatoeba, which is also the credit its licence asks for.
+class _LifeSection extends StatelessWidget {
+  const _LifeSection({required this.same, required this.other});
+
+  final List<LifeSentence> same;
+  final List<LifeSentence> other;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.md),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionLabel(
+              title: context.t('Real sentences'),
+              icon: Icons.forum_rounded,
+              color: c.blue,
+            ),
+            if (same.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.md),
+              _LifeHeading(
+                text: context.t('In the same sense as in your scene'),
+                color: c.green,
+              ),
+              for (final sentence in same)
+                _LifeLine(sentence: sentence, color: c.green),
+            ],
+            if (other.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.md),
+              _LifeHeading(text: context.t('Used differently'), color: c.amber),
+              for (final sentence in other)
+                _LifeLine(sentence: sentence, color: c.amber),
+            ],
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.t(
+                'Sentences from Tatoeba, CC BY 2.0 FR. Tap one to see it there.',
+              ),
+              style: font(size: 12, weight: 600, color: c.ink3, height: 1.4),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LifeHeading extends StatelessWidget {
+  const _LifeHeading({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpace.xs),
+    child: Row(
+      children: [
+        Container(
+          height: 8,
+          width: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpace.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: font(size: 13, weight: 800, color: context.c.ink2),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _LifeLine extends StatelessWidget {
+  const _LifeLine({required this.sentence, required this.color});
+
+  final LifeSentence sentence;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: AppRadius.buttonR,
+        onTap: () =>
+            launchUrl(sentence.source, mode: LaunchMode.externalApplication),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpace.sm,
+            horizontal: AppSpace.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (sentence.sense != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Pill(
+                    label: sentence.sense!,
+                    color: c.ink,
+                    background: color.withValues(alpha: 0.18),
+                    dense: true,
+                  ),
+                ),
+              Text(
+                sentence.text,
+                style: font(size: 16, weight: 600, color: c.ink, height: 1.45),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                sentence.translation,
+                style: font(size: 14, weight: 600, color: c.ink3, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ExampleSection extends StatelessWidget {
   const _ExampleSection({required this.examples, required this.color});
 
