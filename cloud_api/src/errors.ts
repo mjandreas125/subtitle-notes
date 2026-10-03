@@ -472,6 +472,21 @@ const MESSAGES: Record<string, Record<string, string>> = {
     "fi": "Tämä ei näytä avaimelta.",
     "tr": "Bu bir anahtara benzemiyor."
   },
+  "The provider did not accept this key": {
+    "ru": "Сервис не принял этот ключ. Проверьте, что он скопирован целиком и выбран тот сервис.",
+    "et": "Teenus ei võtnud seda võtit vastu. Kontrolli, et see on tervikuna kopeeritud ja valitud on õige teenus.",
+    "uk": "Сервіс не прийняв цей ключ. Перевірте, що його скопійовано повністю і вибрано той сервіс.",
+    "de": "Der Dienst hat diesen Schlüssel nicht angenommen. Prüfe, ob er vollständig kopiert und der richtige Dienst gewählt ist.",
+    "fr": "Le service n’a pas accepté cette clé. Vérifiez qu’elle est copiée en entier et que le bon service est choisi.",
+    "es": "El servicio no aceptó esta clave. Comprueba que esté copiada entera y que hayas elegido el servicio correcto.",
+    "it": "Il servizio non ha accettato questa chiave. Controlla che sia copiata per intero e che il servizio scelto sia quello giusto.",
+    "pt": "O serviço não aceitou esta chave. Verifique se ela foi copiada inteira e se o serviço certo está selecionado.",
+    "pl": "Usługa nie przyjęła tego klucza. Sprawdź, czy skopiowano go w całości i czy wybrano właściwą usługę.",
+    "nl": "De dienst heeft deze sleutel niet geaccepteerd. Controleer of hij volledig is gekopieerd en de juiste dienst is gekozen.",
+    "sv": "Tjänsten godtog inte den här nyckeln. Kontrollera att hela nyckeln är kopierad och att rätt tjänst är vald.",
+    "fi": "Palvelu ei hyväksynyt tätä avainta. Tarkista, että avain on kopioitu kokonaan ja oikea palvelu on valittu.",
+    "tr": "Hizmet bu anahtarı kabul etmedi. Anahtarın tamamının kopyalandığını ve doğru hizmetin seçildiğini kontrol edin."
+  },
   "Unknown provider": {
     "ru": "Неизвестный поставщик.",
     "et": "Tundmatu teenusepakkuja.",

@@ -128,6 +128,11 @@ export interface Entitlement {
   deepAllowed: boolean;
   /** True while a full reading may still be spent on this request. */
   smartAllowed: boolean;
+  /** The same two, for our own models only. A brought key lifts the ceiling
+   *  for itself; when that key fails, the request falls back to our models
+   *  within the ordinary ceiling, never past it. */
+  oursDeep: boolean;
+  oursSmart: boolean;
   left: number;
   usage: Usage;
   /** A key the person brought, already unsealed, or null. */
@@ -176,6 +181,8 @@ export async function entitlementOf(
     until,
     smartAllowed: unlimited || usage.smart < FREE_SMART_PER_DAY,
     deepAllowed: unlimited || usage.deep < FREE_DEEP_PER_DAY,
+    oursSmart: paid || usage.smart < FREE_SMART_PER_DAY,
+    oursDeep: paid || usage.deep < FREE_DEEP_PER_DAY,
     left: unlimited ? -1 : Math.max(0, FREE_SMART_PER_DAY - usage.smart),
     usage,
     ownKey,

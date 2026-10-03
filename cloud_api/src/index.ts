@@ -13,6 +13,8 @@ interface Env {
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
   /// Groq serves the same gpt-oss-120b. Absent means Cloudflare alone.
   GROQ_API_KEY?: string;
+  /// Opens /stats. Absent means the page does not exist.
+  STATS_KEY?: string;
 }
 
 import { libraryPage } from './library';
@@ -462,7 +464,7 @@ async function memoryTranslation(text: string, language: string, sourceLanguage:
 
 async function aiTranslation(env: Env, text: string, language: string, sourceLanguage: string): Promise<string> {
   try {
-    const reply = await env.AI.run(SMART_MODEL_FAST, {
+    const reply = await runCloudflare(env, 'cloudflare-translate', SMART_MODEL_FAST, {
       messages: [
         {
           role: 'system',
@@ -597,6 +599,7 @@ A Context line may come first. It is the complete subtitle currently on screen a
 
 term_source - the expression to learn, copied exactly from the highlighted $SOURCE$ text.
   If the highlighted text is a whole sentence, choose the one expression in it a $LANG$ learner would gain most from: the idiom, the phrasal verb, or the least predictable word. Never choose a name, a pronoun, possessive grammar such as "its", or an everyday word such as "kid", "need", "go", "want".
+  Never cut an idiom down to one of its words: in "I'm all ears" the expression is "all ears", not "ears"; in "Bob's your uncle" it is the whole saying. term then means that whole expression, not the word.
   If the highlighted text is shorter than a sentence, repeat it unchanged - the learner chose it deliberately.
 line - translate ONLY the exact Highlighted text. Context is there solely to choose the right meaning and must never be translated, repeated, summarized, or completed in line. Preserve every word of a deliberately highlighted phrase. Return a full sentence only when the Highlighted text itself is a full sentence.
   A terse answer such as "It's the X" often names the cause, tool, or trick asked about in the preceding sentence. Translate that relationship naturally ("Дело в X", "Всё из-за X", "С помощью X" when appropriate), never as a flat and ungrammatical "Это X".
@@ -691,7 +694,7 @@ function isBorrowing(russian: string, english: string): boolean {
 /// Only the text and its reading are stored, under a hash; nothing says who
 /// asked. Bump READING_PROMPT_VERSION whenever the prompt changes, so an old
 /// answer is never served for new instructions.
-const READING_PROMPT_VERSION = 3;
+const READING_PROMPT_VERSION = 4;
 const READING_CACHE_DAYS = 60;
 
 /// How hard the slow model thinks before it answers. Its reasoning is most of
@@ -744,8 +747,14 @@ function usesExpression(sentence: string, expression: string): boolean {
 /// The deep model runs at Groq first and at Cloudflare when Groq says no (its
 /// daily or per-minute share is used up, or it is down). Both serve the same
 /// gpt-oss-120b, so the reader gets the model they chose either way.
-async function runDeep(env: Env, input: { messages: unknown[]; max_tokens: number; temperature: number }) {
-  if (env.GROQ_API_KEY) {
+async function runDeep(env: Env, input: ModelInput, groqOnly = false) {
+  // The free per-minute share is about three cards; a burst of saves meets
+  // a 429 that asks for a few seconds' patience. A card being read in the
+  // background can afford to wait for it, a popup only briefly.
+  const patience = groqOnly ? 3 : 20;
+  for (let attempt = 0; env.GROQ_API_KEY && attempt < 2; attempt += 1) {
+    let outcome = 'fail';
+    let wait = Infinity;
     try {
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -753,47 +762,216 @@ async function runDeep(env: Env, input: { messages: unknown[]; max_tokens: numbe
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           ...input,
+          // Now and then the model thinks a long while about an ordinary word
+          // ("ghosted" ran past 2,700) and the answer is cut off. Groq bills
+          // what is used, not the ceiling, so the ceiling can be generous.
+          max_tokens: Math.min(14_000, input.max_tokens + 2000),
           ...(DEEP_REASONING ? { reasoning_effort: DEEP_REASONING } : {}),
         }),
         signal: AbortSignal.timeout(30_000),
       });
+      // 429 is Groq's allowance (per minute or per day) being used up.
+      outcome = response.status === 429 ? 'fail-limit' : `fail-${response.status}`;
+      if (response.status === 429) wait = Number(response.headers.get('retry-after') ?? 'Infinity');
       if (response.ok) {
         const reply = await response.json<any>();
         // An answer cut off at the token budget is no answer.
-        if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') return reply;
+        if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') {
+          await recordCall(env, 'groq', 'ok');
+          return reply;
+        }
+        outcome = 'fail-cut';
       }
     } catch {
-      // Cloudflare below.
+      outcome = 'fail-network';
     }
+    await recordCall(env, 'groq', outcome);
+    // Only the minute's share comes back that soon; the day's does not.
+    if (!(wait <= patience)) break;
+    await pause(wait * 1000 + 250);
   }
-  return env.AI.run(SMART_MODEL_DEEP, {
+  // Cloudflare reads a card in 15-30 s: fine for a card that improves itself
+  // in the background, not for a popup over a paused film.
+  if (groqOnly) return null;
+  return runCloudflare(env, 'cloudflare-deep', SMART_MODEL_DEEP, {
     ...input,
     ...(DEEP_REASONING ? { reasoning: { effort: DEEP_REASONING } } : {}),
-  } as any);
+  });
 }
 
-async function smartReading(env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto', rich = false) {
-  const key = await readingKey(model, rich, language, sourceLanguage, line, context);
-  const known = await cachedReading(env, key);
-  if (known) return known as Awaited<ReturnType<typeof readSmart>>;
-  // A quick request takes the full study reading of the same words when one
-  // exists: it is the better answer, and it is already paid for.
-  if (!rich || model !== SMART_MODEL_DEEP) {
-    const better = await cachedReading(env, await readingKey(SMART_MODEL_DEEP, true, language, sourceLanguage, line, context));
-    if (better) return better as Awaited<ReturnType<typeof readSmart>>;
+/// A Workers AI call, counted. Its failures still throw, as before.
+async function runCloudflare(env: Env, route: string, model: string, input: unknown) {
+  try {
+    const reply = await env.AI.run(model, input);
+    await recordCall(env, route, 'ok');
+    return reply;
+  } catch (error) {
+    // 4006: the account's daily neurons are spent.
+    await recordCall(env, route, /4006|daily/i.test(String(error)) ? 'fail-limit' : 'fail');
+    throw error;
   }
-  const fresh = await readSmart(env, line, context, model, language, sourceLanguage, rich);
-  if (fresh) await storeReading(env, key, fresh);
-  return fresh;
 }
 
-async function readSmart(env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto', rich = false) {
+type ModelInput = { messages: { role: string; content: string }[]; max_tokens: number; temperature: number };
+
+/// Who may answer one reading. The reader's own key comes first when they
+/// brought one; ours after it, each only within the ordinary daily ceiling,
+/// so a key that fails - or a string that was never a key - cannot turn
+/// into unlimited use of our models. `popup` keeps a slow deep answer from
+/// holding a paused film: Groq or nothing, then the fast model.
+interface Brain {
+  ownKey?: { provider: string; key: string } | null;
+  oursDeep?: boolean;
+  oursSmart?: boolean;
+  popup?: boolean;
+}
+
+function brainOf(allow: { ownKey: Brain['ownKey']; oursDeep: boolean; oursSmart: boolean }): Brain {
+  return { ownKey: allow.ownKey, oursDeep: allow.oursDeep, oursSmart: allow.oursSmart };
+}
+
+async function askModel(env: Env, model: string, input: ModelInput, brain: Brain = {}) {
+  if (brain.ownKey) {
+    const reply = await runOwnKey(brain.ownKey, input);
+    await recordCall(env, `own-${brain.ownKey.provider}`, reply ? 'ok' : 'fail');
+    if (reply) return { reply, via: `own:${brain.ownKey.provider}` };
+  }
+  if (model === SMART_MODEL_DEEP && brain.oursDeep !== false) {
+    const reply = await runDeep(env, input, brain.popup);
+    if (reply) return { reply, via: SMART_MODEL_DEEP };
+    if (!brain.popup) return null;
+  }
+  if (brain.oursSmart === false) return null;
+  return { reply: await runCloudflare(env, 'cloudflare-fast', SMART_MODEL_FAST, input), via: SMART_MODEL_FAST };
+}
+
+/// The model each brought key is spent on: a capable one at a modest price,
+/// named so that it does not go out of date (Gemini's alias follows the
+/// current Flash).
+const OWN_MODELS: Record<string, string> = {
+  openai: 'gpt-5-mini',
+  anthropic: 'claude-haiku-4-5',
+  gemini: 'gemini-flash-latest',
+  openrouter: 'openai/gpt-oss-120b',
+};
+
+const OWN_ENDPOINTS: Record<string, string> = {
+  openai: 'https://api.openai.com/v1/chat/completions',
+  gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+};
+
+/// One reading on the reader's own key, in the shape the rest of the code
+/// reads. Null for any failure - a wrong key, no credit, a model the account
+/// cannot use - and the caller moves on to ours.
+async function runOwnKey(own: { provider: string; key: string }, input: ModelInput) {
+  const model = OWN_MODELS[own.provider];
+  if (!model) return null;
+  // Their money, their budget: room for a reasoning model to think.
+  const budget = Math.max(input.max_tokens, 4000);
+  try {
+    if (own.provider === 'anthropic') {
+      const [system, ...rest] = input.messages;
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': own.key, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model, max_tokens: budget, temperature: 0, system: system.content, messages: rest }),
+        signal: AbortSignal.timeout(45_000),
+      });
+      if (!response.ok) return null;
+      const body = await response.json<any>();
+      if (body?.stop_reason === 'max_tokens') return null;
+      const text = (body?.content ?? []).filter((part: any) => part?.type === 'text').map((part: any) => part.text).join('');
+      return text ? { choices: [{ message: { content: text } }] } : null;
+    }
+    const body = own.provider === 'openai'
+      // Reasoning models take no temperature and count their thinking in
+      // max_completion_tokens.
+      ? { model, messages: input.messages, max_completion_tokens: budget, reasoning_effort: 'low' }
+      : own.provider === 'gemini'
+        ? { model, messages: input.messages, max_tokens: budget, temperature: 0, reasoning_effort: 'low' }
+        // Only providers that keep nothing, on the reader's behalf as on ours.
+        : { model, messages: input.messages, max_tokens: budget, temperature: 0, provider: { data_collection: 'deny' } };
+    const response = await fetch(OWN_ENDPOINTS[own.provider], {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${own.key}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!response.ok) return null;
+    const reply = await response.json<any>();
+    return smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length' ? reply : null;
+  } catch {
+    return null;
+  }
+}
+
+/// Asks the provider whether it knows this key, with a request that costs
+/// nothing (listing models or the key itself). Only a clear "no" refuses the
+/// key: a provider that is down for a minute must not make a good key
+/// impossible to save.
+async function keyRejected(provider: string, key: string): Promise<boolean> {
+  const probe: Record<string, [string, Record<string, string>]> = {
+    openai: ['https://api.openai.com/v1/models', { Authorization: `Bearer ${key}` }],
+    anthropic: ['https://api.anthropic.com/v1/models', { 'x-api-key': key, 'anthropic-version': '2023-06-01' }],
+    gemini: ['https://generativelanguage.googleapis.com/v1beta/models', { 'x-goog-api-key': key }],
+    openrouter: ['https://openrouter.ai/api/v1/key', { Authorization: `Bearer ${key}` }],
+  };
+  const [url, headers] = probe[provider] ?? [];
+  if (!url) return true;
+  try {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+    return response.status === 400 || response.status === 401 || response.status === 403;
+  } catch {
+    return false;
+  }
+}
+
+/// A reading, and whether a model was asked for it just now (`fresh`) or it
+/// came from the shared cache and cost nothing.
+type Reading = NonNullable<Awaited<ReturnType<typeof readSmart>>> & { fresh: boolean };
+
+/// True when the deep study reading of exactly these words in exactly this
+/// line is already known, so a card built from it costs no model call.
+async function deepReadingKnown(env: Env, line: string, context: string, language: string) {
+  return Boolean(await cachedReading(env, await readingKey(SMART_MODEL_DEEP, true, language, 'auto', line, context)));
+}
+
+async function smartReading(
+  env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto',
+  rich = false, brain: Brain = {},
+): Promise<Reading | null> {
+  const keyOf = (who: string) => readingKey(who, who === SMART_MODEL_DEEP ? true : rich, language, sourceLanguage, line, context);
+  // The full study reading of the same words answers any request: it is the
+  // best answer there is, and it is already paid for. After it, the answer of
+  // whoever would be asked now - never a cheaper one than they would give.
+  const candidates = [SMART_MODEL_DEEP];
+  if (brain.ownKey) candidates.push(`own:${brain.ownKey.provider}`);
+  else if (model !== SMART_MODEL_DEEP) candidates.push(model);
+  // Past the deep ceiling the fast model answers a deep request.
+  else if (brain.oursDeep === false) candidates.push(SMART_MODEL_FAST);
+  for (const who of candidates) {
+    const known = await cachedReading(env, await keyOf(who));
+    if (known) return { ...known, fresh: false };
+  }
+  const fresh = await readSmart(env, line, context, model, language, sourceLanguage, rich, brain);
+  if (!fresh) return null;
+  // Kept under whoever really answered: a deep request that the fast model
+  // answered must not later pass for the deep reading.
+  if (fresh.via !== SMART_MODEL_DEEP || rich) await storeReading(env, await keyOf(fresh.via), fresh);
+  return { ...fresh, fresh: true };
+}
+
+async function readSmart(
+  env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto',
+  rich = false, brain: Brain = {},
+) {
   const around = clean(context);
   const question = hasSubtitleContext(line, around)
     ? `Context: ${around}\nHighlighted: ${line}`
     : `Highlighted: ${line}`;
   try {
-    const input = {
+    const input: ModelInput = {
       messages: [
         { role: 'system', content: smartPrompt(language, sourceLanguage, rich) },
         { role: 'user', content: question },
@@ -811,7 +989,9 @@ async function readSmart(env: Env, line: string, context = '', model = SMART_MOD
       ),
       temperature: 0,
     };
-    const reply = model === SMART_MODEL_DEEP ? await runDeep(env, input) : await env.AI.run(model, input);
+    const answer = await askModel(env, model, input, brain);
+    if (!answer) return null;
+    const { reply, via } = answer;
     // Models sometimes wrap the object in prose or a code fence.
     const body = smartText(reply).match(/\{[\s\S]*\}/)?.[0];
     if (!body) return null;
@@ -865,6 +1045,7 @@ async function readSmart(env: Env, line: string, context = '', model = SMART_MOD
         .slice(0, 2)
       : [];
     return {
+      via,
       english,
       // Bounded by the selection, not by a fixed size: a long passage has a
       // long translation, and a fixed cap threw the model's away.
@@ -1636,7 +1817,7 @@ type Depth = 'quick' | 'full';
 
 async function enrich(
   env: Env, selected: string, context = '', language = 'ru', depth: Depth = 'full',
-  allow: { deep?: boolean; smart?: boolean } = {},
+  allow: { deep?: boolean; smart?: boolean; brain?: Brain } = {},
 ) {
   // Over the day's ceiling the card is still made - it is just read by the
   // fast model instead of the deep one, and past the outer ceiling by the
@@ -1664,6 +1845,7 @@ async function enrich(
       language,
       'auto',
       rich,
+      allow.brain,
     ),
   ]);
   const sourceLanguage = main.source;
@@ -1747,7 +1929,10 @@ async function enrich(
     // `term` is a compact learning headword and can legitimately collapse a
     // phrase to one word. It must never replace what the reader highlighted:
     // selecting “Disputed functionality” means seeing both words translated.
-    translation: modelLine || main.text,
+    // ...unless readers agreed on the meaning of exactly what was highlighted:
+    // then theirs is the translation the card shows.
+    translation: (agreed && termKey(item.phrase || item.word || selected) === termKey(selected) ? agreed : '') ||
+      modelLine || main.text,
     focus_word: item.word,
     focus_phrase: item.phrase,
     // The reading of the line wins; the dictionary is what is left when the
@@ -1799,8 +1984,51 @@ function ensureReadingColumn(env: Env) {
   readingColumn ??= Promise.all([
     quietly('ALTER TABLE selections ADD COLUMN reading_json TEXT'),
     quietly('CREATE TABLE IF NOT EXISTS reading_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at TEXT NOT NULL)'),
+    quietly(`CREATE TABLE IF NOT EXISTS model_calls (day TEXT NOT NULL, route TEXT NOT NULL, outcome TEXT NOT NULL,
+      calls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, route, outcome))`),
   ]).then(() => undefined);
   return readingColumn;
+}
+
+/// One model call, counted by where it went and how it ended - no text, no
+/// account. The only way to see that a free allowance ran out is to count:
+/// the cards themselves fall back to the dictionary without a word.
+async function recordCall(env: Env, route: string, outcome: string) {
+  try {
+    await ensureReadingColumn(env);
+    await env.DB.prepare(
+      `INSERT INTO model_calls (day, route, outcome, calls) VALUES (?, ?, ?, 1)
+       ON CONFLICT(day, route, outcome) DO UPDATE SET calls = calls + 1`
+    ).bind(now().slice(0, 10), route, outcome).run();
+  } catch {
+    // A count that could not be written changes nothing for the reader.
+  }
+}
+
+/// The last fortnight of model calls, for whoever holds STATS_KEY.
+async function statsPage(env: Env) {
+  await ensureReadingColumn(env);
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+  const rows = (await env.DB.prepare(
+    'SELECT day, route, outcome, calls FROM model_calls WHERE day >= ? ORDER BY day DESC, route, outcome'
+  ).bind(since).all<any>()).results;
+  const days = [...new Set(rows.map((row) => String(row.day)))];
+  const routes = [...new Set(rows.map((row) => `${row.route} ${row.outcome}`))].sort();
+  const cell = (day: string, column: string) =>
+    rows.find((row) => row.day === day && `${row.route} ${row.outcome}` === column)?.calls ?? '';
+  const esc = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model calls</title>
+<style>body{font:15px/1.4 system-ui,sans-serif;margin:16px;background:#fff;color:#111}
+table{border-collapse:collapse}td,th{padding:4px 10px;border-bottom:1px solid #ddd;text-align:right}
+th:first-child,td:first-child{text-align:left}.fail{color:#b00020}
+@media (prefers-color-scheme:dark){body{background:#111;color:#eee}td,th{border-color:#333}.fail{color:#ff8a80}}</style>
+<h1>Model calls, UTC days</h1>
+<p>groq / cloudflare-deep: the full model. cloudflare-fast: the quick one. own: readers' own keys.
+"fail" means that route said no and the next one was tried.</p>
+<div style="overflow-x:auto"><table><tr><th>Day</th>${routes.map((r) => `<th class="${r.endsWith('ok') ? '' : 'fail'}">${esc(r)}</th>`).join('')}</tr>
+${days.map((day) => `<tr><td>${esc(day)}</td>${routes.map((r) => `<td>${cell(day, r)}</td>`).join('')}</tr>`).join('\n')}
+</table></div>${days.length ? '' : '<p>No calls yet.</p>'}`;
 }
 
 function readingOf(row: any): { v: number; explain: string | null; context_translation: string | null } | null {
@@ -1930,11 +2158,11 @@ async function applyReading(env: Env, row: any, data: any) {
 /// wait four seconds. The card, though, is read for weeks: this runs after the
 /// reply has already gone out and quietly replaces it with the slower model's
 /// reading, the dictionary's base form and its examples.
-async function refineCapture(env: Env, id: string, language: string, allowDeep = true) {
+async function refineCapture(env: Env, id: string, language: string, allowDeep = true, brain: Brain = {}) {
   try {
     const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(id).first<any>();
     if (!row) return;
-    const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), language, 'full', { deep: allowDeep });
+    const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), language, 'full', { deep: allowDeep, brain });
     await applyReading(env, row, data);
   } catch {
     // The card the reader already has is fine. A failed second opinion is not
@@ -2043,7 +2271,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         // Both are often refused from Cloudflare's shared addresses. Then the
         // model stands in - told to be a dictionary: word for word, no context.
         try {
-          const reply = await env.AI.run(SMART_MODEL_FAST, {
+          const reply = await runCloudflare(env, 'cloudflare-demo', SMART_MODEL_FAST, {
             messages: [
               { role: 'system', content: `You are a bilingual dictionary. Give the literal, word-for-word ${languageName(language)} translation of the ${sourceName(source)} text, exactly as a dictionary would, ignoring any idiomatic meaning. Reply with the translation only, no quotes, no explanation.` },
               { role: 'user', content: text },
@@ -2080,6 +2308,13 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       }), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     }
     if (path === '/privacy') return new Response(PRIVACY_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+    if (path === '/stats') {
+      const given = url.searchParams.get('key') ?? '';
+      if (!env.STATS_KEY || !sameSecret(given, env.STATS_KEY)) return new Response('Not found', { status: 404 });
+      return new Response(await statsPage(env), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+      });
+    }
     if (path === '/terms') return new Response(TERMS_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     // Opened by the browser extension and by the Windows program, and by a
     // phone camera pointed at the code they show.
@@ -2243,6 +2478,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       if (!(AI_PROVIDERS as readonly string[]).includes(provider)) throw new Error('Unknown provider');
       // Long enough to be a key and short enough not to be a paste of a file.
       if (key.length < 16 || key.length > 400) throw new Error('That does not look like a key');
+      if (await keyRejected(provider, key)) throw new Error('The provider did not accept this key');
       const sealed = await seal(env, key);
       const hint = hintOf(key);
       if (input.scope === 'device') {
@@ -2571,16 +2807,24 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const input: any = await request.json();
       const language = user.language || 'ru';
       const allow = await entitlementOf(env, user.id);
+      const brain = brainOf(allow);
+      const selected = clean(input.selected_text);
+      const context = String(input.context ?? '');
+      // Read before the card is made: the quick pass below may itself find
+      // the deep reading the popup left in the cache.
+      const alreadyRead = await deepReadingKnown(env, selected, context, language);
       const row: any = await upsertSelection(env, user.id, input,
-        await enrich(env, clean(input.selected_text), String(input.context ?? ''), language, 'quick',
-          { smart: allow.smartAllowed }));
+        await enrich(env, selected, context, language, 'quick',
+          { smart: allow.smartAllowed, brain }));
       // Saving is not a Smart reading. `/reading` is the sole route that
       // spends the daily Smart allowance; `/quick` and saving a phrase must
       // never move the visible 20-per-day counter. In particular, a person
       // who first read a subtitle carefully and then saved it used to be
       // charged twice here.
-      if (allow.deepAllowed) await countUse(env, user.id, 'deep', !!allow.ownKey);
-      ctx.waitUntil(refineCapture(env, String(row.id), language, allow.deepAllowed));
+      // A careful popup already spent (and counted) the deep reading of these
+      // words; the card made from it is not a second one.
+      if (allow.deepAllowed && !alreadyRead) await countUse(env, user.id, 'deep', !!allow.ownKey);
+      ctx.waitUntil(refineCapture(env, String(row.id), language, allow.deepAllowed, brain));
       return json(await detail(row), 201);
     }
     // The dictionary alone, as fast as the network allows. The model reads the
@@ -2611,13 +2855,20 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       // together. The old serial path is the main reason a precise reading
       // could take around four seconds.
       const dictionaryLookup = translate(env, text, false, user.language || 'ru');
+      // Whoever may have the deep model gets it here too, and as the full
+      // study reading: the card saved from this popup is then already read,
+      // and costs no second call. Groq answers in two or three seconds; when
+      // it cannot, the fast model does, as before.
+      const deepPopup = allowance.deepAllowed;
       const smart = !allowance.smartAllowed ? null : await smartReading(
         env,
         text,
         String(input.context ?? ''),
-        SMART_MODEL_FAST,
+        deepPopup ? SMART_MODEL_DEEP : SMART_MODEL_FAST,
         user.language || 'ru',
         'auto',
+        deepPopup,
+        { ...brainOf(allowance), popup: true },
       );
       // Once the model has answered, the dictionary is only a fallback; all
       // it still adds is the source language for the extension's "listen".
@@ -2631,6 +2882,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         : await dictionaryLookup;
       if (answered) ctx.waitUntil(dictionaryLookup.then(() => undefined, () => undefined));
       if (allowance.smartAllowed) await countUse(env, user.id, 'smart', !!allowance.ownKey);
+      if (smart?.fresh && smart.via !== SMART_MODEL_FAST) await countUse(env, user.id, 'deep', !!allowance.ownKey);
       return json({
         term_en: smart?.english || text,
         // The subtitle is context only. Return the selected compact phrase in
@@ -2674,7 +2926,13 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         `INSERT INTO corrections (term, language, suggestion, user_id, created_at) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(term, language, user_id) DO UPDATE SET suggestion = excluded.suggestion, created_at = excluded.created_at`
       ).bind(term, language, text, user.id, now()).run();
-      await env.DB.prepare('UPDATE selections SET focus_translation = ? WHERE id = ?').bind(text, row.id).run();
+      // When the expression is everything that was highlighted, its meaning is
+      // what the card shows as the translation too (see phraseMeaning), so
+      // the reader's wording goes there as well or they would never see it.
+      const wholeSelection = term === termKey(row.selected_text);
+      await env.DB.prepare(wholeSelection
+        ? 'UPDATE selections SET focus_translation = ?1, translation = ?1 WHERE id = ?2'
+        : 'UPDATE selections SET focus_translation = ?1 WHERE id = ?2').bind(text, row.id).run();
       const agreed = await env.DB.prepare(
         `SELECT COUNT(*) AS votes FROM corrections WHERE term = ? AND language = ? AND lower(suggestion) = lower(?)`
       ).bind(term, language, text).first<any>();
@@ -2699,7 +2957,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       // cheaper one for a long text.
       const allow = await entitlementOf(env, user.id);
       const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), user.language || 'ru', 'full',
-        { deep: allow.deepAllowed, smart: allow.smartAllowed });
+        { deep: allow.deepAllowed, smart: allow.smartAllowed, brain: brainOf(allow) });
       if (!(await applyReading(env, row, data))) throw new Error('No translation answer yet, card was not changed');
       const updated = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(row.id).first<any>();
       return json(await detail(updated));
