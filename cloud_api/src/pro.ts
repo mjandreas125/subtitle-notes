@@ -486,6 +486,7 @@ export function proPage(
   return `<!doctype html>
 <html lang="${esc(lang)}"><head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://subtitlenotes.com/pro${lang === 'en' ? '' : `?lang=${esc(lang)}`}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="${brandFavicon}">
 <title>${esc(t.title)}</title>

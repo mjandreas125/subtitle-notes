@@ -1187,6 +1187,7 @@ const linkPage = (code: string, lang: string) => {
         encodeURIComponent(code + '.' + lang)`;
   return `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subtitle Notes</title>
 <link rel="icon" href="${brandFavicon}">
@@ -1412,8 +1413,38 @@ const LEGAL_FOOTER = `<footer><nav><a href="/">Subtitle Notes</a><a href="/priva
 /// Google Play will not publish an app that collects an email address without
 /// a policy that says so. It is served from the worker for the same reason as
 /// the deletion page: one less thing that can quietly go offline.
+/// What search engines may read: the public pages. The API, the library and
+/// the sign-in steps answer only with a session, and a crawler asking for
+/// them only collects errors.
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+Disallow: /v1/
+Disallow: /library
+Disallow: /link
+Disallow: /auth/
+Disallow: /stats
+Sitemap: https://subtitlenotes.com/sitemap.xml
+`;
+
+/// The public pages, the home page with its fourteen languages side by side.
+const SITEMAP_XML = (() => {
+  const site = 'https://subtitlenotes.com';
+  const homeOf = (code: string) => (code === 'en' ? `${site}/` : `${site}/?lang=${code}`);
+  const alternates = HOME_LANGUAGES.map((code) =>
+    `<xhtml:link rel="alternate" hreflang="${code}" href="${homeOf(code)}"/>`).join('') +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`;
+  const homes = HOME_LANGUAGES.map((code) => `<url><loc>${homeOf(code).replace(/&/g, '&amp;')}</loc>${alternates}</url>`);
+  const pages = ['/pro', '/privacy', '/terms', '/delete-account', '/delete-data'].map((path) => `<url><loc>${site}${path}</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${[...homes, ...pages].join('\n')}
+</urlset>
+`;
+})();
+
 const PRIVACY_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="canonical" href="https://subtitlenotes.com/privacy">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subtitle Notes - Privacy Policy</title>
 <link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
@@ -1519,6 +1550,7 @@ birth date; we retain only the derived date when social features may unlock.</p>
 
 const DELETE_ACCOUNT_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="canonical" href="https://subtitlenotes.com/delete-account">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delete your Subtitle Notes account</title>
 <link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
@@ -1541,6 +1573,7 @@ of the request, and usually the same week.</p>
 
 const DELETE_DATA_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="canonical" href="https://subtitlenotes.com/delete-data">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delete Subtitle Notes data</title>
 <link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
@@ -1567,6 +1600,7 @@ deleted. Requests are handled within 30 days, usually within one week.</p>
 
 const TERMS_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="canonical" href="https://subtitlenotes.com/terms">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subtitle Notes - Terms of Service</title>
 <link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
@@ -2298,7 +2332,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
           android: ANDROID_LATEST.url,
           desktop: DESKTOP_LATEST.url,
         }),
-        { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } },
+        { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8', Vary: 'Accept-Language' } },
       );
     }
     // The address is never stored: the counter's key is an HMAC of it, which
@@ -2364,6 +2398,12 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         cancelled: url.searchParams.has('cancelled'),
         smartPerDay: FREE_SMART_PER_DAY,
       }), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+    if (path === '/robots.txt') {
+      return new Response(ROBOTS_TXT, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+    }
+    if (path === '/sitemap.xml') {
+      return new Response(SITEMAP_XML, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
     if (path === '/privacy') return new Response(PRIVACY_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     if (path === '/stats') {

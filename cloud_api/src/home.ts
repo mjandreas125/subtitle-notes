@@ -93,6 +93,20 @@ function answer(head: string, meaning: string, save: string, saved: string, cls:
     `<div class="act"><span class="save"><span class="s1">${escape(save)}</span><span class="s2">${escape(saved)} ✓</span><i class="tap"></i></span></div></div>`;
 }
 
+/// One page in fourteen languages. English lives at the plain address,
+/// which is also what a visitor without a language preference is shown;
+/// every other language at ?lang=. Each version names itself as the one to
+/// index and lists the others, so none of them reads as a copy.
+function seoLinks(code: string): string {
+  const site = 'https://subtitlenotes.com';
+  const homeOf = (lang: string) => (lang === 'en' ? `${site}/` : `${site}/?lang=${lang}`);
+  return [
+    `<link rel="canonical" href="${homeOf(code)}">`,
+    ...HOME_LANGUAGES.map((lang) => `<link rel="alternate" hreflang="${lang}" href="${homeOf(lang)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${site}/">`,
+  ].join('\n');
+}
+
 export function homePage(lang: string, links: Record<string, string> = {}): string {
   const code = HOME_TEXT[lang] ? lang : 'en';
   const t = { ...HOME_TEXT[code], ...MORE[code] };
@@ -149,6 +163,7 @@ export function homePage(lang: string, links: Record<string, string> = {}): stri
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
 <link rel="icon" href="${brandFavicon}">
+${seoLinks(code)}
 <title>${e('title')}</title>
 <meta name="description" content="${e('lede')}">
 <meta property="og:title" content="${e('h1')}">
