@@ -65,7 +65,8 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
 
   // Buying Pro through Google Play.
   List<ProOffer> _offers = const [];
-  String _plan = 'yearly';
+  /// The chosen base plan's id; the yearly one until the reader picks.
+  String? _plan;
   bool _buying = false;
   bool _restoring = false;
   bool _pending = false;
@@ -97,7 +98,15 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     final store = ProStore.instance..attach(widget.api);
     _proEvents = store.events.listen(_onProEvent);
     store.offers().then((offers) {
-      if (mounted) setState(() => _offers = offers);
+      if (!mounted) return;
+      setState(() {
+        _offers = offers;
+        if (offers.isNotEmpty) {
+          _plan ??= offers
+              .firstWhere((item) => item.yearly, orElse: () => offers.first)
+              .basePlan;
+        }
+      });
     });
     final profile = widget.profile;
     if (profile != null && !profile.isPro) {
@@ -526,7 +535,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
           const SizedBox(height: AppSpace.lg),
           ProOffers(
             offers: _offers,
-            plan: _plan,
+            plan: _plan ?? '',
             onPlan: (plan) => setState(() => _plan = plan),
             buying: _buying,
             restoring: _restoring,

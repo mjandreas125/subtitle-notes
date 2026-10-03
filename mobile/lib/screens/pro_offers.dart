@@ -21,6 +21,8 @@ class ProOffers extends StatelessWidget {
   });
 
   final List<ProOffer> offers;
+
+  /// The chosen base plan's id.
   final String plan;
   final ValueChanged<String> onPlan;
   final bool buying, restoring;
@@ -84,8 +86,8 @@ class ProOffers extends StatelessWidget {
                     price: yearly.price,
                     period: context.t('a year'),
                     badge: saving >= 5 ? '−$saving%' : null,
-                    selected: plan == 'yearly',
-                    onTap: () => onPlan('yearly'),
+                    selected: plan == yearly.basePlan,
+                    onTap: () => onPlan(yearly.basePlan),
                   ),
                 ),
               if (yearly != null && monthly != null)
@@ -96,8 +98,8 @@ class ProOffers extends StatelessWidget {
                     title: context.t('Monthly'),
                     price: monthly.price,
                     period: context.t('a month'),
-                    selected: plan == 'monthly' || yearly == null,
-                    onTap: () => onPlan('monthly'),
+                    selected: plan == monthly.basePlan || yearly == null,
+                    onTap: () => onPlan(monthly.basePlan),
                   ),
                 ),
             ],

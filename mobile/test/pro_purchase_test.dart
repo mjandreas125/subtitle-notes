@@ -23,7 +23,7 @@ ProOffer offer(String plan, String price, int micros) {
         pricingPhases: [
           PricingPhaseWrapper(
             billingCycleCount: 0,
-            billingPeriod: plan == 'yearly' ? 'P1Y' : 'P1M',
+            billingPeriod: plan == 'monthly' ? 'P1M' : 'P1Y',
             formattedPrice: price,
             priceAmountMicros: micros,
             priceCurrencyCode: 'EUR',
@@ -91,6 +91,35 @@ void main() {
     await tester.tap(find.text('Restore purchase'));
     expect(bought, 1);
     expect(restored, 1);
+  });
+
+  testWidgets('the yearly plan is found by its period, whatever its id', (
+    tester,
+  ) async {
+    var plan = 'annual';
+    await tester.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (context, setState) => ProOffers(
+            offers: [offers.first, offer('annual', '24,00 €', 24000000)],
+            plan: plan,
+            onPlan: (value) => setState(() => plan = value),
+            buying: false,
+            restoring: false,
+            onBuy: () {},
+            onRestore: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Yearly'), findsOneWidget);
+    expect(find.text('−33%'), findsOneWidget);
+    await tester.tap(find.text('Monthly'));
+    await tester.pump();
+    expect(plan, 'monthly');
+    await tester.tap(find.text('Yearly'));
+    await tester.pump();
+    expect(plan, 'annual');
   });
 
   testWidgets('a single plan shows without a saving badge', (tester) async {

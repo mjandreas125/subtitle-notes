@@ -27,7 +27,19 @@ class ProOffer {
   final GooglePlayProductDetails details;
   final String basePlan;
 
-  bool get yearly => basePlan == 'yearly';
+  /// Told apart by how often it bills (P1Y), not by its id: a base plan's
+  /// period cannot be changed once it exists, so a wrong one is replaced by
+  /// a new plan with a new id, and the app must not care what it is called.
+  bool get yearly => _period == 'P1Y';
+
+  String get _period {
+    final index = details.subscriptionIndex;
+    final all = details.productDetails.subscriptionOfferDetails;
+    if (index == null || all == null) return '';
+    final phases = all[index].pricingPhases;
+    return phases.isEmpty ? '' : phases.last.billingPeriod;
+  }
+
   String get price => details.price;
 }
 
