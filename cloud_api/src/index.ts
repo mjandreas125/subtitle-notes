@@ -983,14 +983,19 @@ async function deepReadingKnown(env: Env, line: string, context: string, languag
 }
 
 /// Real sentences for a card: Tatoeba's, with the expression, sorted by the
-/// model against this scene. Kept in the shared cache like a reading, since
-/// the same words in the same line sort the same way. Null when the model
-/// could not be asked; an empty result when Tatoeba has nothing.
-const LIFE_VERSION = 3;
+/// model against this scene's sense. Kept in the shared cache by expression
+/// and sense, so a popular expression costs one sorting for everybody. Null
+/// when the model could not be asked; empty when Tatoeba has nothing.
+const LIFE_VERSION = 5;
 
 async function lifeExamples(env: Env, expression: string, meaning: string, line: string, language: string, source: string): Promise<Life | null> {
   if (!expression || !meaning || !source || source === 'auto' || source === language) return null;
-  const raw = ['life', LIFE_VERSION, language, source, clean(expression).toLowerCase(), clean(meaning).toLowerCase(), clean(line).toLowerCase()].join('\u0001');
+  // Kept by expression and sense, not by line: "spill the beans" meaning
+  // "to blab" sorts the same for everybody, so it is sorted once.
+  // The sense by the stems of its words: "нездоров" and "нездорова" are one
+  // sense, "судимость" and "пластинка" are two.
+  const sense = wordsIn(clean(meaning).toLowerCase()).map((word) => word.slice(0, 5)).join(' ');
+  const raw = ['life', LIFE_VERSION, language, source, clean(expression).toLowerCase(), sense].join('\u0001');
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
   const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   const known = await cachedReading(env, key);

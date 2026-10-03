@@ -71,7 +71,7 @@ Future<void> _scrollTo(WidgetTester tester, String text) =>
     );
 
 void main() {
-  testWidgets('real sentences show the same sense, then the other senses', (
+  testWidgets('real sentences lead the examples; other senses stand apart', (
     tester,
   ) async {
     final json = {
@@ -82,6 +82,12 @@ void main() {
             'id': 11522941,
             'text': 'He has a clean record.',
             'translation': 'У него нет судимостей.',
+          },
+          // The model wrote the same sentence: it is shown once.
+          {
+            'id': 7,
+            'text': "I can't believe you did that!",
+            'translation': 'Не могу поверить, что ты так поступил.',
           },
         ],
         'other': [
@@ -97,27 +103,33 @@ void main() {
       },
     };
     final card = StudyDetail.fromJson(json);
-    expect(card.lifeSame, hasLength(1));
+    // Real first, the model's duplicate dropped, at most three in all.
+    expect(card.shownExamples.map((e) => e.text), [
+      'He has a clean record.',
+      "I can't believe you did that!",
+    ]);
+    expect(card.shownExamples.first.source, isNotNull);
     expect(card.lifeOther, hasLength(1));
     await _open(tester, _StudyApi(card), card);
     await tester.pumpAndSettle();
     await _scrollTo(tester, 'Change the record.');
-    expect(find.text('Real sentences'), findsOneWidget);
-    expect(find.text('In the same sense as in your scene'), findsOneWidget);
+    expect(find.text('Examples'), findsOneWidget);
     expect(find.text('He has a clean record.'), findsOneWidget);
     expect(find.text('Used differently'), findsOneWidget);
     expect(find.text('пластинка'), findsOneWidget);
     expect(find.text('Broken.'), findsNothing);
+    expect(find.text('Real sentences'), findsNothing);
   });
 
-  testWidgets('a card without real sentences has no such section', (
+  testWidgets('without real sentences the model examples stand alone', (
     tester,
   ) async {
     final card = StudyDetail.fromJson(_sentence());
     expect(card.lifeSame, isEmpty);
+    expect(card.shownExamples.single.source, isNull);
     await _open(tester, _StudyApi(card), card);
     await tester.pumpAndSettle();
-    expect(find.text('Real sentences'), findsNothing);
+    expect(find.text('Used differently'), findsNothing);
   });
 
   testWidgets(

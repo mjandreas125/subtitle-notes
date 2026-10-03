@@ -372,10 +372,15 @@ class _DetailPageState extends State<DetailPage> {
                         icon: Icons.psychology_alt_rounded,
                         color: c.purple,
                       ),
-                    if (item.examples.isNotEmpty)
-                      _ExampleSection(examples: item.examples, color: c.green),
-                    if (item.lifeSame.isNotEmpty || item.lifeOther.isNotEmpty)
-                      _LifeSection(same: item.lifeSame, other: item.lifeOther),
+                    // Real sentences in this sense first, then the model's,
+                    // in one block; the same words in other senses apart.
+                    if (item.shownExamples.isNotEmpty)
+                      _ExampleSection(
+                        examples: item.shownExamples,
+                        color: c.green,
+                      ),
+                    if (item.lifeOther.isNotEmpty)
+                      _OtherSenseSection(sentences: item.lifeOther),
                     if (!item.isSentenceSelection && item.variants.isNotEmpty)
                       _ListSection(
                         title: context.t('All meanings'),
@@ -799,15 +804,14 @@ class _ListSection extends StatelessWidget {
 
 /// Example sentences with their Russian reading underneath. The English line
 /// stays the loud one - the translation is support, not the point.
-/// Sentences people wrote, from Tatoeba: first the ones that use the
-/// expression the way this scene does, then the same words meaning something
-/// else, each labelled with that other sense. A tap opens the sentence on
-/// Tatoeba, which is also the credit its licence asks for.
-class _LifeSection extends StatelessWidget {
-  const _LifeSection({required this.same, required this.other});
+/// The same words meaning something else, from Tatoeba: each sentence with
+/// the sense it has there. Seeing "record" as an album next to the scene's
+/// criminal record is what fixes the scene's sense in memory. A tap opens
+/// the sentence on Tatoeba, which is also the credit its licence asks for.
+class _OtherSenseSection extends StatelessWidget {
+  const _OtherSenseSection({required this.sentences});
 
-  final List<LifeSentence> same;
-  final List<LifeSentence> other;
+  final List<LifeSentence> sentences;
 
   @override
   Widget build(BuildContext context) {
@@ -819,32 +823,15 @@ class _LifeSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _SectionLabel(
-              title: context.t('Real sentences'),
-              icon: Icons.forum_rounded,
-              color: c.blue,
+              title: context.t('Used differently'),
+              icon: Icons.call_split_rounded,
+              color: c.amber,
             ),
-            if (same.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.md),
-              _LifeHeading(
-                text: context.t('In the same sense as in your scene'),
-                color: c.green,
-              ),
-              for (final sentence in same)
-                _LifeLine(sentence: sentence, color: c.green),
-            ],
-            if (other.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.md),
-              _LifeHeading(text: context.t('Used differently'), color: c.amber),
-              for (final sentence in other)
-                _LifeLine(sentence: sentence, color: c.amber),
-            ],
             const SizedBox(height: AppSpace.sm),
-            Text(
-              context.t(
-                'Sentences from Tatoeba, CC BY 2.0 FR. Tap one to see it there.',
-              ),
-              style: font(size: 12, weight: 600, color: c.ink3, height: 1.4),
-            ),
+            for (final sentence in sentences)
+              _LifeLine(sentence: sentence, color: c.amber),
+            const SizedBox(height: AppSpace.xs),
+            _TatoebaCredit(),
           ],
         ),
       ),
@@ -852,31 +839,11 @@ class _LifeSection extends StatelessWidget {
   }
 }
 
-class _LifeHeading extends StatelessWidget {
-  const _LifeHeading({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
+class _TatoebaCredit extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpace.xs),
-    child: Row(
-      children: [
-        Container(
-          height: 8,
-          width: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: AppSpace.sm),
-        Expanded(
-          child: Text(
-            text,
-            style: font(size: 13, weight: 800, color: context.c.ink2),
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Text(
+    context.t('Sentences from Tatoeba, CC BY 2.0 FR. Tap one to see it there.'),
+    style: font(size: 12, weight: 600, color: context.c.ink3, height: 1.4),
   );
 }
 
@@ -930,6 +897,9 @@ class _LifeLine extends StatelessWidget {
   }
 }
 
+/// Up to three sentences using the expression the way this scene does: real
+/// ones from Tatoeba first (a tap opens them there), then the model's own to
+/// make up the number.
 class _ExampleSection extends StatelessWidget {
   const _ExampleSection({required this.examples, required this.color});
 
@@ -939,6 +909,7 @@ class _ExampleSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final anyReal = examples.any((example) => example.source != null);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.md),
       child: AppCard(
@@ -957,52 +928,100 @@ class _ExampleSection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
                   child: Divider(color: c.line, height: 1.5, thickness: 1.5),
                 ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 7),
-                    height: 7,
-                    width: 7,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SelectableText(
-                          examples[index].text,
-                          style: font(
-                            size: 16,
-                            weight: 600,
-                            color: c.ink,
-                            height: 1.45,
-                          ),
-                        ),
-                        if (examples[index].translation != null) ...[
-                          const SizedBox(height: 3),
-                          SelectableText(
-                            examples[index].translation!,
-                            style: font(
-                              size: 14,
-                              weight: 600,
-                              color: c.ink3,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              _ExampleRow(example: examples[index], color: color),
+            ],
+            if (anyReal) ...[
+              const SizedBox(height: AppSpace.md),
+              _TatoebaCredit(),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ExampleRow extends StatelessWidget {
+  const _ExampleRow({required this.example, required this.color});
+
+  final StudyExample example;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final source = example.source;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          margin: const EdgeInsets.only(top: 7),
+          height: 7,
+          width: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // A real sentence is a link; text that is a link cannot also be
+              // selectable, so only the model's examples can be copied.
+              if (source != null)
+                Text(
+                  example.text,
+                  style: font(
+                    size: 16,
+                    weight: 600,
+                    color: c.ink,
+                    height: 1.45,
+                  ),
+                )
+              else
+                SelectableText(
+                  example.text,
+                  style: font(
+                    size: 16,
+                    weight: 600,
+                    color: c.ink,
+                    height: 1.45,
+                  ),
+                ),
+              if (example.translation != null) ...[
+                const SizedBox(height: 3),
+                if (source != null)
+                  Text(
+                    example.translation!,
+                    style: font(
+                      size: 14,
+                      weight: 600,
+                      color: c.ink3,
+                      height: 1.45,
+                    ),
+                  )
+                else
+                  SelectableText(
+                    example.translation!,
+                    style: font(
+                      size: 14,
+                      weight: 600,
+                      color: c.ink3,
+                      height: 1.45,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+    if (source == null) return row;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: AppRadius.buttonR,
+        onTap: () => launchUrl(source, mode: LaunchMode.externalApplication),
+        child: row,
       ),
     );
   }

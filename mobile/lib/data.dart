@@ -1765,10 +1765,13 @@ class DetailCache {
 /// translation. Older cards were stored as a bare string, so both shapes are
 /// accepted and a card saved before the change still renders.
 class StudyExample {
-  const StudyExample({required this.text, this.translation});
+  const StudyExample({required this.text, this.translation, this.source});
 
   final String text;
   final String? translation;
+
+  /// Where a real sentence lives (Tatoeba); null for one the model wrote.
+  final Uri? source;
 
   factory StudyExample.fromJson(dynamic value) {
     if (value is Map) {
@@ -1826,6 +1829,31 @@ class StudyDetail extends StudyCard {
   /// something else, each with that other sense. Sorted by the server.
   final List<LifeSentence> lifeSame;
   final List<LifeSentence> lifeOther;
+
+  /// The examples the card shows: real sentences in this scene's sense
+  /// first, then the model's to make up three, never the same sentence
+  /// twice. One list, so the card never shows two blocks of examples.
+  List<StudyExample> get shownExamples {
+    String key(String text) => text
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+        .trim();
+    final seen = <String>{};
+    final shown = <StudyExample>[];
+    for (final example in [
+      for (final sentence in lifeSame)
+        StudyExample(
+          text: sentence.text,
+          translation: sentence.translation,
+          source: sentence.source,
+        ),
+      ...examples,
+    ]) {
+      if (shown.length == 3) break;
+      if (seen.add(key(example.text))) shown.add(example);
+    }
+    return shown;
+  }
 
   /// Why the meaning is the right one in this line, written by the server's
   /// slow pass. Null on cards it has not read again yet.
