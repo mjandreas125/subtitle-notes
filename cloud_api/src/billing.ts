@@ -15,12 +15,16 @@
 
 export type Plan = 'free' | 'pro';
 
-/** How many readings a free account gets in a day before the deep model
- *  stops being spent on it. Generous on purpose: somebody who meets this
- *  ceiling is watching with a notebook, and that is who a subscription is
- *  for. One constant, one place. */
-export const FREE_SMART_PER_DAY = 20;
-export const FREE_DEEP_PER_DAY = 3;
+/** How many careful readings a free account gets in a day: each one by the
+ *  full model, a popup and the card saved from it counting once. Ten is an
+ *  episode's worth - enough to see what the reading is, and a ceiling that
+ *  somebody learning in earnest will meet, which is who a subscription is
+ *  for. Past it a card is still made, from the dictionary. There is no
+ *  second, weaker tier in between: what the page promises is what is done.
+ *  One number, one place. */
+export const FREE_SMART_PER_DAY = 10;
+/** The same ceiling, kept as its own name for the clients that read it. */
+export const FREE_DEEP_PER_DAY = FREE_SMART_PER_DAY;
 
 /** The providers a person may bring a key for. Anything not on this list is
  *  refused rather than stored, so a typo cannot become a secret we keep. */
@@ -180,9 +184,9 @@ export async function entitlementOf(
     plan: paid ? 'pro' : 'free',
     until,
     smartAllowed: unlimited || usage.smart < FREE_SMART_PER_DAY,
-    deepAllowed: unlimited || usage.deep < FREE_DEEP_PER_DAY,
+    deepAllowed: unlimited || usage.smart < FREE_SMART_PER_DAY,
     oursSmart: paid || usage.smart < FREE_SMART_PER_DAY,
-    oursDeep: paid || usage.deep < FREE_DEEP_PER_DAY,
+    oursDeep: paid || usage.smart < FREE_SMART_PER_DAY,
     left: unlimited ? -1 : Math.max(0, FREE_SMART_PER_DAY - usage.smart),
     usage,
     ownKey,

@@ -31,7 +31,6 @@ const TEXT: Record<string, Record<string, string>> = {
       + 'others first; the words stay in the account either way.',
     proHead: 'What Pro adds',
     proOne: 'No daily ceiling.',
-    proTwo: 'The slow, careful model whenever you ask for it, not three times a day.',
     proThree: 'Your own API key instead, if you would rather pay the model directly - '
       + 'that has no ceiling either, and it is free.',
     proFour: 'Any number of devices at once: the phone, the browser, the computer and '
@@ -74,7 +73,6 @@ const TEXT: Record<string, Record<string, string>> = {
       + 'отключить одно из них; слова в аккаунте остаются в любом случае.',
     proHead: 'Что добавляет Pro',
     proOne: 'Потолка нет.',
-    proTwo: 'Медленная, вдумчивая модель тогда, когда попросишь, а не три раза в день.',
     proThree: 'Либо свой ключ, если удобнее платить модели напрямую — там потолка тоже '
       + 'нет, и это бесплатно.',
     proFour: 'Сколько угодно устройств одновременно: телефон, браузер, компьютер и всё, '
@@ -111,7 +109,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Tasuta konto võib olla korraga sisse logitud kahes seadmes – näiteks telefonis ja brauseris. Kolmandas sisse logides palutakse enne üks neist lahti ühendada; sõnad jäävad kontole igal juhul.',
     proHead: 'Mida Pro lisab',
     proOne: 'Päevast piirangut pole.',
-    proTwo: 'Aeglane ja põhjalik mudel siis, kui seda palud, mitte kolm korda päevas.',
     proThree: 'Või hoopis oma API-võti, kui eelistad mudeli eest otse maksta – ka sellel pole piirangut ja see on tasuta.',
     proFour: 'Ükskõik mitu seadet korraga: telefon, brauser, arvuti ja kõik, mis tuleb hiljem.',
     yearly: 'Aasta',
@@ -143,7 +140,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Ein kostenloses Konto kann auf zwei Geräten gleichzeitig angemeldet sein – etwa Handy und Browser. Wer sich auf einem dritten anmeldet, wird gebeten, zuerst eines davon zu trennen; die Wörter bleiben so oder so im Konto.',
     proHead: 'Was Pro dazu bringt',
     proOne: 'Keine Tagesgrenze.',
-    proTwo: 'Das langsame, gründliche Modell, wann immer du es willst, nicht dreimal am Tag.',
     proThree: 'Oder dein eigener API-Schlüssel, wenn du das Modell lieber direkt bezahlst – auch ohne Grenze und kostenlos.',
     proFour: 'Beliebig viele Geräte gleichzeitig: Handy, Browser, Computer und was noch kommt.',
     yearly: 'Ein Jahr',
@@ -175,7 +171,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Un compte gratuit peut être connecté sur deux appareils à la fois – le téléphone et le navigateur, par exemple. Se connecter sur un troisième demande d’abord d’en déconnecter un ; les mots restent dans le compte dans tous les cas.',
     proHead: 'Ce que Pro ajoute',
     proOne: 'Pas de plafond quotidien.',
-    proTwo: 'Le modèle lent et soigneux quand vous le demandez, pas trois fois par jour.',
     proThree: 'Ou votre propre clé API, si vous préférez payer le modèle directement – sans plafond non plus, et c’est gratuit.',
     proFour: 'Autant d’appareils que vous voulez en même temps : téléphone, navigateur, ordinateur et ce qui viendra ensuite.',
     yearly: 'Un an',
@@ -207,7 +202,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Una cuenta gratuita puede tener la sesión iniciada en dos dispositivos a la vez, por ejemplo el teléfono y el navegador. Al entrar en un tercero se te pedirá desconectar antes uno de ellos; las palabras siguen en la cuenta en cualquier caso.',
     proHead: 'Lo que añade Pro',
     proOne: 'Sin límite diario.',
-    proTwo: 'El modelo lento y cuidadoso cuando lo pidas, no tres veces al día.',
     proThree: 'O tu propia clave de API, si prefieres pagar al modelo directamente: tampoco tiene límite y es gratis.',
     proFour: 'Cualquier número de dispositivos a la vez: teléfono, navegador, ordenador y lo que venga después.',
     yearly: 'Un año',
@@ -239,7 +233,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Un account gratuito può essere connesso su due dispositivi alla volta, per esempio telefono e browser. Accedendo da un terzo ti verrà chiesto di scollegarne prima uno; le parole restano comunque nell’account.',
     proHead: 'Cosa aggiunge Pro',
     proOne: 'Nessun limite giornaliero.',
-    proTwo: 'Il modello lento e accurato quando lo chiedi, non tre volte al giorno.',
     proThree: 'Oppure la tua chiave API, se preferisci pagare il modello direttamente: anche lì nessun limite, ed è gratis.',
     proFour: 'Dispositivi illimitati allo stesso tempo: telefono, browser, computer e tutto ciò che verrà.',
     yearly: 'Un anno',
@@ -271,7 +264,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Uma conta gratuita pode ficar conectada em dois dispositivos ao mesmo tempo, por exemplo o celular e o navegador. Ao entrar num terceiro, é preciso desconectar um deles antes; as palavras continuam na conta de qualquer forma.',
     proHead: 'O que o Pro acrescenta',
     proOne: 'Sem limite diário.',
-    proTwo: 'O modelo lento e cuidadoso quando você pedir, não três vezes por dia.',
     proThree: 'Ou a sua própria chave de API, se preferir pagar o modelo diretamente – também sem limite, e é gratuito.',
     proFour: 'Quantos dispositivos quiser ao mesmo tempo: celular, navegador, computador e o que vier depois.',
     yearly: 'Um ano',
@@ -303,7 +295,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Darmowe konto może być zalogowane na dwóch urządzeniach jednocześnie – na przykład w telefonie i przeglądarce. Przy logowaniu na trzecim trzeba najpierw odłączyć jedno z nich; słowa i tak zostają na koncie.',
     proHead: 'Co dodaje Pro',
     proOne: 'Brak dziennego limitu.',
-    proTwo: 'Wolny, staranny model wtedy, kiedy o niego poprosisz, a nie trzy razy dziennie.',
     proThree: 'Albo własny klucz API, jeśli wolisz płacić za model bezpośrednio – tam też nie ma limitu i to jest darmowe.',
     proFour: 'Dowolna liczba urządzeń naraz: telefon, przeglądarka, komputer i wszystko, co przyjdzie później.',
     yearly: 'Rok',
@@ -335,7 +326,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Безкоштовний акаунт можна підключити до двох пристроїв одночасно – наприклад, до телефона й браузера. Під час входу на третьому попросять спершу відключити один із них; слова в будь-якому разі залишаються в акаунті.',
     proHead: 'Що додає Pro',
     proOne: 'Без денного обмеження.',
-    proTwo: 'Повільна, уважна модель тоді, коли попросите, а не тричі на день.',
     proThree: 'Або власний ключ API, якщо зручніше платити моделі напряму – там теж немає обмежень, і це безкоштовно.',
     proFour: 'Будь-яка кількість пристроїв одночасно: телефон, браузер, комп’ютер і все, що з’явиться потім.',
     yearly: 'Рік',
@@ -367,7 +357,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Een gratis account kan op twee apparaten tegelijk ingelogd zijn – de telefoon en de browser bijvoorbeeld. Wie op een derde inlogt, wordt gevraagd er eerst één los te koppelen; de woorden blijven hoe dan ook in het account.',
     proHead: 'Wat Pro toevoegt',
     proOne: 'Geen daggrens.',
-    proTwo: 'Het trage, zorgvuldige model wanneer je erom vraagt, niet drie keer per dag.',
     proThree: 'Of je eigen API-sleutel, als je het model liever direct betaalt – ook zonder grens, en dat is gratis.',
     proFour: 'Onbeperkt veel apparaten tegelijk: telefoon, browser, computer en wat er nog komt.',
     yearly: 'Een jaar',
@@ -399,7 +388,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Ett gratiskonto kan vara inloggat på två enheter samtidigt – till exempel telefonen och webbläsaren. Loggar du in på en tredje ombeds du först koppla från en av dem; orden finns kvar i kontot i vilket fall.',
     proHead: 'Det här lägger Pro till',
     proOne: 'Inget dagligt tak.',
-    proTwo: 'Den långsamma, noggranna modellen när du ber om den, inte tre gånger om dagen.',
     proThree: 'Eller din egen API-nyckel, om du hellre betalar modellen direkt – inget tak där heller, och det är gratis.',
     proFour: 'Obegränsat antal enheter samtidigt: telefon, webbläsare, dator och det som kommer sedan.',
     yearly: 'Ett år',
@@ -431,7 +419,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Ilmainen tili voi olla kirjautuneena kahdella laitteella kerrallaan – vaikkapa puhelimella ja selaimella. Kolmannelle kirjautuessa pyydetään ensin poistamaan yksi niistä; sanat pysyvät tilillä joka tapauksessa.',
     proHead: 'Mitä Pro tuo lisää',
     proOne: 'Ei päivärajaa.',
-    proTwo: 'Hidas ja huolellinen malli silloin, kun pyydät, ei kolmesti päivässä.',
     proThree: 'Tai oma API-avaimesi, jos maksat mallista mieluummin suoraan – siinäkään ei ole rajaa, ja se on ilmaista.',
     proFour: 'Rajaton määrä laitteita samaan aikaan: puhelin, selain, tietokone ja mitä tuleekaan.',
     yearly: 'Vuosi',
@@ -463,7 +450,6 @@ const TEXT: Record<string, Record<string, string>> = {
     devicesBody: 'Ücretsiz bir hesap aynı anda iki cihazda açık olabilir – örneğin telefonda ve tarayıcıda. Üçüncü bir cihazda giriş yaparken önce birinin bağlantısını kesmeniz istenir; kelimeler her durumda hesapta kalır.',
     proHead: 'Pro neler ekler',
     proOne: 'Günlük sınır yok.',
-    proTwo: 'Yavaş ve özenli model istediğiniz zaman, günde üç kez değil.',
     proThree: 'Ya da modele doğrudan ödemeyi tercih ederseniz kendi API anahtarınız – orada da sınır yok ve ücretsiz.',
     proFour: 'Aynı anda istediğiniz kadar cihaz: telefon, tarayıcı, bilgisayar ve sonra gelecek her şey.',
     yearly: 'Bir yıl',
@@ -628,7 +614,6 @@ export function proPage(
   <h2>${esc(t.proHead)}</h2>
   <ul>
     <li>${esc(t.proOne)}</li>
-    <li>${esc(t.proTwo)}</li>
     <li>${esc(t.proThree)}</li>
     <li>${esc(t.proFour)}</li>
   </ul>

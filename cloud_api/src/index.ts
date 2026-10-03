@@ -189,8 +189,10 @@ function failure(error: unknown, request?: Request) {
 const stop = new Set(['a','an','and','are','as','at','be','been','but','by','for','from','had','has','have','he','her','him','his','i','if','in','is','it','its','me','my','of','on','or','our','she','that','the','their','them','there','they','this','to','was','we','were','what','when','where','who','will','with','you','your',
   'am','being','can','could','did','do','does','doing','done','get','gets','getting','go','goes','going','gone','got','just','keep','keeps','kept','let','lets','make','makes','making','may','might','must','not','now','really','said','say','says','shall','should','so','some','still','such','than','then','too','very','want','wants','well','went','would']);
 
-// A highlighted run of up to this many words is one expression.
-const PHRASE_MAX_WORDS = 5;
+// A highlighted run of up to this many words is one expression. Seven, not
+// five: "by the skin of my teeth" and "let the cat out of the bag" are one
+// thing to learn, and at five the first was cut down to "teeth".
+const PHRASE_MAX_WORDS = 7;
 const subjectPronouns = new Set(['i','you','he','she','it','we','they','there','here']);
 const sentenceAuxiliaries = new Set(['am','is','are','was','were','do','does','did','have','has','had','will','would','can','could','should']);
 
@@ -953,10 +955,14 @@ async function keyRejected(provider: string, key: string): Promise<boolean> {
 /// came from the shared cache and cost nothing.
 type Reading = NonNullable<Awaited<ReturnType<typeof readSmart>>> & { fresh: boolean };
 
-/// True when the deep study reading of exactly these words in exactly this
-/// line is already known, so a card built from it costs no model call.
+/// True when the study reading of exactly these words in exactly this line
+/// is already known - by the deep model, or by the fast one when it stood in
+/// for a popup - so a card built from it costs no model call and no reading.
 async function deepReadingKnown(env: Env, line: string, context: string, language: string) {
-  return Boolean(await cachedReading(env, await readingKey(SMART_MODEL_DEEP, true, language, 'auto', line, context)));
+  for (const model of [SMART_MODEL_DEEP, SMART_MODEL_FAST]) {
+    if (await cachedReading(env, await readingKey(model, true, language, 'auto', line, context))) return true;
+  }
+  return false;
 }
 
 async function smartReading(
@@ -1883,7 +1889,10 @@ async function enrich(
   const selectedCount = wordsIn(selected).length;
   // Finnish, Estonian or Turkish can say in three words what English says
   // in seven, so the bar is a third, not a half.
-  const modelLine = smart?.line && !(selectedCount >= 6 && wordsIn(smart.line).length < selectedCount * 0.34)
+  // Only for a run of text, never for an expression: an idiom is often one
+  // word in another language ("by the skin of my teeth" is "едва").
+  const modelLine = smart?.line && !(!isDeliberatePhrase(selected) && selectedCount >= 8 &&
+      wordsIn(smart.line).length < selectedCount * 0.34)
     ? smart.line
     : '';
   const deliberatePhrase = isDeliberatePhrase(selected);
@@ -2843,14 +2852,13 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const row: any = await upsertSelection(env, user.id, input,
         await enrich(env, selected, context, language, 'quick',
           { smart: allow.smartAllowed, brain, quickDeep: allow.deepAllowed }));
-      // Saving is not a Smart reading. `/reading` is the sole route that
-      // spends the daily Smart allowance; `/quick` and saving a phrase must
-      // never move the visible 20-per-day counter. In particular, a person
-      // who first read a subtitle carefully and then saved it used to be
-      // charged twice here.
-      // A careful popup already spent (and counted) the deep reading of these
-      // words; the card made from it is not a second one.
-      if (allow.deepAllowed && !alreadyRead) await countUse(env, user.id, 'deep', !!allow.ownKey);
+      // A saved card is a careful reading, and counts as one - unless the
+      // popup already read these words in this line: the card made from that
+      // reading is not a second one, and nobody is charged twice.
+      if (allow.smartAllowed && !alreadyRead) {
+        await countUse(env, user.id, 'smart', !!allow.ownKey);
+        await countUse(env, user.id, 'deep', !!allow.ownKey);
+      }
       ctx.waitUntil(refineCapture(env, String(row.id), language, allow.deepAllowed, brain));
       return json(await detail(row), 201);
     }
@@ -2908,7 +2916,9 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
           { text: '', variants: [], examples: [], source: 'auto' }
         : await dictionaryLookup;
       if (answered) ctx.waitUntil(dictionaryLookup.then(() => undefined, () => undefined));
-      if (allowance.smartAllowed) await countUse(env, user.id, 'smart', !!allowance.ownKey);
+      // One careful reading, counted when a model gave one; a dictionary
+      // answer because every model was out is not a reading.
+      if (smart) await countUse(env, user.id, 'smart', !!allowance.ownKey);
       if (smart?.fresh && smart.via !== SMART_MODEL_FAST) await countUse(env, user.id, 'deep', !!allowance.ownKey);
       return json({
         term_en: smart?.english || text,

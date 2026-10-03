@@ -20,10 +20,7 @@ const SAY: Record<string, Record<string, string>> = {
     active: 'Saved', learned: 'Learned', refresh: 'Refresh', signout: 'Sign out',
     pro: 'Pro', proLeft: '{n} left today', proOn: 'Pro', account: 'Account',
     proHead: 'Subtitle Notes Pro',
-    proNote: 'A free account gets {n} readings a day. Past that a card is still made, '
-      + 'from the dictionary rather than the model. Pro removes the ceiling and gives '
-      + 'you the slow, careful model whenever you ask for it - or bring your own API '
-      + 'key instead, which has no ceiling either.',
+    proNote: 'A free account gets {n} careful readings a day. Past that a card is still made, from the dictionary rather than the model. Pro removes the ceiling - or bring your own API key instead, which has no ceiling either.',
     proBuy: 'See Pro', proManage: 'Change or cancel', proOnNote: 'This account is Pro.',
     proThanks: 'Thank you - this account is Pro. The phone, the browser and the computer '
       + 'will know at their next request.',
@@ -65,9 +62,7 @@ const SAY: Record<string, Record<string, string>> = {
     active: 'Сохранённые', learned: 'Выученные', refresh: 'Обновить', signout: 'Выйти',
     pro: 'Pro', proLeft: 'осталось {n}', proOn: 'Pro', account: 'Аккаунт',
     proHead: 'Subtitle Notes Pro',
-    proNote: 'Бесплатному аккаунту — {n} разборов в день. Дальше карточка всё равно '
-      + 'делается, только словарём, а не моделью. Pro снимает потолок и даёт медленную, '
-      + 'вдумчивую модель тогда, когда попросишь. Либо свой ключ — там потолка тоже нет.',
+    proNote: 'Бесплатному аккаунту — {n} разборов в день. Дальше карточка всё равно делается, только словарём, а не моделью. Pro снимает потолок. Либо свой ключ — там потолка тоже нет.',
     proBuy: 'Посмотреть Pro', proManage: 'Изменить или отменить',
     proOnNote: 'Этот аккаунт — Pro.',
     proThanks: 'Спасибо — аккаунт теперь Pro. Телефон, браузер и компьютер узнают об этом '
@@ -112,7 +107,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'täna jäänud {n}',
     proManage: 'Muuda või tühista',
-    proNote: 'Tasuta kontol on {n} lugemist päevas. Pärast seda tehakse kaart ikkagi, sõnastiku, mitte mudeli abil. Pro eemaldab piirangu ja annab aeglase, põhjaliku mudeli siis, kui seda palud – või kasuta oma API-võtit, millel pole samuti piirangut.',
+    proNote: 'Tasuta kontol on {n} lugemist päevas. Pärast seda tehakse kaart ikkagi, sõnastiku, mitte mudeli abil. Pro eemaldab piirangu – või kasuta oma API-võtit, millel pole samuti piirangut.',
     proOn: 'Pro',
     proOnNote: 'See konto on Pro.',
     proThanks: 'Aitäh – see konto on Pro. Telefon, brauser ja arvuti saavad sellest teada järgmise päringuga.',
@@ -159,7 +154,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'heute noch {n}',
     proManage: 'Ändern oder kündigen',
-    proNote: 'Ein kostenloses Konto hat {n} Lesungen am Tag. Danach wird die Karte trotzdem erstellt, mit dem Wörterbuch statt mit dem Modell. Pro hebt die Grenze auf und gibt dir das langsame, gründliche Modell, wann immer du willst – oder nutze deinen eigenen API-Schlüssel, der ebenfalls keine Grenze hat.',
+    proNote: 'Ein kostenloses Konto hat {n} Lesungen am Tag. Danach wird die Karte trotzdem erstellt, mit dem Wörterbuch statt mit dem Modell. Pro hebt die Grenze auf – oder nutze deinen eigenen API-Schlüssel, der ebenfalls keine Grenze hat.',
     proOn: 'Pro',
     proOnNote: 'Dieses Konto ist Pro.',
     proThanks: 'Danke – dieses Konto ist Pro. Handy, Browser und Computer erfahren es bei der nächsten Anfrage.',
@@ -206,7 +201,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'encore {n} aujourd’hui',
     proManage: 'Modifier ou résilier',
-    proNote: 'Un compte gratuit a droit à {n} lectures par jour. Au-delà, la carte est quand même créée, avec le dictionnaire plutôt que le modèle. Pro lève le plafond et vous donne le modèle lent et soigneux quand vous le demandez – ou utilisez votre propre clé API, sans plafond non plus.',
+    proNote: 'Un compte gratuit a droit à {n} lectures par jour. Au-delà, la carte est quand même créée, avec le dictionnaire plutôt que le modèle. Pro lève le plafond – ou utilisez votre propre clé API, sans plafond non plus.',
     proOn: 'Pro',
     proOnNote: 'Ce compte est Pro.',
     proThanks: 'Merci – ce compte est Pro. Le téléphone, le navigateur et l’ordinateur le sauront à leur prochaine requête.',
@@ -253,7 +248,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'quedan {n} hoy',
     proManage: 'Cambiar o cancelar',
-    proNote: 'Una cuenta gratuita tiene {n} lecturas al día. Después la tarjeta se crea igual, con el diccionario en lugar del modelo. Pro quita el límite y te da el modelo lento y cuidadoso cuando lo pidas, o usa tu propia clave de API, que tampoco tiene límite.',
+    proNote: 'Una cuenta gratuita tiene {n} lecturas al día. Después la tarjeta se crea igual, con el diccionario en lugar del modelo. Pro quita el límite, o usa tu propia clave de API, que tampoco tiene límite.',
     proOn: 'Pro',
     proOnNote: 'Esta cuenta es Pro.',
     proThanks: 'Gracias: esta cuenta es Pro. El teléfono, el navegador y el ordenador lo sabrán en su próxima solicitud.',
@@ -300,7 +295,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'ne restano {n} oggi',
     proManage: 'Modifica o disdici',
-    proNote: 'Un account gratuito ha {n} letture al giorno. Oltre, la scheda viene creata lo stesso, con il dizionario invece del modello. Pro toglie il limite e ti dà il modello lento e accurato quando lo chiedi, oppure usa la tua chiave API, anch’essa senza limiti.',
+    proNote: 'Un account gratuito ha {n} letture al giorno. Oltre, la scheda viene creata lo stesso, con il dizionario invece del modello. Pro toglie il limite, oppure usa la tua chiave API, anch’essa senza limiti.',
     proOn: 'Pro',
     proOnNote: 'Questo account è Pro.',
     proThanks: 'Grazie: questo account è Pro. Telefono, browser e computer lo sapranno alla prossima richiesta.',
@@ -347,7 +342,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'restam {n} hoje',
     proManage: 'Alterar ou cancelar',
-    proNote: 'Uma conta gratuita tem {n} leituras por dia. Depois disso a ficha é criada mesmo assim, pelo dicionário em vez do modelo. O Pro tira o limite e dá o modelo lento e cuidadoso quando você pedir – ou use a sua própria chave de API, que também não tem limite.',
+    proNote: 'Uma conta gratuita tem {n} leituras por dia. Depois disso a ficha é criada mesmo assim, pelo dicionário em vez do modelo. O Pro tira o limite – ou use a sua própria chave de API, que também não tem limite.',
     proOn: 'Pro',
     proOnNote: 'Esta conta é Pro.',
     proThanks: 'Obrigado – esta conta é Pro. O celular, o navegador e o computador vão saber na próxima solicitação.',
@@ -394,7 +389,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'dziś zostało {n}',
     proManage: 'Zmień lub anuluj',
-    proNote: 'Darmowe konto ma {n} odczytań dziennie. Potem karta i tak powstaje, ze słownika zamiast z modelu. Pro znosi limit i daje wolny, staranny model, kiedy o niego poprosisz – albo użyj własnego klucza API, który też nie ma limitu.',
+    proNote: 'Darmowe konto ma {n} odczytań dziennie. Potem karta i tak powstaje, ze słownika zamiast z modelu. Pro znosi limit – albo użyj własnego klucza API, który też nie ma limitu.',
     proOn: 'Pro',
     proOnNote: 'To konto jest Pro.',
     proThanks: 'Dziękujemy – to konto jest Pro. Telefon, przeglądarka i komputer dowiedzą się o tym przy następnym zapytaniu.',
@@ -441,7 +436,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'сьогодні залишилось {n}',
     proManage: 'Змінити або скасувати',
-    proNote: 'Безкоштовний акаунт має {n} розборів на день. Далі картка однаково створюється, словником, а не моделлю. Pro знімає обмеження й дає повільну, уважну модель, коли попросите, – або використовуйте власний ключ API, у нього теж немає обмежень.',
+    proNote: 'Безкоштовний акаунт має {n} розборів на день. Далі картка однаково створюється, словником, а не моделлю. Pro знімає обмеження – або використовуйте власний ключ API, у нього теж немає обмежень.',
     proOn: 'Pro',
     proOnNote: 'Цей акаунт – Pro.',
     proThanks: 'Дякуємо – цей акаунт тепер Pro. Телефон, браузер і комп’ютер дізнаються про це під час наступного запиту.',
@@ -488,7 +483,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'nog {n} vandaag',
     proManage: 'Wijzigen of opzeggen',
-    proNote: 'Een gratis account heeft {n} lezingen per dag. Daarna wordt de kaart toch gemaakt, met het woordenboek in plaats van het model. Pro haalt de grens weg en geeft je het trage, zorgvuldige model wanneer je erom vraagt – of gebruik je eigen API-sleutel, die ook geen grens heeft.',
+    proNote: 'Een gratis account heeft {n} lezingen per dag. Daarna wordt de kaart toch gemaakt, met het woordenboek in plaats van het model. Pro haalt de grens weg – of gebruik je eigen API-sleutel, die ook geen grens heeft.',
     proOn: 'Pro',
     proOnNote: 'Dit account is Pro.',
     proThanks: 'Dank je – dit account is Pro. De telefoon, de browser en de computer weten het bij hun volgende verzoek.',
@@ -535,7 +530,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: '{n} kvar i dag',
     proManage: 'Ändra eller avsluta',
-    proNote: 'Ett gratiskonto har {n} läsningar om dagen. Efter det skapas kortet ändå, med ordboken i stället för modellen. Pro tar bort taket och ger dig den långsamma, noggranna modellen när du ber om den – eller använd din egen API-nyckel, som inte heller har något tak.',
+    proNote: 'Ett gratiskonto har {n} läsningar om dagen. Efter det skapas kortet ändå, med ordboken i stället för modellen. Pro tar bort taket – eller använd din egen API-nyckel, som inte heller har något tak.',
     proOn: 'Pro',
     proOnNote: 'Det här kontot är Pro.',
     proThanks: 'Tack – det här kontot är Pro. Telefonen, webbläsaren och datorn får veta det vid nästa förfrågan.',
@@ -582,7 +577,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'tänään jäljellä {n}',
     proManage: 'Muuta tai peru',
-    proNote: 'Ilmaisella tilillä on {n} lukua päivässä. Sen jälkeen kortti tehdään silti, sanakirjalla mallin sijaan. Pro poistaa rajan ja antaa hitaan, huolellisen mallin silloin kun pyydät – tai käytä omaa API-avaintasi, jossa ei myöskään ole rajaa.',
+    proNote: 'Ilmaisella tilillä on {n} lukua päivässä. Sen jälkeen kortti tehdään silti, sanakirjalla mallin sijaan. Pro poistaa rajan – tai käytä omaa API-avaintasi, jossa ei myöskään ole rajaa.',
     proOn: 'Pro',
     proOnNote: 'Tämä tili on Pro.',
     proThanks: 'Kiitos – tämä tili on Pro. Puhelin, selain ja tietokone saavat tietää seuraavalla pyynnöllä.',
@@ -629,7 +624,7 @@ const SAY: Record<string, Record<string, string>> = {
     proHead: 'Subtitle Notes Pro',
     proLeft: 'bugün {n} kaldı',
     proManage: 'Değiştir veya iptal et',
-    proNote: 'Ücretsiz hesabın günde {n} okuması var. Sonrasında kart yine de oluşturulur; model yerine sözlükle. Pro sınırı kaldırır ve yavaş, özenli modeli istediğiniz zaman verir – ya da sınırı olmayan kendi API anahtarınızı kullanın.',
+    proNote: 'Ücretsiz hesabın günde {n} okuması var. Sonrasında kart yine de oluşturulur; model yerine sözlükle. Pro sınırı kaldırır – ya da sınırı olmayan kendi API anahtarınızı kullanın.',
     proOn: 'Pro',
     proOnNote: 'Bu hesap Pro.',
     proThanks: 'Teşekkürler – bu hesap Pro. Telefon, tarayıcı ve bilgisayar bir sonraki istekte bunu öğrenecek.',
@@ -1392,7 +1387,7 @@ export const libraryPage = (lang: string, clientId: string) => {
         }).join('') + '</select><div class="note" id="lang-note"></div></div>' +
       '<div class="panel"><h3>' + esc(T.proHead) + '</h3><p>' +
         esc((usage && usage.plan === 'pro') ? T.proOnNote
-            : T.proNote.replace('{n}', String((usage && usage.smart_per_day) || 20))) + '</p>' +
+            : T.proNote.replace('{n}', String((usage && usage.smart_per_day) || 10))) + '</p>' +
         '<a class="go" id="proLink" href="' + proHref() + '">' +
         esc((usage && usage.plan === 'pro') ? T.proManage : T.proBuy) + '</a></div>' +
       keyPanel() +
