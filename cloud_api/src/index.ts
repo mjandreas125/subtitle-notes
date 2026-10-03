@@ -32,6 +32,7 @@ import { checkoutUrl, portalUrl, verify, applyEvent } from './stripe';
 import { proPage } from './pro';
 import { localizeError, requestLanguage } from './errors';
 import { confirmPlay, paysThroughPlay, playAccountId, refreshPlay } from './play';
+import { GUIDE_LANGUAGES, guidePage, guideSitemapEntries, guidesIndexPage } from './guides';
 import { homePage, HOME_LANGUAGES } from './home';
 
 /// The landing page lets a visitor try one reading without an account. It
@@ -1408,7 +1409,7 @@ const PAGE_STYLE = `
   @media (max-width:34rem) { .site-header { align-items:flex-start; flex-direction:column; } .site-nav { justify-content:flex-start; } }`;
 
 const LEGAL_HEADER = `<header class="site-header"><a class="site-brand" href="/">${brandIcon()}<span>Subtitle Notes</span></a><nav class="site-nav"><a href="/library">Library</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>`;
-const LEGAL_FOOTER = `<footer><nav><a href="/">Subtitle Notes</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a><a href="mailto:solutionalgorithms@gmail.com">Contact</a></nav></footer>`;
+const LEGAL_FOOTER = `<footer><nav><a href="/">Subtitle Notes</a><a href="/guides">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a><a href="mailto:solutionalgorithms@gmail.com">Contact</a></nav></footer>`;
 
 /// Google Play will not publish an app that collects an email address without
 /// a policy that says so. It is served from the worker for the same reason as
@@ -1437,7 +1438,7 @@ const SITEMAP_XML = (() => {
   const pages = ['/pro', '/privacy', '/terms', '/delete-account', '/delete-data'].map((path) => `<url><loc>${site}${path}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...homes, ...pages].join('\n')}
+${[...homes, ...guideSitemapEntries(), ...pages].join('\n')}
 </urlset>
 `;
 })();
@@ -2398,6 +2399,16 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         cancelled: url.searchParams.has('cancelled'),
         smartPerDay: FREE_SMART_PER_DAY,
       }), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+    // The guides: public, in fourteen languages, each naming its own address.
+    if (path === '/guides' || path.startsWith('/guides/')) {
+      const asked = clean(url.searchParams.get('lang')).toLowerCase();
+      const lang = GUIDE_LANGUAGES.includes(asked) ? asked : (GUIDE_LANGUAGES.includes(linkLanguage(url, request)) ? linkLanguage(url, request) : 'en');
+      const shell = { style: PAGE_STYLE, header: LEGAL_HEADER, footer: LEGAL_FOOTER, favicon: brandFavicon };
+      const slug = path.slice('/guides/'.length).replace(/\/+$/, '');
+      const html = path === '/guides' || !slug ? guidesIndexPage(lang, shell) : guidePage(slug, lang, shell);
+      if (!html) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', Vary: 'Accept-Language', 'Cache-Control': 'public, max-age=3600' } });
     }
     if (path === '/robots.txt') {
       return new Response(ROBOTS_TXT, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });

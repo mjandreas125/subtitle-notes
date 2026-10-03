@@ -20,6 +20,7 @@
 /// lives in home_copy.ts.
 
 import { brandFavicon, brandIcon } from './brand';
+import { guidesLabel } from './guides';
 import { DEMO_LINES, FIELD_WORDS, GALLERY_LINES, HOME_TEXT, MORE, SEO_TEXT } from './home_copy';
 
 export const HOME_LANGUAGES = Object.keys(HOME_TEXT);
@@ -366,6 +367,7 @@ ${structuredData(code, seo.description, links)}
 
 <footer>
   <nav>
+    <a href="/guides${code === 'en' ? '' : `?lang=${code}`}">${escape(guidesLabel(code))}</a>
     <a href="/privacy">${e('fPrivacy')}</a>
     <a href="/terms">${escape(TERMS_LABEL[code] ?? TERMS_LABEL.en)}</a>
     <a href="/delete-account">${e('fDelete')}</a>
