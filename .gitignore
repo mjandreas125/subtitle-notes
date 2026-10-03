@@ -60,3 +60,6 @@ cloud_api/.dryrun/
 *.err
 *.bak
 mobile/.play_verification.apk
+
+# A throwaway key for scripts/mock-play.mjs.
+cloud_api/scripts/.mock-play-account.json

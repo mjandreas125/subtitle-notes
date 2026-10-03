@@ -496,6 +496,8 @@ class Profile {
     required this.ownKeyProvider,
     required this.ownKeyHint,
     required this.smartPerDay,
+    this.playAccount = '',
+    this.paysThroughPlay = false,
   });
 
   final String id, email, displayName;
@@ -525,6 +527,15 @@ class Profile {
   /// than written here, so the number in the app can never disagree with the
   /// number that is actually enforced.
   final int smartPerDay;
+
+  /// What Google Play keeps with a purchase instead of the account: the
+  /// phone passes it when buying, so the purchase cannot be claimed by
+  /// another account. Empty from an older server, and then nothing is sold.
+  final String playAccount;
+
+  /// Pro is paid for through Google Play on this account, so the app offers
+  /// to manage that subscription rather than to buy another.
+  final bool paysThroughPlay;
 
   bool get isPro => plan == 'pro';
 
@@ -580,6 +591,8 @@ class Profile {
     smartPerDay:
         (json['limits'] as Map<String, dynamic>?)?['smart_per_day'] as int? ??
         10,
+    playAccount: json['play_account'] as String? ?? '',
+    paysThroughPlay: json['pays_through_play'] as bool? ?? false,
   );
 }
 
@@ -1189,6 +1202,23 @@ class SyncApi {
           body: jsonEncode({'provider': provider, 'key': key}),
         )
         .timeout(const Duration(seconds: 15));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+    return me();
+  }
+
+  /// A purchase Google Play just reported. The server asks Google what the
+  /// token is - the phone's word for it is never enough - and answers with
+  /// the account as it now stands.
+  Future<Profile> confirmPlayPurchase(String purchaseToken) async {
+    final response = await http
+        .post(
+          _uri('/billing/play'),
+          headers: _headers,
+          body: jsonEncode({'purchase_token': purchaseToken}),
+        )
+        .timeout(const Duration(seconds: 30));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _fail(_readMap(response), response.statusCode);
     }

@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../design/components.dart';
+import '../design/pro_celebration.dart';
+import '../pro_store.dart';
 import '../design/tokens.dart';
 import 'plan.dart';
+import 'pro_offers.dart';
 import 'tour.dart';
 import 'phone_tour.dart';
 import '../i18n.dart';
@@ -58,19 +63,109 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
   bool _interfaceLanguagesOpen = false;
   Usage? _usage;
 
+  // Buying Pro through Google Play.
+  List<ProOffer> _offers = const [];
+  String _plan = 'yearly';
+  bool _buying = false;
+  bool _restoring = false;
+  bool _pending = false;
+  StreamSubscription<ProEvent>? _proEvents;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadUsage();
     _checkTapService();
+    _startStore();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _proEvents?.cancel();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Asks Google Play what Pro costs here, and quietly picks up a purchase
+  /// that cleared while the app was closed. On a phone without Google Play,
+  /// or before the subscription exists, there is nothing to sell and the
+  /// section stays as it was.
+  void _startStore() {
+    if (!ProStore.supported) return;
+    final store = ProStore.instance..attach(widget.api);
+    _proEvents = store.events.listen(_onProEvent);
+    store.offers().then((offers) {
+      if (mounted) setState(() => _offers = offers);
+    });
+    final profile = widget.profile;
+    if (profile != null && !profile.isPro) {
+      store.restore(account: profile.playAccount, quiet: true);
+    }
+  }
+
+  void _onProEvent(ProEvent event) {
+    if (!mounted) return;
+    switch (event) {
+      case ProPending():
+        setState(() {
+          _buying = false;
+          _pending = true;
+        });
+      case ProConfirming():
+        setState(() => _buying = true);
+      case ProConfirmed(:final profile, :final fresh):
+        setState(() {
+          _buying = false;
+          _restoring = false;
+          _pending = false;
+        });
+        widget.onProfileChanged(profile);
+        _loadUsage();
+        if (fresh) showProCelebration(context);
+      case ProCanceled():
+        setState(() => _buying = false);
+      case ProFailed(:final message):
+        setState(() {
+          _buying = false;
+          _restoring = false;
+        });
+        _toast(
+          message ?? context.t('The purchase did not go through.'),
+          error: true,
+        );
+    }
+  }
+
+  Future<void> _buyPro() async {
+    if (_offers.isEmpty || _buying) return;
+    final offer = _offers.firstWhere(
+      (item) => item.basePlan == _plan,
+      orElse: () => _offers.first,
+    );
+    setState(() => _buying = true);
+    try {
+      await ProStore.instance.buy(
+        offer,
+        account: widget.profile?.playAccount ?? '',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _buying = false);
+      _toast(context.t('The purchase did not go through.'), error: true);
+    }
+  }
+
+  /// Google answers a restore only when it finds something, so silence after
+  /// a few seconds is the answer "nothing here".
+  Future<void> _restorePro() async {
+    setState(() => _restoring = true);
+    await ProStore.instance.restore(account: widget.profile?.playAccount ?? '');
+    await Future<void>.delayed(const Duration(seconds: 5));
+    if (!mounted || !_restoring) return;
+    setState(() => _restoring = false);
+    _toast(context.t('No subscription was found on this Google account.'));
   }
 
   /// The switch lives in the phone's settings, so coming back from there is
@@ -371,7 +466,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     final provider = profile?.ownKeyProvider;
     final onOwnKey = provider != null && provider.isNotEmpty;
     final pro = profile?.isPro ?? usage?.plan == 'pro';
-    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 20;
+    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 10;
     final spent = usage?.smart ?? 0;
 
     return _Section(
@@ -425,6 +520,39 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
           Text(
             '${context.t('Read today')}: $spent / $perDay',
             style: font(size: 13, weight: 700, color: c.ink3),
+          ),
+        ],
+        if (!pro && _offers.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.lg),
+          ProOffers(
+            offers: _offers,
+            plan: _plan,
+            onPlan: (plan) => setState(() => _plan = plan),
+            buying: _buying,
+            restoring: _restoring,
+            onBuy: _buyPro,
+            onRestore: _restorePro,
+          ),
+        ],
+        if (!pro && _pending) ...[
+          const SizedBox(height: AppSpace.md),
+          Text(
+            context.t(
+              'The payment is being processed. Pro turns on as soon as Google confirms it.',
+            ),
+            style: font(size: 13, weight: 700, color: c.amber, height: 1.45),
+          ),
+        ],
+        if (pro && widget.profile?.paysThroughPlay == true) ...[
+          const SizedBox(height: AppSpace.md),
+          PushButton(
+            label: context.t('Manage subscription'),
+            icon: Icons.open_in_new_rounded,
+            tone: PushTone.ghost,
+            onPressed: () => launchUrl(
+              Uri.parse(proManageUrl),
+              mode: LaunchMode.externalApplication,
+            ),
           ),
         ],
         const SizedBox(height: AppSpace.lg),

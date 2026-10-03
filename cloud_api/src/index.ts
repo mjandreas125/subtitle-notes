@@ -17,6 +17,10 @@ interface Env {
   GROQ_API_KEY?: string;
   /// Opens /stats. Absent means the page does not exist.
   STATS_KEY?: string;
+  /// Google Play purchases (see play.ts). Absent means none are sold.
+  GOOGLE_PLAY_SERVICE_ACCOUNT?: string;
+  PLAY_TOKEN_URL?: string;
+  PLAY_API_BASE?: string;
 }
 
 import { libraryPage } from './library';
@@ -27,6 +31,7 @@ import {
 import { checkoutUrl, portalUrl, verify, applyEvent } from './stripe';
 import { proPage } from './pro';
 import { localizeError, requestLanguage } from './errors';
+import { confirmPlay, paysThroughPlay, playAccountId, refreshPlay } from './play';
 import { homePage, HOME_LANGUAGES } from './home';
 
 /// The landing page lets a visitor try one reading without an account. It
@@ -1472,6 +1477,14 @@ Translate directly from your phone, without your account details. Like any
 request made over the internet, it reaches Google from your phone's IP
 address.</p>
 
+<h2>Payments</h2>
+<p>Subtitle Notes Pro can be bought on this website, where the payment is
+handled by Stripe, or inside the Android app, where it is handled by Google
+Play. Card and payment details go to Stripe or Google and never reach
+Subtitle Notes. What we keep is whether the account has Pro and until when, a
+reference to the subscription, and for Google Play the purchase token Google
+issues, used only to check the subscription with Google.</p>
+
 <h2>Friends, blocking and reports</h2>
 <p>You can remove a friend at any time. Blocking someone immediately hides both
 of you from each other's search results and feeds, and removes the connection.
@@ -1694,6 +1707,10 @@ function socialUnlockDate(birthDate: string) {
 }
 
 async function profile(env: Env, id: string) {
+  // A Play subscriber whose paid-up date has just passed may have renewed:
+  // ask Google before telling the phone the plan is over.
+  const held = await env.DB.prepare('SELECT plan, plan_until FROM users WHERE id = ?').bind(id).first<any>();
+  if (held?.plan === 'pro' && held.plan_until && held.plan_until < new Date().toISOString()) await refreshPlay(env, id);
   const row = await env.DB.prepare(
     `SELECT u.id, u.email, u.display_name, u.nickname, u.share_feed, u.language, u.social_unlock_at,
             u.plan, u.plan_until, u.ai_provider, u.ai_hint,
@@ -1726,6 +1743,11 @@ async function profile(env: Env, id: string) {
     // which key is in place without anybody being able to use it.
     own_key: row.ai_provider ? { provider: row.ai_provider, hint: row.ai_hint ?? '' } : null,
     limits: { smart_per_day: FREE_SMART_PER_DAY, deep_per_day: FREE_DEEP_PER_DAY },
+    // For buying inside the Android app: the id Google keeps with the
+    // purchase instead of the account, and whether this account already pays
+    // there (then the phone offers to manage it, not to buy it again).
+    play_account: await playAccountId(row.id),
+    pays_through_play: await paysThroughPlay(env, row.id),
   };
 }
 
@@ -2573,6 +2595,14 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         .bind(user.id).first<any>();
       if (!row?.billing_ref) throw new Error('Nothing to manage yet');
       return json({ url: await portalUrl(env, String(row.billing_ref), url.origin) });
+    }
+
+    // A purchase made inside the Android app. Google is asked what the token
+    // is; the phone's word for it is never enough.
+    if (path === '/v1/billing/play' && request.method === 'POST') {
+      const input: any = await request.json();
+      const { until } = await confirmPlay(env, user.id, String(input.purchase_token ?? ''));
+      return json({ plan: 'pro', plan_until: until });
     }
 
     if (path === '/v1/usage' && request.method === 'GET') {

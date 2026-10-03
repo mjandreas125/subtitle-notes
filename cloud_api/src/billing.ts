@@ -1,3 +1,5 @@
+import { refreshPlay } from './play';
+
 /**
  * What a person is entitled to, what they have spent today, and the key they
  * brought with them.
@@ -173,7 +175,13 @@ export async function entitlementOf(
     }
   }
 
-  const until: string | null = row?.plan_until ?? null;
+  let until: string | null = row?.plan_until ?? null;
+  // A Play subscriber's paid-up date passing usually means a renewal Google
+  // has not told us about: ask before treating the account as free.
+  if (row?.plan === 'pro' && until && until < new Date().toISOString() && await refreshPlay(env as any, userId)) {
+    const fresh = await env.DB.prepare('SELECT plan_until FROM users WHERE id = ?').bind(userId).first<any>();
+    until = fresh?.plan_until ?? until;
+  }
   const paid = row?.plan === 'pro' && (!until || until >= new Date().toISOString());
   const usage = await usageOf(env, userId);
 
