@@ -11,7 +11,9 @@ interface Env {
   LEMONSQUEEZY_VARIANT_M?: string;
   LEMONSQUEEZY_VARIANT_Y?: string;
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
-  /// Groq serves the same gpt-oss-120b. Absent means Cloudflare alone.
+  /// Cerebras and Groq serve the same gpt-oss-120b, faster than Cloudflare.
+  /// Either absent means that host is skipped.
+  CEREBRAS_API_KEY?: string;
   GROQ_API_KEY?: string;
   /// Opens /stats. Absent means the page does not exist.
   STATS_KEY?: string;
@@ -744,55 +746,75 @@ function usesExpression(sentence: string, expression: string): boolean {
   });
 }
 
-/// The deep model runs at Groq first and at Cloudflare when Groq says no (its
-/// daily or per-minute share is used up, or it is down). Both serve the same
-/// gpt-oss-120b, so the reader gets the model they chose either way.
-async function runDeep(env: Env, input: ModelInput, groqOnly = false) {
-  // The free per-minute share is about three cards; a burst of saves meets
-  // a 429 that asks for a few seconds' patience. A card being read in the
-  // background can afford to wait for it, a popup only briefly.
-  const patience = groqOnly ? 3 : 20;
-  for (let attempt = 0; env.GROQ_API_KEY && attempt < 2; attempt += 1) {
-    let outcome = 'fail';
-    let wait = Infinity;
-    try {
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
-        body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
-          ...input,
-          // Now and then the model thinks a long while about an ordinary word
-          // ("ghosted" ran past 2,700) and the answer is cut off. Groq bills
-          // what is used, not the ceiling, so the ceiling can be generous.
-          max_tokens: Math.min(14_000, input.max_tokens + 2000),
-          ...(DEEP_REASONING ? { reasoning_effort: DEEP_REASONING } : {}),
-        }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      // 429 is Groq's allowance (per minute or per day) being used up.
-      outcome = response.status === 429 ? 'fail-limit' : `fail-${response.status}`;
-      if (response.status === 429) wait = Number(response.headers.get('retry-after') ?? 'Infinity');
-      if (response.ok) {
-        const reply = await response.json<any>();
-        // An answer cut off at the token budget is no answer.
-        if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') {
-          await recordCall(env, 'groq', 'ok');
-          return reply;
-        }
-        outcome = 'fail-cut';
+/// Where the deep model runs, fastest first. All of them serve the same
+/// gpt-oss-120b, so the reader gets the model they chose whichever answers.
+/// Cerebras writes a card in about a second, Groq in two or three; each has
+/// a free daily share, and Cloudflare (15-30 s) comes after both.
+const DEEP_HOSTS: { route: string; url: string; model: string; key: (env: Env) => string | undefined }[] = [
+  { route: 'cerebras', url: 'https://api.cerebras.ai/v1/chat/completions', model: 'gpt-oss-120b', key: (env) => env.CEREBRAS_API_KEY },
+  { route: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', key: (env) => env.GROQ_API_KEY },
+];
+
+/// One call to one host: the reply, or how many seconds it asked us to wait
+/// (Infinity when it did not ask, or asked for longer than a minute's share).
+async function callHost(env: Env, host: (typeof DEEP_HOSTS)[number], key: string, input: ModelInput) {
+  let outcome = 'fail';
+  let wait = Infinity;
+  try {
+    const response = await fetch(host.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: host.model,
+        ...input,
+        // Now and then the model thinks a long while about an ordinary word
+        // ("ghosted" ran past 2,700) and the answer is cut off. Both bill
+        // what is used, not the ceiling, so the ceiling can be generous.
+        max_tokens: Math.min(14_000, input.max_tokens + 2000),
+        ...(DEEP_REASONING ? { reasoning_effort: DEEP_REASONING } : {}),
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    // 429 is the host's allowance (per minute, hour or day) being used up.
+    outcome = response.status === 429 ? 'fail-limit' : `fail-${response.status}`;
+    if (response.status === 429) wait = Number(response.headers.get('retry-after') ?? 'Infinity');
+    if (response.ok) {
+      const reply = await response.json<any>();
+      // An answer cut off at the token budget is no answer.
+      if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') {
+        await recordCall(env, host.route, 'ok');
+        return { reply, wait };
       }
-    } catch {
-      outcome = 'fail-network';
+      outcome = 'fail-cut';
     }
-    await recordCall(env, 'groq', outcome);
-    // Only the minute's share comes back that soon; the day's does not.
-    if (!(wait <= patience)) break;
-    await pause(wait * 1000 + 250);
+  } catch {
+    outcome = 'fail-network';
+  }
+  await recordCall(env, host.route, outcome);
+  return { reply: null, wait: Number.isFinite(wait) ? wait : Infinity };
+}
+
+async function runDeep(env: Env, input: ModelInput, popup = false) {
+  // Every host is tried once, fastest first. When all of them refused only
+  // for the minute, the one that comes back soonest is waited for - a card
+  // in the background can afford that, a popup only briefly.
+  const patience = popup ? 3 : 20;
+  let soonest: { host: (typeof DEEP_HOSTS)[number]; key: string; wait: number } | null = null;
+  for (const host of DEEP_HOSTS) {
+    const key = host.key(env);
+    if (!key) continue;
+    const { reply, wait } = await callHost(env, host, key, input);
+    if (reply) return reply;
+    if (wait <= patience && (!soonest || wait < soonest.wait)) soonest = { host, key, wait };
+  }
+  if (soonest) {
+    await pause(soonest.wait * 1000 + 250);
+    const { reply } = await callHost(env, soonest.host, soonest.key, input);
+    if (reply) return reply;
   }
   // Cloudflare reads a card in 15-30 s: fine for a card that improves itself
   // in the background, not for a popup over a paused film.
-  if (groqOnly) return null;
+  if (popup) return null;
   return runCloudflare(env, 'cloudflare-deep', SMART_MODEL_DEEP, {
     ...input,
     ...(DEEP_REASONING ? { reasoning: { effort: DEEP_REASONING } } : {}),
@@ -1435,7 +1457,7 @@ using your library.</p>
 
 <h2>Who else sees the text</h2>
 <p>To translate a highlighted line, the text of that line can be sent to Google
-Translate, MyMemory, Groq or Cloudflare Workers AI. If you choose to connect your own
+Translate, MyMemory, Cerebras, Groq or Cloudflare Workers AI. If you choose to connect your own
 AI key, it can also be sent to the provider you selected. Only the line and its
 context are sent - never your email, your name, or anything identifying you.
 These services return the translation or explanation.</p>
@@ -2024,7 +2046,7 @@ table{border-collapse:collapse}td,th{padding:4px 10px;border-bottom:1px solid #d
 th:first-child,td:first-child{text-align:left}.fail{color:#b00020}
 @media (prefers-color-scheme:dark){body{background:#111;color:#eee}td,th{border-color:#333}.fail{color:#ff8a80}}</style>
 <h1>Model calls, UTC days</h1>
-<p>groq / cloudflare-deep: the full model. cloudflare-fast: the quick one. own: readers' own keys.
+<p>cerebras / groq / cloudflare-deep: the full model. cloudflare-fast: the quick one. own: readers' own keys.
 "fail" means that route said no and the next one was tried.</p>
 <div style="overflow-x:auto"><table><tr><th>Day</th>${routes.map((r) => `<th class="${r.endsWith('ok') ? '' : 'fail'}">${esc(r)}</th>`).join('')}</tr>
 ${days.map((day) => `<tr><td>${esc(day)}</td>${routes.map((r) => `<td>${cell(day, r)}</td>`).join('')}</tr>`).join('\n')}
@@ -2857,7 +2879,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const dictionaryLookup = translate(env, text, false, user.language || 'ru');
       // Whoever may have the deep model gets it here too, and as the full
       // study reading: the card saved from this popup is then already read,
-      // and costs no second call. Groq answers in two or three seconds; when
+      // and costs no second call. Cerebras or Groq answer in a few seconds; when
       // it cannot, the fast model does, as before.
       const deepPopup = allowance.deepAllowed;
       const smart = !allowance.smartAllowed ? null : await smartReading(

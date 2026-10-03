@@ -77,7 +77,7 @@ privacy policy page already says the same thing.
 | **Personal info → Email address** | Collected, not shared. Purpose: *account management*. Required. |
 | **Personal info → Name** | Collected, not shared. Purpose: *account management*. Optional. |
 | **App activity → Other user-generated content** | Collected, not shared. Purpose: *app functionality*. Required. (The saved subtitle lines, translations and titles.) |
-| Third-party sharing | None. Text sent to Google Translate, Groq and Cloudflare Workers AI for translation is processing, not sharing: it carries no identifier. |
+| Third-party sharing | None. Text sent to Google Translate, Cerebras, Groq and Cloudflare Workers AI for translation is processing, not sharing: it carries no identifier. |
 | Ads / analytics | None. |
 
 ## Content rating questionnaire
