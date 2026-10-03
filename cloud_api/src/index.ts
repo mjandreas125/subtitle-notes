@@ -1839,16 +1839,21 @@ type Depth = 'quick' | 'full';
 
 async function enrich(
   env: Env, selected: string, context = '', language = 'ru', depth: Depth = 'full',
-  allow: { deep?: boolean; smart?: boolean; brain?: Brain } = {},
+  allow: { deep?: boolean; smart?: boolean; brain?: Brain; quickDeep?: boolean } = {},
 ) {
   // Over the day's ceiling the card is still made - it is just read by the
   // fast model instead of the deep one, and past the outer ceiling by the
   // dictionary alone. A ceiling that returns an error would put a paywall in
   // the middle of a scene, which is the one thing this must never do.
   const full = depth === 'full' && allow.deep !== false;
+  // A quick pass for someone entitled to the deep model asks it straight
+  // away, the way the popup does: Cerebras answers in about a second, the
+  // card is then read already, and the background pass finds it in the
+  // cache - one model call instead of a fast one and then a deep one.
+  const quickDeep = depth === 'quick' && allow.quickDeep === true;
   // A card kept for study always asks for the study fields; over the deep
   // ceiling the fast model writes them instead of the slow one.
-  const rich = depth === 'full';
+  const rich = depth === 'full' || quickDeep;
   const mayModel = allow.smart !== false;
   // Detect first.  The old order treated a Spanish line as English in both
   // the model prompt and the dictionary, so neither answer was trustworthy.
@@ -1863,11 +1868,11 @@ async function enrich(
       env,
       selected,
       context,
-      full ? SMART_MODEL_DEEP : SMART_MODEL_FAST,
+      full || quickDeep ? SMART_MODEL_DEEP : SMART_MODEL_FAST,
       language,
       'auto',
       rich,
-      allow.brain,
+      quickDeep ? { ...allow.brain, popup: true } : allow.brain,
     ),
   ]);
   const sourceLanguage = main.source;
@@ -2837,7 +2842,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const alreadyRead = await deepReadingKnown(env, selected, context, language);
       const row: any = await upsertSelection(env, user.id, input,
         await enrich(env, selected, context, language, 'quick',
-          { smart: allow.smartAllowed, brain }));
+          { smart: allow.smartAllowed, brain, quickDeep: allow.deepAllowed }));
       // Saving is not a Smart reading. `/reading` is the sole route that
       // spends the daily Smart allowance; `/quick` and saving a phrase must
       // never move the visible 20-per-day counter. In particular, a person
