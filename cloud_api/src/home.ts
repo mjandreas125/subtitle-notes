@@ -20,7 +20,7 @@
 /// lives in home_copy.ts.
 
 import { brandFavicon, brandIcon } from './brand';
-import { DEMO_LINES, FIELD_WORDS, GALLERY_LINES, HOME_TEXT, MORE } from './home_copy';
+import { DEMO_LINES, FIELD_WORDS, GALLERY_LINES, HOME_TEXT, MORE, SEO_TEXT } from './home_copy';
 
 export const HOME_LANGUAGES = Object.keys(HOME_TEXT);
 
@@ -107,9 +107,38 @@ function seoLinks(code: string): string {
   ].join('\n');
 }
 
+/// What the page is, for search engines that read schema.org: the site, who
+/// publishes it, and the app - free, on Android, Windows and Chrome. No
+/// rating is claimed: Google shows stars only for real reviews collected on
+/// the site itself, and inventing them is what gets a site penalised.
+function structuredData(code: string, description: string, links: Record<string, string>): string {
+  const site = 'https://subtitlenotes.com';
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${site}/#website`, name: 'Subtitle Notes', url: `${site}/`, inLanguage: code, publisher: { '@id': `${site}/#publisher` } },
+      { '@type': 'Organization', '@id': `${site}/#publisher`, name: 'Solution Algorithms', url: `${site}/`, email: 'solutionalgorithms@gmail.com' },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Subtitle Notes',
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Android, Windows, Chrome',
+        description,
+        url: code === 'en' ? `${site}/` : `${site}/?lang=${code}`,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        publisher: { '@id': `${site}/#publisher` },
+        ...(links.browser || links.android ? { sameAs: [links.browser, links.android].filter(Boolean) } : {}),
+      },
+    ],
+  };
+  // "<" escaped so no text inside can ever close the script element.
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
 export function homePage(lang: string, links: Record<string, string> = {}): string {
   const code = HOME_TEXT[lang] ? lang : 'en';
   const t = { ...HOME_TEXT[code], ...MORE[code] };
+  const seo = SEO_TEXT[code] ?? SEO_TEXT.en;
   const e = (key: string) => escape(t[key] ?? MORE.en[key] ?? HOME_TEXT.en[key] ?? '');
   const g = (key: string) => (MORE[code] as Record<string, string>)[key] ?? (GALLERY_LINES as Record<string, string>)[key];
 
@@ -164,8 +193,9 @@ export function homePage(lang: string, links: Record<string, string> = {}): stri
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
 <link rel="icon" href="${brandFavicon}">
 ${seoLinks(code)}
-<title>${e('title')}</title>
-<meta name="description" content="${e('lede')}">
+<title>${escape(seo.title)}</title>
+<meta name="description" content="${escape(seo.description)}">
+${structuredData(code, seo.description, links)}
 <meta property="og:title" content="${e('h1')}">
 <meta property="og:description" content="${e('lede')}">
 <style>${CSS}</style></head><body>

@@ -903,3 +903,66 @@ export const FIELD_WORDS: Record<string, string>[] = [
   { en: 'understand', ru: 'понимать', et: 'mõistma', uk: 'розуміти', de: 'verstehen', fr: 'comprendre', es: 'entender', it: 'capire', pt: 'entender', pl: 'rozumieć', nl: 'begrijpen', sv: 'förstå', fi: 'ymmärtää', tr: 'anlamak' },
   { en: 'scene', ru: 'сцена', et: 'stseen', uk: 'сцена', de: 'Szene', fr: 'scène', es: 'escena', it: 'scena', pt: 'cena', pl: 'scena', nl: 'scène', sv: 'scen', fi: 'kohtaus', tr: 'sahne' },
 ];
+
+/// What a search engine shows for the home page: the words people actually
+/// type ("translate subtitles", "learn a language from series") first, the
+/// name last. The visible page keeps its own voice; only the result in a
+/// search list reads like this. Each in the page's own form of address.
+export const SEO_TEXT: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Translate subtitles in context and learn from series | Subtitle Notes',
+    description: 'Highlight a word in subtitles on YouTube, Netflix and other sites and see what it means in that line. Save it and review later. Free for Chrome, Android and Windows.',
+  },
+  ru: {
+    title: 'Перевод субтитров по смыслу: учите языки по сериалам | Subtitle Notes',
+    description: 'Выделите слово в субтитрах YouTube, Netflix и других сайтов и узнайте, что оно значит именно в этой фразе. Сохраняйте и повторяйте слова. Бесплатно для Chrome, Android и Windows.',
+  },
+  et: {
+    title: 'Subtiitrite tõlge tähenduse järgi ja keeleõpe sarjadega | Subtitle Notes',
+    description: 'Vali sõna YouTube\'i, Netflixi ja teiste saitide subtiitritest ja vaata, mida see just selles lauses tähendab. Salvesta ja korda sõnu. Tasuta Chrome\'ile, Androidile ja Windowsile.',
+  },
+  uk: {
+    title: 'Переклад субтитрів за змістом: вивчайте мови за серіалами | Subtitle Notes',
+    description: 'Виділіть слово в субтитрах YouTube, Netflix та інших сайтів і дізнайтеся, що воно означає саме в цій фразі. Зберігайте й повторюйте слова. Безкоштовно для Chrome, Android і Windows.',
+  },
+  de: {
+    title: 'Untertitel im Kontext übersetzen und mit Serien lernen | Subtitle Notes',
+    description: 'Markieren Sie ein Wort in Untertiteln auf YouTube, Netflix und anderen Seiten und sehen Sie, was es genau in diesem Satz bedeutet. Kostenlos für Chrome, Android und Windows.',
+  },
+  fr: {
+    title: 'Traduire des sous-titres en contexte et apprendre avec des séries | Subtitle Notes',
+    description: 'Sélectionnez un mot dans les sous-titres de YouTube, Netflix ou d\'autres sites et voyez ce qu\'il veut dire dans cette réplique. Gratuit pour Chrome, Android et Windows.',
+  },
+  es: {
+    title: 'Traduce subtítulos en contexto y aprende idiomas con series | Subtitle Notes',
+    description: 'Selecciona una palabra en los subtítulos de YouTube, Netflix y otros sitios y mira qué significa en esa frase. Guarda y repasa tus palabras. Gratis para Chrome, Android y Windows.',
+  },
+  it: {
+    title: 'Traduci i sottotitoli nel contesto e impara le lingue con le serie | Subtitle Notes',
+    description: 'Seleziona una parola nei sottotitoli di YouTube, Netflix e altri siti e scopri cosa significa in quella battuta. Salva e ripassa le parole. Gratis per Chrome, Android e Windows.',
+  },
+  pt: {
+    title: 'Traduza legendas no contexto e aprenda idiomas com séries | Subtitle Notes',
+    description: 'Selecione uma palavra nas legendas do YouTube, da Netflix e de outros sites e veja o que significa nessa fala. Guarde e reveja as palavras. Grátis para Chrome, Android e Windows.',
+  },
+  pl: {
+    title: 'Tłumacz napisy w kontekście i ucz się języków z seriali | Subtitle Notes',
+    description: 'Zaznacz słowo w napisach na YouTube, Netflix i innych stronach i sprawdź, co znaczy właśnie w tym zdaniu. Zapisuj i powtarzaj słowa. Za darmo dla Chrome, Androida i Windows.',
+  },
+  nl: {
+    title: 'Ondertitels in context vertalen en talen leren met series | Subtitle Notes',
+    description: 'Selecteer een woord in ondertitels op YouTube, Netflix en andere sites en zie wat het in die zin betekent. Bewaar en herhaal woorden. Gratis voor Chrome, Android en Windows.',
+  },
+  tr: {
+    title: 'Altyazıları bağlamında çevir, dizilerle dil öğren | Subtitle Notes',
+    description: 'YouTube, Netflix ve diğer sitelerdeki altyazılarda bir kelime seç ve tam o cümlede ne anlama geldiğini gör. Kelimeleri kaydet ve tekrar et. Chrome, Android ve Windows için ücretsiz.',
+  },
+  sv: {
+    title: 'Översätt undertexter i sammanhang och lär dig språk med serier | Subtitle Notes',
+    description: 'Markera ett ord i undertexter på YouTube, Netflix och andra sajter och se vad det betyder i just den repliken. Spara och repetera orden. Gratis för Chrome, Android och Windows.',
+  },
+  fi: {
+    title: 'Käännä tekstitykset asiayhteydessä ja opi kieliä sarjoista | Subtitle Notes',
+    description: 'Maalaa sana YouTuben, Netflixin ja muiden sivustojen tekstityksistä ja katso, mitä se tarkoittaa juuri siinä lauseessa. Ilmainen Chromelle, Androidille ja Windowsille.',
+  },
+};
