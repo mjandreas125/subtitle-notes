@@ -410,7 +410,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                   'You are reading on your own key, so nothing here is counted.',
                 )
               : context.t(
-                  'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.',
+                  'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.',
                 ),
           style: font(size: 14, weight: 600, color: c.ink2, height: 1.5),
         ),

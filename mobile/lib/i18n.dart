@@ -199,8 +199,8 @@ class AppI18n {
           'Keine Tagesgrenze. Jedes Wort bekommt die genaue Lesung, wie viele du an einem Tag auch speicherst.',
       'You are reading on your own key, so nothing here is counted.':
           'Du liest mit deinem eigenen Schlüssel, hier wird also nichts gezählt.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Zwanzig Lesungen pro Tag sind kostenlos. Wörter werden auch danach gespeichert - die Bedeutung kommt dann aus dem Wörterbuch statt aus dem Lesen der ganzen Zeile.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Zehn Lesungen pro Tag sind kostenlos. Wörter werden auch danach gespeichert - die Bedeutung kommt dann aus dem Wörterbuch statt aus dem Lesen der ganzen Zeile.',
       'Read today': 'Heute gelesen',
       'Your own key': 'Dein eigener Schlüssel',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -830,8 +830,8 @@ class AppI18n {
           'Sin límite diario. Cada palabra recibe la lectura atenta, por muchas que guardes en un día.',
       'You are reading on your own key, so nothing here is counted.':
           'Estás leyendo con tu propia clave, así que aquí no se cuenta nada.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Veinte lecturas al día son gratis. Las palabras se siguen guardando después - el significado viene del diccionario en lugar de una lectura de toda la línea.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Diez lecturas al día son gratis. Las palabras se siguen guardando después - el significado viene del diccionario en lugar de una lectura de toda la línea.',
       'Read today': 'Leídas hoy',
       'Your own key': 'Tu propia clave',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -1454,8 +1454,8 @@ class AppI18n {
           'Päevalimiiti pole. Iga sõna loetakse hoolikalt, ükskõik mitu neid päevas salvestad.',
       'You are reading on your own key, so nothing here is counted.':
           'Loed oma võtmega, nii et siin ei loeta midagi kokku.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Kakskümmend lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis sõnastikust, mitte terve rea lugemisest.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Kümme lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis sõnastikust, mitte terve rea lugemisest.',
       'Read today': 'Täna loetud',
       'Your own key': 'Sinu oma võti',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -2071,8 +2071,8 @@ class AppI18n {
       'Wide': 'Leveä',
       'Turn off': 'Poista käytöstä',
       'Turn on': 'Ota käyttöön',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Kaksikymmentä luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennosta.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Kymmenen luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennosta.',
       'Level': 'Taso',
       'Free': 'Ilmainen',
       'Works until': 'Voimassa',
@@ -2703,8 +2703,8 @@ class AppI18n {
           'Aucune limite quotidienne. Chaque mot reçoit la lecture attentive, quel qu\'en soit le nombre dans la journée.',
       'You are reading on your own key, so nothing here is counted.':
           'Vous lisez avec votre propre clé, rien n\'est compté ici.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Vingt lectures par jour sont gratuites. Les mots continuent d\'être enregistrés ensuite - le sens vient alors du dictionnaire plutôt que d\'une lecture de toute la ligne.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Dix lectures par jour sont gratuites. Les mots continuent d\'être enregistrés ensuite - le sens vient alors du dictionnaire plutôt que d\'une lecture de toute la ligne.',
       'Read today': 'Lu aujourd\'hui',
       'Your own key': 'Votre propre clé',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -3332,8 +3332,8 @@ class AppI18n {
           'Nessun limite giornaliero. Ogni parola riceve la lettura attenta, per quante ne salvi in un giorno.',
       'You are reading on your own key, so nothing here is counted.':
           'Stai leggendo con la tua chiave, quindi qui non si conta nulla.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Venti letture al giorno sono gratuite. Le parole continuano a salvarsi anche dopo - il significato viene dal dizionario invece che da una lettura dell\'intera riga.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Dieci letture al giorno sono gratuite. Le parole continuano a salvarsi anche dopo - il significato viene dal dizionario invece che da una lettura dell\'intera riga.',
       'Read today': 'Lette oggi',
       'Your own key': 'La tua chiave',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -3956,8 +3956,8 @@ class AppI18n {
           'Geen daglimiet. Elk woord krijgt de zorgvuldige lezing, hoeveel je er op een dag ook opslaat.',
       'You are reading on your own key, so nothing here is counted.':
           'Je leest met je eigen sleutel, dus hier wordt niets geteld.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Twintig lezingen per dag zijn gratis. Woorden blijven daarna ook bewaard - de betekenis komt dan uit het woordenboek in plaats van uit een lezing van de hele regel.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Tien lezingen per dag zijn gratis. Woorden blijven daarna ook bewaard - de betekenis komt dan uit het woordenboek in plaats van uit een lezing van de hele regel.',
       'Read today': 'Vandaag gelezen',
       'Your own key': 'Je eigen sleutel',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -4581,8 +4581,8 @@ class AppI18n {
           'Bez dziennego limitu. Każde słowo dostaje uważne czytanie, ile byś ich w ciągu dnia nie zapisał.',
       'You are reading on your own key, so nothing here is counted.':
           'Czytasz na własnym kluczu, więc nic tu nie jest liczone.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Dwadzieścia odczytów dziennie jest za darmo. Słowa zapisują się także później - znaczenie pochodzi wtedy ze słownika, a nie z odczytania całej linijki.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Dziesięć odczytów dziennie jest za darmo. Słowa zapisują się także później - znaczenie pochodzi wtedy ze słownika, a nie z odczytania całej linijki.',
       'Read today': 'Dziś odczytane',
       'Your own key': 'Twój własny klucz',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -5200,8 +5200,8 @@ class AppI18n {
           'Sem limite diário. Cada palavra recebe a leitura atenta, por muitas que guarde num dia.',
       'You are reading on your own key, so nothing here is counted.':
           'Está a ler com a sua própria chave, por isso aqui não se conta nada.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Vinte leituras por dia são gratuitas. As palavras continuam a guardar-se depois disso - o sentido vem então do dicionário e não de uma leitura da linha inteira.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Dez leituras por dia são gratuitas. As palavras continuam a guardar-se depois disso - o sentido vem então do dicionário e não de uma leitura da linha inteira.',
       'Read today': 'Lidas hoje',
       'Your own key': 'A sua própria chave',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -5824,8 +5824,8 @@ class AppI18n {
           'Без дневного лимита. Каждое слово разбирается внимательно, сколько бы их за день ни набралось.',
       'You are reading on your own key, so nothing here is counted.':
           'Вы читаете на своём ключе, поэтому здесь ничего не считается.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Двадцать разборов в день бесплатны. Слова сохраняются и дальше - только смысл берётся из словаря, а не из чтения всей фразы.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Десять разборов в день бесплатны. Слова сохраняются и дальше - только смысл берётся из словаря, а не из чтения всей фразы.',
       'Read today': 'Разобрано сегодня',
       'Your own key': 'Свой ключ',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -6447,8 +6447,8 @@ class AppI18n {
           'Ingen daglig gräns. Varje ord får den noggranna läsningen, hur många du än sparar på en dag.',
       'You are reading on your own key, so nothing here is counted.':
           'Du läser med din egen nyckel, så inget räknas här.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Tjugo läsningar om dagen är gratis. Ord sparas även efter det - betydelsen kommer då från ordboken i stället för en läsning av hela raden.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Tio läsningar om dagen är gratis. Ord sparas även efter det - betydelsen kommer då från ordboken i stället för en läsning av hela raden.',
       'Read today': 'Lästa i dag',
       'Your own key': 'Din egen nyckel',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -7065,8 +7065,8 @@ class AppI18n {
           'Günlük sınır yok. Bir günde kaç kelime kaydederseniz kaydedin, her biri dikkatle okunur.',
       'You are reading on your own key, so nothing here is counted.':
           'Kendi anahtarınızla okuyorsunuz, bu yüzden burada bir şey sayılmıyor.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Günde yirmi okuma ücretsiz. Kelimeler bundan sonra da kaydedilir - anlam, tüm satırın okunması yerine sözlükten gelir.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Günde on okuma ücretsiz. Kelimeler bundan sonra da kaydedilir - anlam, tüm satırın okunması yerine sözlükten gelir.',
       'Read today': 'Bugün okunan',
       'Your own key': 'Kendi anahtarınız',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':
@@ -7689,8 +7689,8 @@ class AppI18n {
           'Без денного ліміту. Кожне слово розбирається уважно, скільки б ви їх за день не зберегли.',
       'You are reading on your own key, so nothing here is counted.':
           'Ви читаєте на своєму ключі, тож тут нічого не рахується.',
-      'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
-          'Двадцять розборів на день безкоштовні. Слова зберігаються й далі - тільки зміст береться зі словника, а не з читання всього рядка.',
+      'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.':
+          'Десять розборів на день безкоштовні. Слова зберігаються й далі - тільки зміст береться зі словника, а не з читання всього рядка.',
       'Read today': 'Розібрано сьогодні',
       'Your own key': 'Свій ключ',
       'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.':

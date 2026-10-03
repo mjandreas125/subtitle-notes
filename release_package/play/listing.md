@@ -56,7 +56,7 @@ FRIENDS, IF YOU WANT THEM
 You can let friends see what you are saving, and see theirs. Off by one switch, and off is a perfectly good answer.
 
 FREE, AND PRO
-Twenty-five readings a day are free. Words still save after that - the meaning simply comes from the dictionary rather than from a reading of the whole line. Subtitle Notes Pro lifts that ceiling. You can also read on an AI key of your own instead: it is encrypted on the server the moment it arrives and is never shown again, here or anywhere else.
+Ten careful readings a day are free. Words still save after that - the meaning simply comes from the dictionary rather than from a reading of the whole line. Subtitle Notes Pro lifts that ceiling. You can also read on an AI key of your own instead: it is encrypted on the server the moment it arrives and is never shown again, here or anywhere else.
 
 Your words are yours. Deleting your account erases them from the server for good.
 ```

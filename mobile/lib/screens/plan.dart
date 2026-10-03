@@ -216,7 +216,7 @@ class _PlanDialogState extends State<_PlanDialog> {
     final provider = profile?.ownKeyProvider;
     final onOwnKey = provider != null && provider.isNotEmpty;
     final pro = profile?.isPro ?? false;
-    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 20;
+    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 10;
     final spent = usage?.smart ?? 0;
 
     return AlertDialog(
@@ -284,7 +284,7 @@ class _PlanDialogState extends State<_PlanDialog> {
                             'You are reading on your own key, so nothing here is counted.',
                           )
                         : context.t(
-                            'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.',
+                            'Ten readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.',
                           ),
                     style: font(
                       size: 14,

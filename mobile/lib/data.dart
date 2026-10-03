@@ -579,7 +579,7 @@ class Profile {
     ownKeyHint: (json['own_key'] as Map<String, dynamic>?)?['hint'] as String?,
     smartPerDay:
         (json['limits'] as Map<String, dynamic>?)?['smart_per_day'] as int? ??
-        20,
+        10,
   );
 }
 
@@ -607,7 +607,7 @@ class Usage {
   factory Usage.fromJson(Map<String, dynamic> json) => Usage(
     plan: (json['plan'] as String?) == 'pro' ? 'pro' : 'free',
     smart: json['smart'] as int? ?? 0,
-    perDay: json['smart_per_day'] as int? ?? 20,
+    perDay: json['smart_per_day'] as int? ?? 10,
     ownKey: json['own_key'] as String?,
   );
 }
