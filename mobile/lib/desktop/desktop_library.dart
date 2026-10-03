@@ -11,6 +11,7 @@ import '../i18n.dart';
 import '../screens/library.dart' show showAchievements;
 import '../screens/review.dart';
 import 'desktop_updates.dart';
+import '../screens/plan.dart';
 import 'player_settings.dart';
 
 /// The library on a wide screen: sources down the left, cards in the middle,
@@ -116,7 +117,9 @@ class _DesktopLibraryState extends State<DesktopLibrary> {
       context,
       icon: Icons.delete_outline_rounded,
       title: '${context.t('Delete')} “${card.learningLabel}”?',
-      message: context.t('The card is removed from every device. This cannot be undone.'),
+      message: context.t(
+        'The card is removed from every device. This cannot be undone.',
+      ),
       confirmLabel: context.t('Delete'),
       cancelLabel: context.t('Keep'),
     );
@@ -163,6 +166,7 @@ class _DesktopLibraryState extends State<DesktopLibrary> {
               ),
             ),
             onReload: _load,
+            onPlan: () => showPlan(context, _api),
             onDisconnect: widget.onDisconnect,
             onSearch: (value) => setState(() => _search = value),
             update: widget.update,
@@ -215,21 +219,27 @@ class _DesktopLibraryState extends State<DesktopLibrary> {
   /// The practice run, the same one the phone shows. It reads what is due
   /// from the server, so a word answered here is answered everywhere.
   Future<void> _practise() async {
-    final done = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => ReviewPage(api: _api)),
-    );
+    final done = await Navigator.of(
+      context,
+    ).push<int>(MaterialPageRoute(builder: (_) => ReviewPage(api: _api)));
     if (done != null && done > 0) await _load();
   }
 
   Future<void> _openFilm() async {
     final beside = File(Platform.resolvedExecutable).parent;
     for (final folder in [beside.parent, beside]) {
-      final launcher = File('${folder.path}${Platform.pathSeparator}OpenWithTranslatedVLC.exe');
+      final launcher = File(
+        '${folder.path}${Platform.pathSeparator}OpenWithTranslatedVLC.exe',
+      );
       if (!launcher.existsSync()) continue;
       try {
         // Detached: the film outlives this window, and the launcher puts up
         // its own file picker when it is started without one.
-        await Process.start(launcher.path, const [], mode: ProcessStartMode.detached);
+        await Process.start(
+          launcher.path,
+          const [],
+          mode: ProcessStartMode.detached,
+        );
       } catch (_) {
         // Nothing to say that the person cannot see for themselves.
       }
@@ -243,7 +253,9 @@ class _DesktopLibraryState extends State<DesktopLibrary> {
   bool get _canOpenFilms {
     final beside = File(Platform.resolvedExecutable).parent;
     return [beside.parent, beside].any(
-      (folder) => File('${folder.path}${Platform.pathSeparator}OpenWithTranslatedVLC.exe').existsSync(),
+      (folder) => File(
+        '${folder.path}${Platform.pathSeparator}OpenWithTranslatedVLC.exe',
+      ).existsSync(),
     );
   }
 
@@ -275,9 +287,13 @@ class _DesktopLibraryState extends State<DesktopLibrary> {
         icon: _search.isEmpty
             ? Icons.subtitles_rounded
             : Icons.search_off_rounded,
-        title: context.t(_search.isEmpty ? 'Nothing saved here yet' : 'No matches'),
+        title: context.t(
+          _search.isEmpty ? 'Nothing saved here yet' : 'No matches',
+        ),
         message: _search.isEmpty
-            ? context.t('Open a film and drag across a word in the subtitle. Ctrl+Alt+S saves selected text from any other program.')
+            ? context.t(
+                'Open a film and drag across a word in the subtitle. Ctrl+Alt+S saves selected text from any other program.',
+              )
             : context.t('Try a different word.'),
         action: _search.isEmpty && _canOpenFilms
             ? PushButton(
@@ -333,6 +349,7 @@ class _TopBar extends StatelessWidget {
     this.onOpenFilm,
     this.onPractise,
     this.onAchievements,
+    this.onPlan,
   });
 
   final String email;
@@ -347,6 +364,9 @@ class _TopBar extends StatelessWidget {
   /// Absent while the library is empty: there is nothing to practise and
   /// nothing to have earned.
   final VoidCallback? onPractise, onAchievements;
+
+  /// The plan window: what this account is allowed, and a key of its own.
+  final VoidCallback? onPlan;
   final ValueChanged<String> onSearch;
   final DesktopRelease? update;
   final Future<void> Function()? onInstallUpdate;
@@ -374,7 +394,11 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: AppSpace.md),
           Text('Subtitle Notes', style: AppText.word(c.ink)),
           const SizedBox(width: AppSpace.md),
-          Pill(label: '$total ${context.t('words')}', color: c.ink3, background: c.surfaceAlt),
+          Pill(
+            label: '$total ${context.t('words')}',
+            color: c.ink3,
+            background: c.surfaceAlt,
+          ),
           const SizedBox(width: AppSpace.xxl),
           SizedBox(
             width: 280,
@@ -463,6 +487,15 @@ class _TopBar extends StatelessWidget {
             tooltip: context.t('Films in VLC'),
             onTap: () => showPlayerSettings(context),
           ),
+          // The plan this account is on, and a key of your own if you would
+          // rather read on one. The same window as the phone's section, so a
+          // key typed on either is in place on both.
+          if (onPlan != null)
+            _BarAction(
+              icon: Icons.key_rounded,
+              tooltip: 'Subtitle Notes Pro',
+              onTap: onPlan!,
+            ),
           const SizedBox(width: AppSpace.md),
           Text(
             email,
@@ -604,7 +637,10 @@ class _Sidebar extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.md),
                 if (stats.nextUp == null)
-                  Text('Everything unlocked.', style: AppText.caption(c.ink2))
+                  Text(
+                    context.t('Everything unlocked.'),
+                    style: AppText.caption(c.ink2),
+                  )
                 else
                   AchievementRow(achievement: stats.nextUp!, dense: true),
               ],
@@ -877,7 +913,9 @@ class _DetailPanel extends StatelessWidget {
               // action nobody scrolls to is an action nobody has.
               Squish(
                 onTap: () => onLearned(!learned),
-                semanticLabel: context.t(learned ? 'Back to the library' : 'Learned'),
+                semanticLabel: context.t(
+                  learned ? 'Back to the library' : 'Learned',
+                ),
                 child: SizedBox(
                   height: 34,
                   width: 34,
@@ -1042,9 +1080,9 @@ class _DetailPanel extends StatelessWidget {
                 for (final variant in item.variants)
                   StudyExample(text: variant),
               ]),
-            if (item.examples.isNotEmpty) _list(c, context.t('Examples'), item.examples),
+            if (item.examples.isNotEmpty)
+              _list(c, context.t('Examples'), item.examples),
           ],
-
         ],
       ),
     );

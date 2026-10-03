@@ -254,7 +254,9 @@
     post.uniforms.focus.value=cam.position.distanceTo(look);
     post.uniforms.aperture.value=34*(1-span(t,6.3,6.85));
   }
+  let captionHasTerm=false;
   function drawCaption(t){
+    captionHasTerm=t>=2.2&&t<8.9;
     const c=caption.ctx;c.clearRect(0,0,1200,140);
     if(t<2.2)return;
     const a=span(t,2.2,2.48);c.globalAlpha=a;c.fillStyle='rgba(2,5,4,.78)';rr(c,startX-20,20,fullWidth+40,84,10);c.fill();
@@ -324,7 +326,12 @@
     const errors=[];
     if(t>=10.55&&room.visible)errors.push('TV outside scene');
     if(t>=12.85&&t<16.9&&(!card.visible||revealUniform.value<.999))errors.push('answer incomplete');
-    if(t>=8.9&&t<10.3&&flying.visible&&t<8.9)errors.push('duplicate selection');
+    if(flying.visible&&captionHasTerm)errors.push('duplicate selection');
+    if(corridor.visible&&card.visible)errors.push('corridor overlaps answer');
+    if(t>=12.7&&t<16.9){
+      const corners=[V(-cardW/2,-cardH/2,0),V(cardW/2,cardH/2,0)].map(p=>card.localToWorld(p).project(cam));
+      if(corners.some(p=>Math.abs(p.x)>.9||Math.abs(p.y)>.9))errors.push('answer outside safe frame');
+    }
     for(const m of languageMeshes)if(m.rotation.x||m.rotation.y||m.rotation.z)errors.push('rotated language');
     return {t,errors,stage:t<9.8?'room':t<12.7?'flight':t<16.9?'answer':t<23.9?'library':'end',assembly:revealUniform.value};
   }

@@ -1,3 +1,5 @@
+import { brandFavicon, brandIcon } from './brand';
+
 /// The library in a browser: the same words, review and achievements the phone
 /// shows, for people who never install the app - and for the extension, which
 /// opens this page already signed in.
@@ -6,6 +8,13 @@
 /// so anything that can be said with two words is said with two words.
 const SAY: Record<string, Record<string, string>> = {
   en: {
+    devicesHead: 'Devices',
+    devicesFree: 'A free account can be signed in on {n} devices at once. Pro: any number.',
+    devicesPro: 'Pro: any number of devices.',
+    devicesUsed: 'In use: {used} of {limit}',
+    thisDevice: 'this device',
+    disconnect: 'Disconnect',
+    deviceAsk: 'This account is already signed in on the most devices a free account allows. Disconnect the one used longest ago and sign in here?',
     title: 'Your library', words: 'Words', review: 'Practise', goals: 'Achievements',
     settings: 'Settings', search: 'Search your words', clear: 'Clear', all: 'All',
     active: 'Saved', learned: 'Learned', refresh: 'Refresh', signout: 'Sign out',
@@ -19,6 +28,12 @@ const SAY: Record<string, Record<string, string>> = {
     proThanks: 'Thank you - this account is Pro. The phone, the browser and the computer '
       + 'will know at their next request.',
     proCancelled: 'Nothing was charged.',
+    keyHead: 'Your own key', keySave: 'Save the key', keyRemove: 'Remove',
+    keyPaste: 'Paste the key',
+    keyNote: 'A key of your own lifts the ceiling. It is encrypted on the server the '
+      + 'moment it arrives and is never shown again - here or anywhere else. It works '
+      + 'on every device you sign in on.',
+    keyOn: 'Reading on your own key. Nothing is counted.',
     empty: 'Nothing saved here yet',
     emptyNote: 'Highlight a subtitle in a player or any text on a page, and it appears here.',
     ready: 'ready to practise', reveal: 'Show meaning', again: 'Again', knew: 'I knew it',
@@ -30,7 +45,7 @@ const SAY: Record<string, Record<string, string>> = {
     save: 'Save', reread: 'Read the line again', archive: 'Move to learned',
     unarchive: 'Back to saved', remove: 'Delete', removeAsk: 'Delete this word?',
     saved: 'saved', sources: 'sources', learnedCount: 'learned',
-    unlocked: 'unlocked', language: 'Language of the cards',
+    unlocked: 'unlocked', level: 'Level', language: 'Language of the cards',
     languageNote: 'New cards are written in this language. What is already saved stays as it is.',
     exportAnki: 'Export for Anki', exportNote: 'A file with the word, its meaning and the line it came from.',
     deleteAccount: 'Delete account', working: 'One moment…',
@@ -38,6 +53,13 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Your saved words live here. Sign in with Google to see them.',
   },
   ru: {
+    devicesHead: 'Устройства',
+    devicesFree: 'Бесплатный аккаунт можно подключить к {n} устройствам одновременно. В Pro — к любому количеству.',
+    devicesPro: 'Pro: любое количество устройств.',
+    devicesUsed: 'Занято: {used} из {limit}',
+    thisDevice: 'это устройство',
+    disconnect: 'Отключить',
+    deviceAsk: 'Этот аккаунт уже подключён к максимуму устройств для бесплатного аккаунта. Отключить то, которым пользовались давнее всего, и войти здесь?',
     title: 'Ваша библиотека', words: 'Слова', review: 'Повторение', goals: 'Достижения',
     settings: 'Настройки', search: 'Поиск по словам', clear: 'Очистить', all: 'Все',
     active: 'Сохранённые', learned: 'Выученные', refresh: 'Обновить', signout: 'Выйти',
@@ -51,6 +73,12 @@ const SAY: Record<string, Record<string, string>> = {
     proThanks: 'Спасибо — аккаунт теперь Pro. Телефон, браузер и компьютер узнают об этом '
       + 'при следующем запросе.',
     proCancelled: 'Ничего не списано.',
+    keyHead: 'Свой ключ', keySave: 'Сохранить ключ', keyRemove: 'Убрать',
+    keyPaste: 'Вставьте ключ',
+    keyNote: 'Свой ключ снимает потолок. Он шифруется на сервере в момент, когда '
+      + 'приходит, и больше не показывается - ни здесь, ни где-либо ещё. Работает на '
+      + 'всех устройствах, где вы вошли.',
+    keyOn: 'Читаете на своём ключе. Ничего не считается.',
     empty: 'Здесь пока пусто',
     emptyNote: 'Выделите субтитр в плеере или любой текст на странице - слово появится тут.',
     ready: 'ждут повторения', reveal: 'Показать значение', again: 'Ещё раз', knew: 'Вспомнил',
@@ -62,7 +90,7 @@ const SAY: Record<string, Record<string, string>> = {
     save: 'Сохранить', reread: 'Перечитать строку', archive: 'В выученные',
     unarchive: 'Вернуть в сохранённые', remove: 'Удалить', removeAsk: 'Удалить это слово?',
     saved: 'сохранено', sources: 'источников', learnedCount: 'выучено',
-    unlocked: 'открыто', language: 'Язык карточек',
+    unlocked: 'открыто', level: 'Уровень', language: 'Язык карточек',
     languageNote: 'На этом языке пишутся новые карточки. Сохранённое остаётся как есть.',
     exportAnki: 'Выгрузить для Anki', exportNote: 'Файл со словом, значением и репликой, из которой оно взято.',
     deleteAccount: 'Удалить аккаунт', working: 'Секунду…',
@@ -70,6 +98,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Здесь лежат сохранённые слова. Войдите через Google, чтобы их увидеть.',
   },
   et: {
+    account: 'Konto',
+    keyHead: 'Oma võti',
+    keyNote: 'Oma võti eemaldab piirangu. See krüpteeritakse serveris saabumise hetkel ja seda ei näidata enam kunagi – ei siin ega mujal. See töötab igas seadmes, kuhu sisse logid.',
+    keyOn: 'Loed oma võtmega. Midagi ei loeta kokku.',
+    keyPaste: 'Kleebi võti',
+    keyRemove: 'Eemalda',
+    keySave: 'Salvesta võti',
+    level: 'Tase',
+    pro: 'Pro',
+    proBuy: 'Vaata Pro-d',
+    proCancelled: 'Midagi ei võetud.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'täna jäänud {n}',
+    proManage: 'Muuda või tühista',
+    proNote: 'Tasuta kontol on {n} lugemist päevas. Pärast seda tehakse kaart ikkagi, sõnastiku, mitte mudeli abil. Pro eemaldab piirangu ja annab aeglase, põhjaliku mudeli siis, kui seda palud – või kasuta oma API-võtit, millel pole samuti piirangut.',
+    proOn: 'Pro',
+    proOnNote: 'See konto on Pro.',
+    proThanks: 'Aitäh – see konto on Pro. Telefon, brauser ja arvuti saavad sellest teada järgmise päringuga.',
+    devicesHead: 'Seadmed',
+    devicesFree: 'Tasuta konto võib olla korraga sisse logitud {n} seadmes. Pro: ükskõik mitmes.',
+    devicesPro: 'Pro: ükskõik mitu seadet.',
+    devicesUsed: 'Kasutusel: {used} / {limit}',
+    thisDevice: 'see seade',
+    disconnect: 'Ühenda lahti',
+    deviceAsk: 'See konto on juba sisse logitud nii mitmes seadmes, kui tasuta konto lubab. Kas ühendada lahti kõige kauem kasutamata seade ja logida siin sisse?',
     title: 'Sinu kogu', words: 'Sõnad', review: 'Kordamine', goals: 'Saavutused',
     settings: 'Seaded', search: 'Otsi oma sõnadest', clear: 'Tühjenda', all: 'Kõik',
     active: 'Salvestatud', learned: 'Selged', refresh: 'Värskenda', signout: 'Logi välja',
@@ -92,6 +145,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Siin on sinu salvestatud sõnad. Logi Google\'iga sisse, et neid näha.',
   },
   de: {
+    account: 'Konto',
+    keyHead: 'Eigener Schlüssel',
+    keyNote: 'Ein eigener Schlüssel hebt die Grenze auf. Er wird auf dem Server beim Eintreffen verschlüsselt und nie wieder angezeigt – weder hier noch sonst wo. Er gilt auf jedem Gerät, auf dem du angemeldet bist.',
+    keyOn: 'Du liest mit deinem eigenen Schlüssel. Nichts wird gezählt.',
+    keyPaste: 'Schlüssel einfügen',
+    keyRemove: 'Entfernen',
+    keySave: 'Schlüssel speichern',
+    level: 'Stufe',
+    pro: 'Pro',
+    proBuy: 'Pro ansehen',
+    proCancelled: 'Es wurde nichts berechnet.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'heute noch {n}',
+    proManage: 'Ändern oder kündigen',
+    proNote: 'Ein kostenloses Konto hat {n} Lesungen am Tag. Danach wird die Karte trotzdem erstellt, mit dem Wörterbuch statt mit dem Modell. Pro hebt die Grenze auf und gibt dir das langsame, gründliche Modell, wann immer du willst – oder nutze deinen eigenen API-Schlüssel, der ebenfalls keine Grenze hat.',
+    proOn: 'Pro',
+    proOnNote: 'Dieses Konto ist Pro.',
+    proThanks: 'Danke – dieses Konto ist Pro. Handy, Browser und Computer erfahren es bei der nächsten Anfrage.',
+    deviceAsk: 'Dieses Konto ist schon auf so vielen Geräten angemeldet, wie ein kostenloses Konto erlaubt. Das am längsten nicht benutzte trennen und hier anmelden?',
+    devicesFree: 'Ein kostenloses Konto kann auf {n} Geräten gleichzeitig angemeldet sein. Pro: beliebig viele.',
+    devicesPro: 'Pro: beliebig viele Geräte.',
+    devicesUsed: 'Belegt: {used} von {limit}',
+    disconnect: 'Trennen',
+    thisDevice: 'dieses Gerät',
+    title: 'Deine Wörter',
     title: 'Deine Sammlung', words: 'Wörter', review: 'Üben', goals: 'Erfolge',
     settings: 'Einstellungen', search: 'In deinen Wörtern suchen', clear: 'Leeren', all: 'Alle',
     active: 'Gespeichert', learned: 'Gelernt', refresh: 'Aktualisieren', signout: 'Abmelden',
@@ -114,6 +192,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Hier liegen Ihre gespeicherten Wörter. Melden Sie sich mit Google an, um sie zu sehen.',
   },
   fr: {
+    account: 'Compte',
+    keyHead: 'Votre propre clé',
+    keyNote: 'Une clé à vous lève le plafond. Elle est chiffrée sur le serveur dès son arrivée et n’est plus jamais affichée – ni ici ni ailleurs. Elle fonctionne sur tous les appareils où vous êtes connecté.',
+    keyOn: 'Lecture avec votre propre clé. Rien n’est compté.',
+    keyPaste: 'Collez la clé',
+    keyRemove: 'Retirer',
+    keySave: 'Enregistrer la clé',
+    level: 'Niveau',
+    pro: 'Pro',
+    proBuy: 'Voir Pro',
+    proCancelled: 'Rien n’a été débité.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'encore {n} aujourd’hui',
+    proManage: 'Modifier ou résilier',
+    proNote: 'Un compte gratuit a droit à {n} lectures par jour. Au-delà, la carte est quand même créée, avec le dictionnaire plutôt que le modèle. Pro lève le plafond et vous donne le modèle lent et soigneux quand vous le demandez – ou utilisez votre propre clé API, sans plafond non plus.',
+    proOn: 'Pro',
+    proOnNote: 'Ce compte est Pro.',
+    proThanks: 'Merci – ce compte est Pro. Le téléphone, le navigateur et l’ordinateur le sauront à leur prochaine requête.',
+    deviceAsk: 'Ce compte est déjà connecté sur autant d’appareils qu’un compte gratuit le permet. Déconnecter celui utilisé il y a le plus longtemps et se connecter ici ?',
+    devicesFree: 'Un compte gratuit peut être connecté sur {n} appareils à la fois. Pro : autant que vous voulez.',
+    devicesPro: 'Pro : autant d’appareils que vous voulez.',
+    devicesUsed: 'Utilisés : {used} sur {limit}',
+    disconnect: 'Déconnecter',
+    thisDevice: 'cet appareil',
+    title: 'Vos mots',
     title: 'Votre bibliothèque', words: 'Mots', review: 'Réviser', goals: 'Réussites',
     settings: 'Réglages', search: 'Chercher dans vos mots', clear: 'Effacer', all: 'Tous',
     active: 'Enregistrés', learned: 'Appris', refresh: 'Actualiser', signout: 'Se déconnecter',
@@ -136,6 +239,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Vos mots gardés sont ici. Connectez-vous avec Google pour les voir.',
   },
   es: {
+    account: 'Cuenta',
+    keyHead: 'Tu propia clave',
+    keyNote: 'Una clave propia quita el límite. Se cifra en el servidor en cuanto llega y no vuelve a mostrarse nunca, ni aquí ni en ningún otro sitio. Funciona en todos los dispositivos donde inicies sesión.',
+    keyOn: 'Lees con tu propia clave. No se cuenta nada.',
+    keyPaste: 'Pega la clave',
+    keyRemove: 'Quitar',
+    keySave: 'Guardar la clave',
+    level: 'Nivel',
+    pro: 'Pro',
+    proBuy: 'Ver Pro',
+    proCancelled: 'No se ha cobrado nada.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'quedan {n} hoy',
+    proManage: 'Cambiar o cancelar',
+    proNote: 'Una cuenta gratuita tiene {n} lecturas al día. Después la tarjeta se crea igual, con el diccionario en lugar del modelo. Pro quita el límite y te da el modelo lento y cuidadoso cuando lo pidas, o usa tu propia clave de API, que tampoco tiene límite.',
+    proOn: 'Pro',
+    proOnNote: 'Esta cuenta es Pro.',
+    proThanks: 'Gracias: esta cuenta es Pro. El teléfono, el navegador y el ordenador lo sabrán en su próxima solicitud.',
+    deviceAsk: 'Esta cuenta ya tiene la sesión iniciada en el máximo de dispositivos de una cuenta gratuita. ¿Desconectar el que lleva más tiempo sin usarse y entrar aquí?',
+    devicesFree: 'Una cuenta gratuita puede tener la sesión iniciada en {n} dispositivos a la vez. Pro: cualquier número.',
+    devicesPro: 'Pro: cualquier número de dispositivos.',
+    devicesUsed: 'En uso: {used} de {limit}',
+    disconnect: 'Desconectar',
+    thisDevice: 'este dispositivo',
+    title: 'Tus palabras',
     title: 'Tu biblioteca', words: 'Palabras', review: 'Repasar', goals: 'Logros',
     settings: 'Ajustes', search: 'Buscar en tus palabras', clear: 'Limpiar', all: 'Todas',
     active: 'Guardadas', learned: 'Aprendidas', refresh: 'Actualizar', signout: 'Cerrar sesión',
@@ -158,6 +286,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Aquí están tus palabras guardadas. Inicia sesión con Google para verlas.',
   },
   it: {
+    account: 'Account',
+    keyHead: 'La tua chiave',
+    keyNote: 'Una chiave tua toglie il limite. Viene cifrata sul server appena arriva e non viene mai più mostrata, né qui né altrove. Funziona su tutti i dispositivi in cui accedi.',
+    keyOn: 'Leggi con la tua chiave. Non viene contato nulla.',
+    keyPaste: 'Incolla la chiave',
+    keyRemove: 'Rimuovi',
+    keySave: 'Salva la chiave',
+    level: 'Livello',
+    pro: 'Pro',
+    proBuy: 'Scopri Pro',
+    proCancelled: 'Non è stato addebitato nulla.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'ne restano {n} oggi',
+    proManage: 'Modifica o disdici',
+    proNote: 'Un account gratuito ha {n} letture al giorno. Oltre, la scheda viene creata lo stesso, con il dizionario invece del modello. Pro toglie il limite e ti dà il modello lento e accurato quando lo chiedi, oppure usa la tua chiave API, anch’essa senza limiti.',
+    proOn: 'Pro',
+    proOnNote: 'Questo account è Pro.',
+    proThanks: 'Grazie: questo account è Pro. Telefono, browser e computer lo sapranno alla prossima richiesta.',
+    deviceAsk: 'Questo account è già connesso sul numero massimo di dispositivi di un account gratuito. Scollegare quello usato meno di recente e accedere qui?',
+    devicesFree: 'Un account gratuito può essere connesso su {n} dispositivi alla volta. Pro: quanti vuoi.',
+    devicesPro: 'Pro: dispositivi illimitati.',
+    devicesUsed: 'In uso: {used} su {limit}',
+    disconnect: 'Scollega',
+    thisDevice: 'questo dispositivo',
+    title: 'Le tue parole',
     title: 'La tua raccolta', words: 'Parole', review: 'Ripasso', goals: 'Traguardi',
     settings: 'Impostazioni', search: 'Cerca fra le tue parole', clear: 'Pulisci', all: 'Tutte',
     active: 'Salvate', learned: 'Imparate', refresh: 'Aggiorna', signout: 'Esci',
@@ -180,6 +333,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Qui ci sono le parole che hai salvato. Accedi con Google per vederle.',
   },
   pt: {
+    account: 'Conta',
+    keyHead: 'Sua própria chave',
+    keyNote: 'Uma chave sua tira o limite. Ela é criptografada no servidor assim que chega e nunca mais é mostrada, nem aqui nem em outro lugar. Funciona em todos os dispositivos em que você entrar.',
+    keyOn: 'Lendo com a sua própria chave. Nada é contado.',
+    keyPaste: 'Cole a chave',
+    keyRemove: 'Remover',
+    keySave: 'Salvar a chave',
+    level: 'Nível',
+    pro: 'Pro',
+    proBuy: 'Ver o Pro',
+    proCancelled: 'Nada foi cobrado.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'restam {n} hoje',
+    proManage: 'Alterar ou cancelar',
+    proNote: 'Uma conta gratuita tem {n} leituras por dia. Depois disso a ficha é criada mesmo assim, pelo dicionário em vez do modelo. O Pro tira o limite e dá o modelo lento e cuidadoso quando você pedir – ou use a sua própria chave de API, que também não tem limite.',
+    proOn: 'Pro',
+    proOnNote: 'Esta conta é Pro.',
+    proThanks: 'Obrigado – esta conta é Pro. O celular, o navegador e o computador vão saber na próxima solicitação.',
+    deviceAsk: 'Esta conta já está conectada no máximo de dispositivos de uma conta gratuita. Desconectar o que está há mais tempo sem uso e entrar aqui?',
+    devicesFree: 'Uma conta gratuita pode ficar conectada em {n} dispositivos ao mesmo tempo. Pro: quantos quiser.',
+    devicesPro: 'Pro: quantos dispositivos quiser.',
+    devicesUsed: 'Em uso: {used} de {limit}',
+    disconnect: 'Desconectar',
+    thisDevice: 'este dispositivo',
+    title: 'Suas palavras',
     title: 'A sua biblioteca', words: 'Palavras', review: 'Rever', goals: 'Conquistas',
     settings: 'Definições', search: 'Procurar nas suas palavras', clear: 'Limpar', all: 'Todas',
     active: 'Guardadas', learned: 'Aprendidas', refresh: 'Atualizar', signout: 'Sair',
@@ -202,6 +380,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'As palavras que guardou estão aqui. Entre com o Google para as ver.',
   },
   pl: {
+    account: 'Konto',
+    keyHead: 'Własny klucz',
+    keyNote: 'Własny klucz znosi limit. Jest szyfrowany na serwerze w chwili nadejścia i nigdy więcej nie jest pokazywany – ani tutaj, ani nigdzie indziej. Działa na każdym urządzeniu, na którym się zalogujesz.',
+    keyOn: 'Czytasz na własnym kluczu. Nic nie jest liczone.',
+    keyPaste: 'Wklej klucz',
+    keyRemove: 'Usuń',
+    keySave: 'Zapisz klucz',
+    level: 'Poziom',
+    pro: 'Pro',
+    proBuy: 'Zobacz Pro',
+    proCancelled: 'Nic nie zostało pobrane.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'dziś zostało {n}',
+    proManage: 'Zmień lub anuluj',
+    proNote: 'Darmowe konto ma {n} odczytań dziennie. Potem karta i tak powstaje, ze słownika zamiast z modelu. Pro znosi limit i daje wolny, staranny model, kiedy o niego poprosisz – albo użyj własnego klucza API, który też nie ma limitu.',
+    proOn: 'Pro',
+    proOnNote: 'To konto jest Pro.',
+    proThanks: 'Dziękujemy – to konto jest Pro. Telefon, przeglądarka i komputer dowiedzą się o tym przy następnym zapytaniu.',
+    deviceAsk: 'To konto jest już zalogowane na maksymalnej liczbie urządzeń dla darmowego konta. Odłączyć to, którego nie używano najdłużej, i zalogować się tutaj?',
+    devicesFree: 'Darmowe konto może być zalogowane na {n} urządzeniach jednocześnie. Pro: na dowolnej liczbie.',
+    devicesPro: 'Pro: dowolna liczba urządzeń.',
+    devicesUsed: 'W użyciu: {used} z {limit}',
+    disconnect: 'Odłącz',
+    thisDevice: 'to urządzenie',
+    title: 'Twoje słowa',
     title: 'Twoja biblioteka', words: 'Słowa', review: 'Powtórka', goals: 'Osiągnięcia',
     settings: 'Ustawienia', search: 'Szukaj w swoich słowach', clear: 'Wyczyść', all: 'Wszystkie',
     active: 'Zapisane', learned: 'Opanowane', refresh: 'Odśwież', signout: 'Wyloguj',
@@ -224,6 +427,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Tu są twoje zapisane słowa. Zaloguj się przez Google, żeby je zobaczyć.',
   },
   uk: {
+    account: 'Акаунт',
+    keyHead: 'Власний ключ',
+    keyNote: 'Власний ключ знімає обмеження. Його шифрують на сервері в момент надходження, і він більше ніколи не показується – ні тут, ні деінде. Він працює на кожному пристрої, де ви ввійшли.',
+    keyOn: 'Розбір на вашому ключі. Нічого не рахується.',
+    keyPaste: 'Вставте ключ',
+    keyRemove: 'Прибрати',
+    keySave: 'Зберегти ключ',
+    level: 'Рівень',
+    pro: 'Pro',
+    proBuy: 'Про Pro',
+    proCancelled: 'Нічого не списано.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'сьогодні залишилось {n}',
+    proManage: 'Змінити або скасувати',
+    proNote: 'Безкоштовний акаунт має {n} розборів на день. Далі картка однаково створюється, словником, а не моделлю. Pro знімає обмеження й дає повільну, уважну модель, коли попросите, – або використовуйте власний ключ API, у нього теж немає обмежень.',
+    proOn: 'Pro',
+    proOnNote: 'Цей акаунт – Pro.',
+    proThanks: 'Дякуємо – цей акаунт тепер Pro. Телефон, браузер і комп’ютер дізнаються про це під час наступного запиту.',
+    devicesHead: 'Пристрої',
+    devicesFree: 'Безкоштовний акаунт можна підключити до {n} пристроїв одночасно. У Pro — до будь-якої кількості.',
+    devicesPro: 'Pro: будь-яка кількість пристроїв.',
+    devicesUsed: 'Зайнято: {used} з {limit}',
+    thisDevice: 'цей пристрій',
+    disconnect: 'Відключити',
+    deviceAsk: 'Цей акаунт уже підключено до максимуму пристроїв для безкоштовного акаунта. Відключити той, яким користувалися найдавніше, і увійти тут?',
     title: 'Ваша бібліотека', words: 'Слова', review: 'Повторення', goals: 'Досягнення',
     settings: 'Налаштування', search: 'Пошук за словами', clear: 'Очистити', all: 'Усі',
     active: 'Збережені', learned: 'Вивчені', refresh: 'Оновити', signout: 'Вийти',
@@ -246,6 +474,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Тут лежать збережені слова. Увійдіть через Google, щоб їх побачити.',
   },
   nl: {
+    account: 'Account',
+    keyHead: 'Eigen sleutel',
+    keyNote: 'Een eigen sleutel haalt de grens weg. Hij wordt op de server versleuteld zodra hij binnenkomt en nooit meer getoond – hier niet en nergens anders. Hij werkt op elk apparaat waarop je inlogt.',
+    keyOn: 'Je leest met je eigen sleutel. Er wordt niets geteld.',
+    keyPaste: 'Plak de sleutel',
+    keyRemove: 'Verwijderen',
+    keySave: 'Sleutel bewaren',
+    level: 'Niveau',
+    pro: 'Pro',
+    proBuy: 'Bekijk Pro',
+    proCancelled: 'Er is niets afgeschreven.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'nog {n} vandaag',
+    proManage: 'Wijzigen of opzeggen',
+    proNote: 'Een gratis account heeft {n} lezingen per dag. Daarna wordt de kaart toch gemaakt, met het woordenboek in plaats van het model. Pro haalt de grens weg en geeft je het trage, zorgvuldige model wanneer je erom vraagt – of gebruik je eigen API-sleutel, die ook geen grens heeft.',
+    proOn: 'Pro',
+    proOnNote: 'Dit account is Pro.',
+    proThanks: 'Dank je – dit account is Pro. De telefoon, de browser en de computer weten het bij hun volgende verzoek.',
+    deviceAsk: 'Dit account is al ingelogd op het maximale aantal apparaten van een gratis account. Het langst niet gebruikte loskoppelen en hier inloggen?',
+    devicesFree: 'Een gratis account kan op {n} apparaten tegelijk ingelogd zijn. Pro: onbeperkt.',
+    devicesPro: 'Pro: onbeperkt aantal apparaten.',
+    devicesUsed: 'In gebruik: {used} van {limit}',
+    disconnect: 'Loskoppelen',
+    thisDevice: 'dit apparaat',
+    title: 'Je woorden',
     title: 'Jouw bibliotheek', words: 'Woorden', review: 'Oefenen', goals: 'Prestaties',
     settings: 'Instellingen', search: 'Zoek in je woorden', clear: 'Wissen', all: 'Alle',
     active: 'Bewaard', learned: 'Geleerd', refresh: 'Vernieuwen', signout: 'Afmelden',
@@ -268,6 +521,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Hier staan je bewaarde woorden. Log in met Google om ze te zien.',
   },
   sv: {
+    account: 'Konto',
+    keyHead: 'Egen nyckel',
+    keyNote: 'En egen nyckel tar bort taket. Den krypteras på servern så fort den kommer fram och visas aldrig igen – varken här eller någon annanstans. Den fungerar på alla enheter du loggar in på.',
+    keyOn: 'Du läser med din egen nyckel. Inget räknas.',
+    keyPaste: 'Klistra in nyckeln',
+    keyRemove: 'Ta bort',
+    keySave: 'Spara nyckeln',
+    level: 'Nivå',
+    pro: 'Pro',
+    proBuy: 'Se Pro',
+    proCancelled: 'Inget drogs.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: '{n} kvar i dag',
+    proManage: 'Ändra eller avsluta',
+    proNote: 'Ett gratiskonto har {n} läsningar om dagen. Efter det skapas kortet ändå, med ordboken i stället för modellen. Pro tar bort taket och ger dig den långsamma, noggranna modellen när du ber om den – eller använd din egen API-nyckel, som inte heller har något tak.',
+    proOn: 'Pro',
+    proOnNote: 'Det här kontot är Pro.',
+    proThanks: 'Tack – det här kontot är Pro. Telefonen, webbläsaren och datorn får veta det vid nästa förfrågan.',
+    deviceAsk: 'Kontot är redan inloggat på så många enheter som ett gratiskonto tillåter. Koppla från den som använts för längst sedan och logga in här?',
+    devicesFree: 'Ett gratiskonto kan vara inloggat på {n} enheter samtidigt. Pro: hur många som helst.',
+    devicesPro: 'Pro: obegränsat antal enheter.',
+    devicesUsed: 'Används: {used} av {limit}',
+    disconnect: 'Koppla från',
+    thisDevice: 'den här enheten',
+    title: 'Dina ord',
     title: 'Ditt bibliotek', words: 'Ord', review: 'Öva', goals: 'Utmärkelser',
     settings: 'Inställningar', search: 'Sök bland dina ord', clear: 'Rensa', all: 'Alla',
     active: 'Sparade', learned: 'Inlärda', refresh: 'Uppdatera', signout: 'Logga ut',
@@ -290,6 +568,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Här ligger dina sparade ord. Logga in med Google för att se dem.',
   },
   fi: {
+    account: 'Tili',
+    keyHead: 'Oma avain',
+    keyNote: 'Oma avain poistaa rajan. Se salataan palvelimella heti saapuessaan, eikä sitä näytetä enää koskaan – ei täällä eikä missään muualla. Se toimii kaikilla laitteilla, joille kirjaudut.',
+    keyOn: 'Luet omalla avaimellasi. Mitään ei lasketa.',
+    keyPaste: 'Liitä avain',
+    keyRemove: 'Poista',
+    keySave: 'Tallenna avain',
+    level: 'Taso',
+    pro: 'Pro',
+    proBuy: 'Katso Pro',
+    proCancelled: 'Mitään ei veloitettu.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'tänään jäljellä {n}',
+    proManage: 'Muuta tai peru',
+    proNote: 'Ilmaisella tilillä on {n} lukua päivässä. Sen jälkeen kortti tehdään silti, sanakirjalla mallin sijaan. Pro poistaa rajan ja antaa hitaan, huolellisen mallin silloin kun pyydät – tai käytä omaa API-avaintasi, jossa ei myöskään ole rajaa.',
+    proOn: 'Pro',
+    proOnNote: 'Tämä tili on Pro.',
+    proThanks: 'Kiitos – tämä tili on Pro. Puhelin, selain ja tietokone saavat tietää seuraavalla pyynnöllä.',
+    deviceAsk: 'Tili on jo kirjautuneena niin monella laitteella kuin ilmainen tili sallii. Poistetaanko pisimpään käyttämätön laite ja kirjaudutaan tähän?',
+    devicesFree: 'Ilmainen tili voi olla kirjautuneena {n} laitteella kerrallaan. Pro: rajattomasti.',
+    devicesPro: 'Pro: rajaton määrä laitteita.',
+    devicesUsed: 'Käytössä: {used} / {limit}',
+    disconnect: 'Poista',
+    thisDevice: 'tämä laite',
+    title: 'Sanasi',
     title: 'Oma kirjasto', words: 'Sanat', review: 'Kertaus', goals: 'Saavutukset',
     settings: 'Asetukset', search: 'Hae omista sanoista', clear: 'Tyhjennä', all: 'Kaikki',
     active: 'Tallennetut', learned: 'Opitut', refresh: 'Päivitä', signout: 'Kirjaudu ulos',
@@ -312,6 +615,31 @@ const SAY: Record<string, Record<string, string>> = {
     sync: 'Tallentamasi sanat ovat täällä. Kirjaudu Googlella, niin näet ne.',
   },
   tr: {
+    account: 'Hesap',
+    keyHead: 'Kendi anahtarınız',
+    keyNote: 'Kendi anahtarınız sınırı kaldırır. Sunucuya ulaştığı anda şifrelenir ve bir daha asla gösterilmez – ne burada ne başka yerde. Giriş yaptığınız her cihazda çalışır.',
+    keyOn: 'Kendi anahtarınızla okuyorsunuz. Hiçbir şey sayılmaz.',
+    keyPaste: 'Anahtarı yapıştırın',
+    keyRemove: 'Kaldır',
+    keySave: 'Anahtarı kaydet',
+    level: 'Seviye',
+    pro: 'Pro',
+    proBuy: 'Pro’ya göz at',
+    proCancelled: 'Hiçbir ücret alınmadı.',
+    proHead: 'Subtitle Notes Pro',
+    proLeft: 'bugün {n} kaldı',
+    proManage: 'Değiştir veya iptal et',
+    proNote: 'Ücretsiz hesabın günde {n} okuması var. Sonrasında kart yine de oluşturulur; model yerine sözlükle. Pro sınırı kaldırır ve yavaş, özenli modeli istediğiniz zaman verir – ya da sınırı olmayan kendi API anahtarınızı kullanın.',
+    proOn: 'Pro',
+    proOnNote: 'Bu hesap Pro.',
+    proThanks: 'Teşekkürler – bu hesap Pro. Telefon, tarayıcı ve bilgisayar bir sonraki istekte bunu öğrenecek.',
+    deviceAsk: 'Bu hesap zaten ücretsiz hesabın izin verdiği sayıda cihazda açık. En uzun süredir kullanılmayanın bağlantısı kesilip burada giriş yapılsın mı?',
+    devicesFree: 'Ücretsiz hesap aynı anda {n} cihazda açık olabilir. Pro: sınırsız.',
+    devicesPro: 'Pro: sınırsız cihaz.',
+    devicesUsed: 'Kullanımda: {used} / {limit}',
+    disconnect: 'Bağlantıyı kes',
+    thisDevice: 'bu cihaz',
+    title: 'Kelimeleriniz',
     title: 'Kitaplığınız', words: 'Kelimeler', review: 'Tekrar', goals: 'Başarımlar',
     settings: 'Ayarlar', search: 'Kelimelerinizde arayın', clear: 'Temizle', all: 'Tümü',
     active: 'Kayıtlı', learned: 'Öğrenildi', refresh: 'Yenile', signout: 'Çıkış',
@@ -362,7 +690,7 @@ export const libraryPage = (lang: string, clientId: string) => {
   return `<!doctype html>
 <html lang="${code}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e7a4c'/%3E%3Crect x='7' y='11' width='18' height='3.4' rx='1.7' fill='%23faf8f4'/%3E%3Crect x='7' y='18' width='9' height='3.4' rx='1.7' fill='%23faf8f4'/%3E%3C/svg%3E">
+<link rel="icon" href="${brandFavicon}">
 <title>Subtitle Notes</title>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
@@ -395,8 +723,8 @@ export const libraryPage = (lang: string, clientId: string) => {
   header { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:18px;
            padding:12px var(--gutter); border-bottom:1px solid var(--hair);
            background:color-mix(in srgb,var(--paper) 92%,transparent); backdrop-filter:blur(12px) }
-  .mark { display:grid; place-items:center; width:34px; height:34px; border-radius:10px;
-          background:var(--accent); color:#fff; font-size:17px }
+  .mark { display:block; width:34px; height:34px; }
+  .mark svg { display:block; width:100%; height:100%; }
   h1 { margin:0; font-size:18px; letter-spacing:-.02em }
   .count { color:var(--soft); font-size:12.5px; font-weight:650 }
   .spacer { flex:1 }
@@ -598,12 +926,31 @@ export const libraryPage = (lang: string, clientId: string) => {
   .goal .tier { float:right; color:var(--soft); font-size:12px; font-weight:700 }
 
   /* ---- settings ---------------------------------------------------------- */
-  .panel { max-width:560px; padding:20px; border:1px solid var(--hair); border-radius:14px;
-           background:var(--card); margin-bottom:14px }
+  /* The level, above the tiers it is made of. A line, not a trophy case. */
+  .level { display:flex; align-items:center; gap:12px; margin:0 0 18px }
+  .level b { font-size:13px; font-weight:800; color:var(--accent); white-space:nowrap }
+  .level .bar { flex:1; height:6px; border-radius:3px; background:var(--wash); overflow:hidden }
+  .level .bar span { display:block; height:100%; border-radius:3px; background:var(--accent);
+                     transition:width .5s cubic-bezier(.2,.7,.3,1) }
+  .level em { font-style:normal; font-size:12.5px; color:var(--soft);
+              font-variant-numeric:tabular-nums; white-space:nowrap }
+
+  /* The settings used to be one 560px column in a 1120px page - a phone
+     screen in the middle of a desktop. They are cards across the full width
+     now, two or three to a row, one to a row on a narrow window. */
+  #settings { display:grid; gap:14px; align-items:stretch;
+              grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)) }
+  .panel { padding:20px; border:1px solid var(--hair); border-radius:14px;
+           background:var(--card) }
   .panel h3 { margin:0 0 4px; font-size:16px }
+  .device-row { display:flex; align-items:center; justify-content:space-between; gap:10px;
+                padding:8px 0; border-top:1px solid var(--hair) }
+  .device-row em { color:var(--soft); font-style:normal; font-size:13px }
   .panel p { margin:0 0 14px; color:var(--soft); font-size:13.5px }
-  .panel select { width:100%; padding:10px 12px; border:1px solid var(--hair); border-radius:10px;
-                  background:var(--paper); color:var(--ink) }
+  .panel select, .panel input { width:100%; padding:10px 12px; border:1px solid var(--hair);
+                  border-radius:10px; background:var(--paper); color:var(--ink) }
+  .panel input { margin-top:10px; font:inherit; outline-color:var(--accent) }
+  .panel select + input { margin-bottom:14px }
 
   /* ---- one word ---------------------------------------------------------- */
   .detail { position:fixed; inset:0; z-index:6; display:none; place-items:center; padding:18px;
@@ -635,7 +982,7 @@ export const libraryPage = (lang: string, clientId: string) => {
   #google { display:flex; justify-content:center; margin-top:20px }
 </style></head><body>
 <header>
-  <div class="mark">▤</div>
+  <div class="mark">${brandIcon()}</div>
   <div><h1>Subtitle Notes</h1><div id="count" class="count"></div></div>
   <div class="find" id="find" hidden>
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"
@@ -689,7 +1036,7 @@ export const libraryPage = (lang: string, clientId: string) => {
 <div id="detail" class="detail"><article class="sheet" id="sheet"></article></div>
 <script>
   var API = '/v1', KEY = 'subtitle-notes/library-token';
-  var T = ${JSON.stringify(SAY[code])};
+  var T = ${JSON.stringify({ ...SAY.en, ...SAY[code] })};
   var LANG = ${JSON.stringify(code)};
   var GOALS = ${JSON.stringify(GOAL_NAMES[code] || GOAL_NAMES.en)};
   var LANGS = ${JSON.stringify({
@@ -712,14 +1059,10 @@ export const libraryPage = (lang: string, clientId: string) => {
   var picked = function (card) { return String(card.selected_text || '').trim(); };
   var manyWords = function (card) { return picked(card).split(/\s+/).length > 1; };
   var label = function (card) {
-    return manyWords(card)
-      ? picked(card)
-      : card.focus_phrase || card.focus_word || picked(card);
+    return picked(card) || card.focus_phrase || card.focus_word || '';
   };
   var meaning = function (card) {
-    return manyWords(card)
-      ? card.translation || card.focus_translation || ''
-      : card.focus_translation || card.translation || '';
+    return card.translation || card.focus_translation || '';
   };
   // A word alone cannot be practised honestly when it has several meanings.
   // Prefer the subtitle line captured with it; older cards fall back to the
@@ -749,7 +1092,11 @@ export const libraryPage = (lang: string, clientId: string) => {
     });
     if (reply.status === 204) return {};
     var data = await reply.json().catch(function () { return {}; });
-    if (!reply.ok) throw new Error(data.detail || 'Could not reach the library');
+    if (!reply.ok) {
+      var failure = new Error(data.detail || 'Could not reach the library');
+      failure.code = data.code || '';
+      throw failure;
+    }
     return data;
   };
 
@@ -846,7 +1193,7 @@ export const libraryPage = (lang: string, clientId: string) => {
       '<button class="ghost close" id="close" aria-label="Close">✕</button>' +
       '<h2>' + esc(label(item)) + '</h2>' +
       '<div class="big">' + esc(meaning(item)) + '</div>' +
-      (synonyms.length ? '<section><label>' + esc(T.synonyms) + '</label><div class="tags">' +
+      (!manyWords(item) && synonyms.length ? '<section><label>' + esc(T.synonyms) + '</label><div class="tags">' +
         synonyms.map(function (word) { return '<span class="tag">' + esc(word) + '</span>'; }).join('') +
         '</div></section>' : '') +
       part(T.literal, item.sense_note) +
@@ -1010,7 +1357,19 @@ export const libraryPage = (lang: string, clientId: string) => {
       '<div class="stat"><b>' + cards.length + '</b><span>' + esc(T.saved) + '</span></div>' +
       '<div class="stat"><b>' + Object.keys(sources).length + '</b><span>' + esc(T.sources) + '</span></div>' +
       '<div class="stat"><b>' + learned.length + '</b><span>' + esc(T.learnedCount) + '</span></div>';
+    // A word saved is ten, one retired to Learned is another twenty-five, and
+    // an achievement tier is sixty - the same three numbers the app adds up,
+    // over the same levels, which start at 50*L*(L-1).
+    var xp = (cards.length + learned.length) * 10 + learned.length * 25 + unlocked * 60;
+    var step = function (n) { return 50 * n * (n - 1); };
+    var rank = 1;
+    while (step(rank + 1) <= xp) rank++;
+    var into = xp - step(rank), span = step(rank + 1) - step(rank);
+
     $('goals').innerHTML = '<p class="count" style="margin:0 0 6px">' + unlocked + ' ' + esc(T.unlocked) + '</p>' +
+      '<div class="level"><b>' + esc(T.level) + ' ' + rank + '</b>' +
+      '<span class="bar"><span style="width:' + Math.round(into / span * 100) + '%"></span></span>' +
+      '<em>' + into + ' / ' + span + '</em></div>' +
       list.map(function (item) {
         return '<div class="goal' + (item.complete ? ' done' : '') + '">' +
           '<div class="medal">' + item.mark + '</div>' +
@@ -1033,15 +1392,20 @@ export const libraryPage = (lang: string, clientId: string) => {
         }).join('') + '</select><div class="note" id="lang-note"></div></div>' +
       '<div class="panel"><h3>' + esc(T.proHead) + '</h3><p>' +
         esc((usage && usage.plan === 'pro') ? T.proOnNote
-            : T.proNote.replace('{n}', String((usage && usage.smart_per_day) || 25))) + '</p>' +
+            : T.proNote.replace('{n}', String((usage && usage.smart_per_day) || 20))) + '</p>' +
         '<a class="go" id="proLink" href="' + proHref() + '">' +
         esc((usage && usage.plan === 'pro') ? T.proManage : T.proBuy) + '</a></div>' +
+      keyPanel() +
       '<div class="panel"><h3>' + esc(T.exportAnki) + '</h3><p>' + esc(T.exportNote) + '</p>' +
         '<button class="go" id="anki">' + esc(T.exportAnki) + '</button></div>' +
       '<div class="panel"><h3>' + esc(T.account) + '</h3>' +
         '<p>' + esc(me ? me.email : '') + '</p>' +
         '<button class="ghost" id="leave">' + esc(T.signout) + '</button> ' +
-        '<button class="ghost danger" id="wipe">' + esc(T.deleteAccount) + '</button></div>';
+        '<button class="ghost danger" id="wipe">' + esc(T.deleteAccount) + '</button></div>' +
+      '<div class="panel"><h3>' + esc(T.devicesHead) + '</h3><p id="devices-note"></p>' +
+        '<div id="devices"></div></div>';
+
+    wireKey();
 
     $('lang').onchange = async function () {
       $('lang-note').textContent = T.working;
@@ -1060,12 +1424,101 @@ export const libraryPage = (lang: string, clientId: string) => {
       link.click();
       URL.revokeObjectURL(link.href);
     };
-    $('leave').onclick = function () { localStorage.removeItem(KEY); location.reload(); };
+    $('leave').onclick = async function () {
+      if (localStorage.getItem(KEY + '-own')) {
+        await request('/devices/leave', 'POST').catch(function () {});
+      }
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(KEY + '-own');
+      location.reload();
+    };
+    loadDevices();
     $('wipe').onclick = async function () {
       if (!confirm(T.deleteAccount + '?')) return;
       await request('/me', 'DELETE');
       localStorage.removeItem(KEY);
       location.reload();
+    };
+  }
+
+  /// Where this account is signed in, and a way to free a place. A free
+  /// account has two; the list is how a person chooses which one to give up.
+  async function loadDevices() {
+    try {
+      var data = await request('/devices');
+      $('devices-note').textContent = data.device_limit
+        ? T.devicesFree.replace('{n}', String(data.device_limit)) + ' ' +
+          T.devicesUsed.replace('{used}', String(data.devices_used)).replace('{limit}', String(data.device_limit))
+        : T.devicesPro;
+      $('devices').innerHTML = (data.devices || []).map(function (device) {
+        return '<div class="device-row"><span>' + esc(device.name) +
+          (device.current ? ' <em>(' + esc(T.thisDevice) + ')</em>' : '') + '</span>' +
+          (device.current ? '' : '<button class="ghost" data-device="' + esc(device.id) + '">' + esc(T.disconnect) + '</button>') +
+          '</div>';
+      }).join('');
+      $('devices').querySelectorAll('[data-device]').forEach(function (button) {
+        button.onclick = async function () {
+          button.disabled = true;
+          await request('/devices/' + encodeURIComponent(button.getAttribute('data-device')), 'DELETE').catch(function () {});
+          loadDevices();
+        };
+      });
+    } catch (error) { $('devices-note').textContent = error.message; }
+  }
+
+  /// The four services the server will accept a key for. The list lives on the
+  /// server too, and a key for anything else is refused there rather than here
+  /// - this is only what a person can pick from.
+  var PROVIDERS = [['openai', 'OpenAI'], ['anthropic', 'Anthropic'],
+                   ['gemini', 'Google Gemini'], ['openrouter', 'OpenRouter']];
+
+  function providerName(id) {
+    for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i][0] === id) return PROVIDERS[i][1];
+    return id;
+  }
+
+  function keyPanel() {
+    var own = me && me.own_key;
+    return '<div class="panel"><h3>' + esc(T.keyHead) + '</h3>' +
+      '<p>' + esc(own ? T.keyOn : T.keyNote) + '</p>' +
+      (own ? '<p class="count" style="margin:-8px 0 14px">' +
+        esc(providerName(own.provider)) + ' · ' + esc(own.hint || '') + '</p>' : '') +
+      '<select id="keyWho">' + PROVIDERS.map(function (item) {
+        return '<option value="' + item[0] + '"' +
+          (own && own.provider === item[0] ? ' selected' : '') + '>' + esc(item[1]) + '</option>';
+      }).join('') + '</select>' +
+      // A password field, so a key does not sit in plain sight on a shared
+      // screen, and so no browser offers to remember it as a search term.
+      '<input id="keyValue" type="password" autocomplete="off" spellcheck="false" ' +
+        'placeholder="' + esc(T.keyPaste) + '">' +
+      '<button class="go" id="keySave">' + esc(T.keySave) + '</button>' +
+      (own ? ' <button class="ghost" id="keyDrop">' + esc(T.keyRemove) + '</button>' : '') +
+      '<div class="note" id="keyNote"></div></div>';
+  }
+
+  function wireKey() {
+    $('keySave').onclick = async function () {
+      var value = $('keyValue').value.trim();
+      if (!value) return;
+      $('keyNote').textContent = T.working;
+      try {
+        await request('/ai-key', 'PUT', { provider: $('keyWho').value, key: value });
+        me = await request('/me');
+        usage = await request('/usage').catch(function () { return usage; });
+        renderSettings();
+        dressPro();
+        toast(T.keyOn);
+      } catch (error) { $('keyNote').textContent = error.message; }
+    };
+    if ($('keyDrop')) $('keyDrop').onclick = async function () {
+      $('keyNote').textContent = T.working;
+      try {
+        await request('/ai-key', 'DELETE');
+        me = await request('/me');
+        usage = await request('/usage').catch(function () { return usage; });
+        renderSettings();
+        dressPro();
+      } catch (error) { $('keyNote').textContent = error.message; }
     };
   }
 
@@ -1195,15 +1648,25 @@ export const libraryPage = (lang: string, clientId: string) => {
       $('tabbar').hidden = true;
       showSignIn();
       ['words', 'review', 'goals', 'settings'].forEach(function (name) { $('view-' + name).hidden = true; });
-      $('login-note').textContent = error.message === 'Unauthorized' ? '' : error.message;
+      $('login-note').textContent = (error.code === 'unauthorized' || error.code === 'session_expired' ||
+        error.message === 'Unauthorized') ? '' : error.message;
     }
   }
 
   async function signedIn(accessToken) {
     $('login-note').textContent = T.working;
     try {
-      var data = await request('/auth/google-access', 'POST', { access_token: accessToken });
+      var data;
+      try {
+        data = await request('/auth/google-access', 'POST', { access_token: accessToken });
+      } catch (error) {
+        if (error.code !== 'device_limit' || !confirm(T.deviceAsk)) throw error;
+        data = await request('/auth/google-access', 'POST', { access_token: accessToken, replace_oldest: true });
+      }
       localStorage.setItem(KEY, data.token);
+      // This page opened a device of its own; signing out here closes it. A
+      // session handed over by the extension belongs to the extension.
+      localStorage.setItem(KEY + '-own', '1');
       await load();
     } catch (error) { $('login-note').textContent = error.message; }
   }
@@ -1220,6 +1683,7 @@ export const libraryPage = (lang: string, clientId: string) => {
     var handover = location.hash.match(/[#&]t=([^&]+)/);
     if (handover) {
       localStorage.setItem(KEY, decodeURIComponent(handover[1]));
+      localStorage.removeItem(KEY + '-own');
       history.replaceState(null, '', location.pathname + location.search);
     }
 

@@ -70,7 +70,9 @@ class _ScanCodePageState extends State<ScanCodePage> {
                 child: EmptyState(
                   icon: Icons.no_photography_rounded,
                   title: context.t('No camera access'),
-                  message: context.t('Allow the camera in Android settings, or go back and type the eight-character code instead.'),
+                  message: context.t(
+                    'Allow the camera in Android settings, or go back and type the eight-character code instead.',
+                  ),
                   tone: c.amber,
                   action: PushButton(
                     label: context.t('Back'),

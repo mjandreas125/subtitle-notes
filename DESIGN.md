@@ -69,6 +69,17 @@ Letter-spacing floor -0.04em. `text-wrap: balance` on headings.
 - **Language chips** (`.langs span`) — pill, hairline; the active one takes
   `--wash` and accent text.
 
+- **Word field** (landing only, `#field` canvas) — thirteen plain ideas in all
+  fourteen languages, drifting in depth behind the page; scrolling moves the
+  camera through them. Ink at 7–17% alpha, softer behind the reading column,
+  out-of-focus near and far. Every few seconds one word in the margins is lit
+  left to right like a subtitle pick and answered underneath in the reader's
+  language. Never lit over text; static under reduced motion.
+- **Tutorial stage** — a sticky stage beside numbered steps (the one place a
+  numbered sequence is allowed: the gesture really is four steps). Browser tab:
+  a window playing a film, the key cap under it. Phone tab: the app's own film
+  (thumb disc on the left edge, finger disc along the line), then upright.
+
 ## Layout
 
 Store shot canvas is exactly **1280×800**, full bleed, 50px/64px padding.

@@ -12,7 +12,7 @@ import 'screens/capture.dart';
 import 'screens/connect_sheet.dart';
 import 'screens/home.dart';
 import 'screens/login.dart';
-import 'screens/tour.dart';
+import 'screens/phone_tour.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +60,10 @@ class _SubtitleNotesAppState extends State<SubtitleNotesApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Subtitle Notes',
     debugShowCheckedModeBanner: false,
-    locale: Locale(resolvedInterfaceLanguage(_settings.interfaceLanguage)),
+    // The language shown is also the one the server answers errors in.
+    locale: Locale(
+      SyncApi.language = resolvedInterfaceLanguage(_settings.interfaceLanguage),
+    ),
     supportedLocales: interfaceLanguages.keys
         .where((code) => code != 'auto')
         .map(Locale.new)
@@ -88,20 +91,16 @@ class _SubtitleNotesAppState extends State<SubtitleNotesApp> {
       );
       // Respect the reader's text-size preference, but stop the largest
       // settings from breaking two-line layouts outright.
-      final scale = MediaQuery.textScalerOf(context).clamp(
-        minScaleFactor: .9,
-        maxScaleFactor: 1.35,
-      );
+      final scale = MediaQuery.textScalerOf(
+        context,
+      ).clamp(minScaleFactor: .9, maxScaleFactor: 1.35);
       return MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: scale),
         child: child ?? const SizedBox.shrink(),
       );
     },
     home: _settingsLoaded
-        ? BootstrapPage(
-            settings: _settings,
-            onSettingsChanged: _updateSettings,
-          )
+        ? BootstrapPage(settings: _settings, onSettingsChanged: _updateSettings)
         : const _Splash(),
   );
 }
@@ -197,11 +196,13 @@ class _BootstrapPageState extends State<BootstrapPage> {
   @override
   Widget build(BuildContext context) {
     if (!_sessionChecked) return const _Splash();
-    // What the app is comes before anybody is asked to sign in to it, once.
-    if (_session == null && !widget.settings.tourSeen) {
-      return TourPage(
-        onDone: () =>
-            widget.onSettingsChanged(widget.settings.copyWith(tourSeen: true)),
+    // The phone tutorial belongs before sign-in. Show the revised version
+    // once on upgrade too, without deleting an existing account or library.
+    if (!widget.settings.phoneTourSeenV3) {
+      return PhoneTourPage(
+        onDone: () => widget.onSettingsChanged(
+          widget.settings.copyWith(tourSeen: true, phoneTourSeenV3: true),
+        ),
       );
     }
     if (_session == null) {

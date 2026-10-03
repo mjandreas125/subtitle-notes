@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: traduzir em qualquer player</string>
+    <string name="tap_service_description">Enquanto um vídeo roda na horizontal, segure a borda esquerda da tela: a imagem congela. Passe outro dedo sobre a legenda para ver a tradução. Solte e o vídeo continua.\n\nAo segurar a borda esquerda sobre um vídeo, ou na vertical a borda superior perto da câmera, o Subtitle Notes usa o serviço de acessibilidade para ler texto visível ou tirar uma captura de tela e reconhecer as palavras no celular. Ele também verifica qual app está aberto, só no celular, para que a borda funcione apenas onde deve. Para traduzir, as palavras que você seleciona são enviadas do celular ao Google Tradutor e ao servidor do Subtitle Notes. O modo preciso também envia ao servidor a linha de legenda ao redor como contexto. No servidor, outros provedores de tradução podem processar esse texto. A captura de tela permanece no celular. Se você salvar uma seleção, o texto, o contexto da legenda, a tradução e o nome do aplicativo de origem ficam armazenados na sua conta. Você pode revisar antes de salvar ou salvar automaticamente. O acesso à tela não é usado para anúncios nem análises. Você pode recusar e continuar usando sua biblioteca. Na vertical, segure o centro da borda superior, perto da câmera, para traduzir texto em qualquer app. Você pode desativar isso nas configurações. Para pausar alguns players sem mostrar os controles, o Subtitle Notes pode tocar uma vez no vídeo pausado, como você faria. Ele não toca em mais nada.</string>
+    <string name="tap_secure">Este app não permite ler a tela dele.</string>
+    <string name="tap_no_text">Não há texto aqui.</string>
+    <string name="tap_sign_in">Entre no Subtitle Notes primeiro.</string>
+    <string name="tap_offline">Sem conexão.</string>
+    <string name="tap_failed">Não foi possível traduzir.</string>
+    <string name="tap_save">Salvar</string>
+    <string name="tap_saved">Salvo ✓</string>
+    <string name="tap_save_again">Tentar de novo</string>
+    <string name="media_access_label">Subtitle Notes: voltar nos players</string>
+    <string name="tap_rewind_access">Para pausar sem mostrar os controles do player, permita o acesso às notificações no Subtitle Notes.</string>
+    <string name="tap_resume">Continuar</string>
+</resources>

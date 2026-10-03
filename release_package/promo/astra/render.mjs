@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync,mkdtempSync,statSync} fr
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
 const ROOT=dirname(fileURLToPath(import.meta.url)), PUBLIC=dirname(ROOT);
 const args=process.argv.slice(2), opt=(name,fallback)=>{const i=args.indexOf(name);return i<0?fallback:args[i+1];};
 const width=Number(opt('--width','2560')), times=opt('--times','');
@@ -52,6 +53,12 @@ try{
   for(let i=0;i<200;i++){const r=await evaluate('({ready:!!window.FILM,error:window.FILM_ERROR})');if(r.error)throw Error(r.error);if(r.ready){ready=true;break;}await pause(200);}
   if(!ready)throw Error('Scene initialization timed out '+JSON.stringify(pageErrors));
   const metadata=await evaluate('({duration:FILM.duration,fps:FILM.fps,renderer:FILM.renderer,revision:FILM.revision,text:FILM.text})');
+  metadata.sourceHash=createHash('sha256').update(readFileSync(resolve(ROOT,'scene.js'))).update(readFileSync(resolve(ROOT,'assets/night-drama.png'))).digest('hex');
+  const oldCheck=resolve(out,'scene-check.json');
+  if(args.includes('--resume')&&existsSync(oldCheck)){
+    const old=JSON.parse(readFileSync(oldCheck,'utf8'));
+    if(old.metadata.sourceHash!==metadata.sourceHash||old.width!==width)throw Error('Resume refused: scene or resolution changed; use a new output folder');
+  }
   console.log(JSON.stringify(metadata));
   const frameCount=Math.ceil(metadata.duration*metadata.fps);
   const frames=times?times.split(',').map(Number):Array.from({length:frameCount},(_,i)=>i/metadata.fps);
@@ -64,7 +71,7 @@ try{
     const path=resolve(out,name);
     if(args.includes('--resume')&&existsSync(path)&&statSync(path).size>10000)continue;
     await evaluate(`FILM.seek(${frames[i]})`);
-    const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,optimizeForSpeed:false});
+    const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,optimizeForSpeed:true});
     writeFileSync(path,Buffer.from(shot.data,'base64'));rendered++;
     if(i%30===0||times||i===frames.length-1){const rate=rendered/((Date.now()-start)/1000);
       console.log(`${i+1}/${frames.length}, ${rate.toFixed(2)} fps, remaining ${Math.ceil((frames.length-i-1)/rate)}s`);}

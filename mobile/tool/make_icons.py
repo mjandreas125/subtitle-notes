@@ -199,7 +199,20 @@ def write_windows() -> None:
         )
 
 
+def write_product_icons() -> None:
+    """Write every public PNG from the launcher source, not from a copy."""
+    extension = Path("../extension/icons")
+    store = Path("../release_package/store")
+    extension.mkdir(parents=True, exist_ok=True)
+    store.mkdir(parents=True, exist_ok=True)
+    for size in (16, 48, 128):
+        squircle_icon(size, lip=True).save(extension / f"icon-{size}.png")
+    squircle_icon(128, lip=True).save(store / "icon-128.png")
+    squircle_icon(512, lip=True).save(store / "google-play-icon-512.png")
+
+
 if __name__ == "__main__":
     write_android()
     write_windows()
+    write_product_icons()
     print("icons written")

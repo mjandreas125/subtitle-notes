@@ -23,7 +23,11 @@ import '../screens/tour.dart';
 /// is, and it leads with Google: a phone is a fine second route, not a
 /// requirement for using a computer.
 class PairingScreen extends StatefulWidget {
-  const PairingScreen({required this.onConnected, this.language = 'en', super.key});
+  const PairingScreen({
+    required this.onConnected,
+    this.language = 'en',
+    super.key,
+  });
 
   final ValueChanged<Session> onConnected;
 
@@ -145,7 +149,9 @@ class _PairingScreenState extends State<PairingScreen> {
   Future<void> _switchOnVlcInterface() async {
     final beside = File(Platform.resolvedExecutable).parent;
     for (final folder in [beside.parent, beside]) {
-      final helper = File('${folder.path}${Platform.pathSeparator}TranslatedVLCSyncSetup.exe');
+      final helper = File(
+        '${folder.path}${Platform.pathSeparator}TranslatedVLCSyncSetup.exe',
+      );
       if (!helper.existsSync()) continue;
       try {
         await Process.run(helper.path, ['--configure-vlc']);
@@ -200,7 +206,10 @@ class _PairingScreenState extends State<PairingScreen> {
             child: LayoutBuilder(
               builder: (context, space) {
                 final explanation = _explanation(context, c, pending);
-                final panel = SizedBox(width: 360, child: _signInPanel(context, c));
+                final panel = SizedBox(
+                  width: 360,
+                  child: _signInPanel(context, c),
+                );
                 // A narrow window stacks the two rather than squeezing them:
                 // the sign-in is the part that must stay usable.
                 if (space.maxWidth < 780) {
@@ -276,7 +285,12 @@ class _PairingScreenState extends State<PairingScreen> {
               Expanded(
                 child: Text(
                   '${context.t('Waiting to be sent')}: $pending',
-                  style: font(size: 14, weight: 700, color: c.ink2, height: 1.4),
+                  style: font(
+                    size: 14,
+                    weight: 700,
+                    color: c.ink2,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -426,7 +440,12 @@ class _PairingScreenState extends State<PairingScreen> {
                     padding: const EdgeInsets.all(AppSpace.sm),
                     child: Text(
                       context.t('Copy code'),
-                      style: font(size: 13, weight: 800, color: c.blue, height: 1.2),
+                      style: font(
+                        size: 13,
+                        weight: 800,
+                        color: c.blue,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                 ),
@@ -436,7 +455,12 @@ class _PairingScreenState extends State<PairingScreen> {
               Text(
                 context.t('The code expired. Ask for a new one.'),
                 textAlign: TextAlign.center,
-                style: font(size: 12.5, weight: 600, color: c.ink3, height: 1.35),
+                style: font(
+                  size: 12.5,
+                  weight: 600,
+                  color: c.ink3,
+                  height: 1.35,
+                ),
               ),
             ],
           ],
@@ -453,7 +477,13 @@ class _PairingScreenState extends State<PairingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
         child: Text(
           context.t('or'),
-          style: font(size: 11, weight: 800, color: c.ink3, height: 1, letterSpacing: 1.1),
+          style: font(
+            size: 11,
+            weight: 800,
+            color: c.ink3,
+            height: 1,
+            letterSpacing: 1.1,
+          ),
         ),
       ),
       Expanded(child: Container(height: 1, color: c.line)),

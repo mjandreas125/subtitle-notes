@@ -31,7 +31,9 @@ class _LoginPageState extends State<LoginPage> {
     // Read while this screen is certainly still here. Google's dialog can take
     // a while, and the answer arrives after it, by which time asking the widget
     // tree for anything is a question about a screen that may be gone.
-    final unsupported = context.t('Google sign-in is not supported on this device.');
+    final unsupported = context.t(
+      'Google sign-in is not supported on this device.',
+    );
     final noToken = context.t('Google did not return an identity token.');
     final cancelled = context.t('Sign-in cancelled.');
     final refused = context.t('Google refused this build');
@@ -47,10 +49,26 @@ class _LoginPageState extends State<LoginPage> {
       if (idToken == null || idToken.isEmpty) {
         throw ApiException(noToken);
       }
-      final session = await SyncApi.authenticateGoogle(
-        baseUrl: _server.text,
-        idToken: idToken,
-      );
+      Session session;
+      try {
+        session = await SyncApi.authenticateGoogle(
+          baseUrl: _server.text,
+          idToken: idToken,
+        );
+      } on ApiException catch (error) {
+        // A free account already on two devices: offer to free the one used
+        // longest ago instead of leaving this phone at a closed door.
+        if (!error.deviceLimit ||
+            !mounted ||
+            !await askReplaceOldestDevice(context)) {
+          rethrow;
+        }
+        session = await SyncApi.authenticateGoogle(
+          baseUrl: _server.text,
+          idToken: idToken,
+          replaceOldest: true,
+        );
+      }
       await SessionStore.save(session);
       if (mounted) widget.onAuthenticated(session);
     } on ApiException catch (error) {
@@ -101,7 +119,10 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
       if (mounted && _pairing != null) {
-        setState(() => _pairingNote = context.t('The code expired. Ask for a new one.'));
+        setState(
+          () =>
+              _pairingNote = context.t('The code expired. Ask for a new one.'),
+        );
       }
     } on ApiException catch (error) {
       if (mounted) setState(() => _pairingNote = error.message);
@@ -138,106 +159,112 @@ class _LoginPageState extends State<LoginPage> {
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: IntrinsicHeight(
                 child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.xxl,
-                  AppSpace.xxl,
-                  AppSpace.xxl,
-                  AppSpace.xxl,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Spacer(),
-                    const Center(child: _Mark()),
-                    const SizedBox(height: AppSpace.h1),
-                    Text(
-                      context.t('Subtitle\nNotes'),
-                      textAlign: TextAlign.center,
-                      style: AppText.display(c.ink),
-                    ),
-                    const SizedBox(height: AppSpace.md),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 300),
-                        child: Text(
-                          context.t('Sync with the app'),
-                          textAlign: TextAlign.center,
-                          style: AppText.bodySoft(c.ink2),
-                        ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.xxl,
+                    AppSpace.xxl,
+                    AppSpace.xxl,
+                    AppSpace.xxl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Spacer(),
+                      const Center(child: _Mark()),
+                      const SizedBox(height: AppSpace.h1),
+                      Text(
+                        context.t('Subtitle\nNotes'),
+                        textAlign: TextAlign.center,
+                        style: AppText.display(c.ink),
                       ),
-                    ),
-                    const Spacer(),
-                    // The sign-in block stands on its own, well clear of the
-                    // sentence above it.
-                    const SizedBox(height: AppSpace.h1),
-                    PushButton(
-                      label: context.t('Continue with Google'),
-                      icon: Icons.login_rounded,
-                      loading: _busy,
-                      onPressed: _signInWithGoogle,
-                    ),
-                    const SizedBox(height: AppSpace.md),
-                    if (_pairing == null)
+                      const SizedBox(height: AppSpace.md),
                       Center(
-                        child: TextButton(
-                          onPressed: _busy ? null : _connectWithCode,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 300),
                           child: Text(
-                            context.t('Already signed in elsewhere? Use a code'),
-                            style: font(
-                              size: 14.5,
-                              weight: 700,
-                              color: c.ink2,
-                              height: 1.3,
-                            ),
+                            context.t('Sync with the app'),
+                            textAlign: TextAlign.center,
+                            style: AppText.bodySoft(c.ink2),
                           ),
                         ),
-                      )
-                    else
-                      AppCard(
-                        child: Column(
-                          children: [
-                            Text(
-                              _pairing!.code,
+                      ),
+                      const Spacer(),
+                      // The sign-in block stands on its own, well clear of the
+                      // sentence above it.
+                      const SizedBox(height: AppSpace.h1),
+                      PushButton(
+                        label: context.t('Continue with Google'),
+                        icon: Icons.login_rounded,
+                        loading: _busy,
+                        onPressed: _signInWithGoogle,
+                      ),
+                      const SizedBox(height: AppSpace.md),
+                      if (_pairing == null)
+                        Center(
+                          child: TextButton(
+                            onPressed: _busy ? null : _connectWithCode,
+                            child: Text(
+                              context.t(
+                                'Already signed in elsewhere? Use a code',
+                              ),
                               style: font(
-                                size: 30,
-                                weight: 900,
-                                color: c.ink,
-                                height: 1.1,
+                                size: 14.5,
+                                weight: 700,
+                                color: c.ink2,
+                                height: 1.3,
                               ),
                             ),
-                            const SizedBox(height: AppSpace.sm),
-                            Text(
-                              context.t('Type this code on a device that is already signed in: Settings → Connected devices.'),
-                              textAlign: TextAlign.center,
-                              style: AppText.caption(c.ink2),
-                            ),
-                            if (_pairingNote != null) ...[
+                          ),
+                        )
+                      else
+                        AppCard(
+                          child: Column(
+                            children: [
+                              Text(
+                                _pairing!.code,
+                                style: font(
+                                  size: 30,
+                                  weight: 900,
+                                  color: c.ink,
+                                  height: 1.1,
+                                ),
+                              ),
                               const SizedBox(height: AppSpace.sm),
                               Text(
-                                _pairingNote!,
+                                context.t(
+                                  'Type this code on a device that is already signed in: Settings → Connected devices.',
+                                ),
                                 textAlign: TextAlign.center,
-                                style: AppText.caption(c.ink3),
+                                style: AppText.caption(c.ink2),
+                              ),
+                              if (_pairingNote != null) ...[
+                                const SizedBox(height: AppSpace.sm),
+                                Text(
+                                  _pairingNote!,
+                                  textAlign: TextAlign.center,
+                                  style: AppText.caption(c.ink3),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpace.md),
+                              PushButton(
+                                label: context.t('Cancel'),
+                                tone: PushTone.ghost,
+                                onPressed: () => setState(() {
+                                  _pairing = null;
+                                  _pairingNote = null;
+                                }),
                               ),
                             ],
-                            const SizedBox(height: AppSpace.md),
-                            PushButton(
-                              label: context.t('Cancel'),
-                              tone: PushTone.ghost,
-                              onPressed: () => setState(() {
-                                _pairing = null;
-                                _pairingNote = null;
-                              }),
-                            ),
-                          ],
+                          ),
                         ),
+                      const SizedBox(height: AppSpace.lg),
+                      Text(
+                        context.t(
+                          'One account for phone, computer and browser.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: AppText.caption(c.ink3),
                       ),
-                    const SizedBox(height: AppSpace.lg),
-                    Text(
-                      context.t('One account for phone, computer and browser.'),
-                      textAlign: TextAlign.center,
-                      style: AppText.caption(c.ink3),
-                    ),
-                  ],
+                    ],
                   ),
                 ),
               ),
@@ -281,11 +308,7 @@ class _Mark extends StatelessWidget {
             color: c.green,
             width: 112,
             height: 74,
-            child: Icon(
-              Icons.subtitles_rounded,
-              color: c.onGreen,
-              size: 34,
-            ),
+            child: Icon(Icons.subtitles_rounded, color: c.onGreen, size: 34),
           ),
         ],
       ),

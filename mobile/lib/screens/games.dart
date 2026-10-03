@@ -22,9 +22,11 @@ class GamesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final playable = cards
-        .where((card) =>
-            card.learningLabel.trim().isNotEmpty &&
-            card.primaryMeaning.trim().isNotEmpty)
+        .where(
+          (card) =>
+              card.learningLabel.trim().isNotEmpty &&
+              card.primaryMeaning.trim().isNotEmpty,
+        )
         .toList();
     final withContext = playable
         .where((card) => (card.contextLine ?? '').split(' ').length > 3)
@@ -53,7 +55,10 @@ class GamesTab extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(
-                child: Text(context.t('Practice'), style: AppText.heading(c.ink)),
+                child: Text(
+                  context.t('Practice'),
+                  style: AppText.heading(c.ink),
+                ),
               ),
             ],
           ),
@@ -64,7 +69,9 @@ class GamesTab extends StatelessWidget {
                   icon: Icons.sports_esports_rounded,
                   title: context.t('Save a few more words'),
                   message: context
-                      .t('The games are built from your own library. With %d words there is enough to play.')
+                      .t(
+                        'The games are built from your own library. With %d words there is enough to play.',
+                      )
                       .replaceAll('%d', '$_minimumPairs'),
                   tone: c.amber,
                 )
@@ -78,8 +85,9 @@ class GamesTab extends StatelessWidget {
                   children: [
                     _GameCard(
                       title: context.t('Match the pairs'),
-                      description:
-                          context.t('Turn over two cards and keep them if the word matches its meaning.'),
+                      description: context.t(
+                        'Turn over two cards and keep them if the word matches its meaning.',
+                      ),
                       icon: Icons.grid_view_rounded,
                       accent: c.green,
                       wash: c.greenWash,
@@ -325,8 +333,10 @@ class _MatchGamePageState extends State<MatchGamePage> {
                       itemBuilder: (context, index) => _MatchTile(
                         // Tied to the card, so a fresh deal starts face down
                         // instead of animating out of the old tile's state.
-                        key: ValueKey('${_tiles[index].pairId}-'
-                            '${_tiles[index].isMeaning}-$_round'),
+                        key: ValueKey(
+                          '${_tiles[index].pairId}-'
+                          '${_tiles[index].isMeaning}-$_round',
+                        ),
                         tile: _tiles[index],
                         revealed: index == _first || index == _second,
                         onTap: () => _flip(index),
@@ -386,7 +396,9 @@ class _MatchTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(
                     color: showFace
-                        ? (tile.matched ? c.green : accent.withValues(alpha: .5))
+                        ? (tile.matched
+                              ? c.green
+                              : accent.withValues(alpha: .5))
                         : c.line,
                     width: showFace ? 2 : 1.5,
                   ),
@@ -432,47 +444,181 @@ class _WordBank {
   const _WordBank._();
 
   static const ing = [
-    'talking', 'running', 'waiting', 'joking', 'lying', 'hiding', 'arguing',
-    'shouting', 'worrying', 'pretending', 'complaining', 'staring', 'guessing',
-    'holding', 'pushing', 'chasing', 'wondering', 'insisting', 'laughing',
+    'talking',
+    'running',
+    'waiting',
+    'joking',
+    'lying',
+    'hiding',
+    'arguing',
+    'shouting',
+    'worrying',
+    'pretending',
+    'complaining',
+    'staring',
+    'guessing',
+    'holding',
+    'pushing',
+    'chasing',
+    'wondering',
+    'insisting',
+    'laughing',
   ];
   static const ed = [
-    'agreed', 'refused', 'noticed', 'admitted', 'promised', 'decided',
-    'managed', 'avoided', 'ignored', 'expected', 'regretted', 'insisted',
-    'warned', 'blamed', 'reminded', 'accepted',
+    'agreed',
+    'refused',
+    'noticed',
+    'admitted',
+    'promised',
+    'decided',
+    'managed',
+    'avoided',
+    'ignored',
+    'expected',
+    'regretted',
+    'insisted',
+    'warned',
+    'blamed',
+    'reminded',
+    'accepted',
   ];
   static const plural = [
-    'reasons', 'excuses', 'answers', 'chances', 'details', 'habits',
-    'promises', 'mistakes', 'doubts', 'rumours', 'feelings', 'choices',
+    'reasons',
+    'excuses',
+    'answers',
+    'chances',
+    'details',
+    'habits',
+    'promises',
+    'mistakes',
+    'doubts',
+    'rumours',
+    'feelings',
+    'choices',
   ];
   static const plain = [
-    'matter', 'reason', 'effort', 'excuse', 'attempt', 'doubt', 'habit',
-    'favour', 'promise', 'concern', 'mistake', 'chance', 'point', 'issue',
-    'result', 'notice', 'blame', 'praise', 'regret', 'trust',
+    'matter',
+    'reason',
+    'effort',
+    'excuse',
+    'attempt',
+    'doubt',
+    'habit',
+    'favour',
+    'promise',
+    'concern',
+    'mistake',
+    'chance',
+    'point',
+    'issue',
+    'result',
+    'notice',
+    'blame',
+    'praise',
+    'regret',
+    'trust',
   ];
   static const adjective = [
-    'careful', 'certain', 'nervous', 'obvious', 'patient', 'curious',
-    'serious', 'honest', 'useless', 'grateful', 'furious', 'anxious',
-    'confident', 'reluctant', 'stubborn', 'generous',
+    'careful',
+    'certain',
+    'nervous',
+    'obvious',
+    'patient',
+    'curious',
+    'serious',
+    'honest',
+    'useless',
+    'grateful',
+    'furious',
+    'anxious',
+    'confident',
+    'reluctant',
+    'stubborn',
+    'generous',
   ];
 
   /// Expressions ending in the same particle, so "reluctant to" is answered
   /// against "willing to" rather than against a stray noun.
   static const byParticle = {
-    'to': ['willing to', 'ready to', 'afraid to', 'quick to', 'eager to', 'free to', 'sure to', 'about to'],
-    'about': ['talking about', 'thinking about', 'worried about', 'joking about', 'certain about', 'asking about'],
-    'for': ['looking for', 'waiting for', 'asking for', 'hoping for', 'sorry for', 'ready for'],
-    'with': ['dealing with', 'fine with', 'busy with', 'done with', 'happy with', 'stuck with'],
-    'up': ['giving up', 'showing up', 'ending up', 'making up', 'catching up', 'holding up'],
-    'out': ['finding out', 'working out', 'running out', 'pointing out', 'figuring out', 'sorting out'],
-    'on': ['counting on', 'going on', 'holding on', 'moving on', 'insisting on'],
-    'off': ['calling off', 'putting off', 'showing off', 'taking off', 'backing off'],
+    'to': [
+      'willing to',
+      'ready to',
+      'afraid to',
+      'quick to',
+      'eager to',
+      'free to',
+      'sure to',
+      'about to',
+    ],
+    'about': [
+      'talking about',
+      'thinking about',
+      'worried about',
+      'joking about',
+      'certain about',
+      'asking about',
+    ],
+    'for': [
+      'looking for',
+      'waiting for',
+      'asking for',
+      'hoping for',
+      'sorry for',
+      'ready for',
+    ],
+    'with': [
+      'dealing with',
+      'fine with',
+      'busy with',
+      'done with',
+      'happy with',
+      'stuck with',
+    ],
+    'up': [
+      'giving up',
+      'showing up',
+      'ending up',
+      'making up',
+      'catching up',
+      'holding up',
+    ],
+    'out': [
+      'finding out',
+      'working out',
+      'running out',
+      'pointing out',
+      'figuring out',
+      'sorting out',
+    ],
+    'on': [
+      'counting on',
+      'going on',
+      'holding on',
+      'moving on',
+      'insisting on',
+    ],
+    'off': [
+      'calling off',
+      'putting off',
+      'showing off',
+      'taking off',
+      'backing off',
+    ],
     'in': ['giving in', 'taking in', 'joining in', 'stepping in'],
     'from': ['hiding from', 'running from', 'keeping from', 'suffering from'],
   };
 
   static const adjectiveEndings = [
-    'ant', 'ent', 'ive', 'ous', 'ful', 'less', 'able', 'ible', 'ic', 'al',
+    'ant',
+    'ent',
+    'ive',
+    'ous',
+    'ful',
+    'less',
+    'able',
+    'ible',
+    'ic',
+    'al',
   ];
 
   /// Words shaped like [answer]: same ending, or the same kind of expression.
@@ -545,18 +691,22 @@ class _ClozeGamePageState extends State<ClozeGamePage> {
   (String prompt, String answer) _blank() {
     final line = _card.contextLine ?? _card.selectedText;
     for (final candidate in [_card.learningLabel, _card.focusWord ?? '']) {
-      final words = RegExp(r"[A-Za-z']+")
-          .allMatches(candidate)
-          .map((match) => match.group(0)!)
-          .toList();
+      final words = RegExp(
+        r"[A-Za-z']+",
+      ).allMatches(candidate).map((match) => match.group(0)!).toList();
       if (words.isEmpty) continue;
       final pattern = RegExp(
-        r'\b' + words.map((word) => '${RegExp.escape(word)}\\w*').join(r'\s+') + r'\b',
+        r'\b' +
+            words.map((word) => '${RegExp.escape(word)}\\w*').join(r'\s+') +
+            r'\b',
         caseSensitive: false,
       );
       final match = pattern.firstMatch(line);
       if (match != null) {
-        return (line.replaceRange(match.start, match.end, '_____'), match.group(0)!);
+        return (
+          line.replaceRange(match.start, match.end, '_____'),
+          match.group(0)!,
+        );
       }
     }
     return ('$line  _____', _card.learningLabel);
@@ -703,7 +853,8 @@ class _ClozeGamePageState extends State<ClozeGamePage> {
                             label: option,
                             state: _picked == null
                                 ? _OptionState.idle
-                                : StudyCard.bare(option) == StudyCard.bare(_answer)
+                                : StudyCard.bare(option) ==
+                                      StudyCard.bare(_answer)
                                 ? _OptionState.right
                                 : option == _picked
                                 ? _OptionState.wrong

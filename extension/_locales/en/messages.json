@@ -378,6 +378,85 @@
     "message": "A button by the selection"
   },
   "optPickHelp": {
-    "message": "Highlight anything and a small mark appears beside it. Click it and the line is read - no keys held."
-  }
+    "message": "Highlight anything and a small mark appears at its end. Click it for a careful translation that uses the surrounding context; save only if you choose to."
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Free"
+  },
+  "optPlanGet": {
+    "message": "See Pro"
+  },
+  "optPlanHelp": {
+    "message": "Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line."
+  },
+  "optPlanOnHelp": {
+    "message": "No daily limit. Every word gets the careful reading, however many you save in a day."
+  },
+  "optKeyHelp": {
+    "message": "A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere."
+  },
+  "optKeySave": {
+    "message": "Save the key"
+  },
+  "optKeyReplace": {
+    "message": "Replace the key"
+  },
+  "optKeyDrop": {
+    "message": "Remove the key"
+  },
+  "optWorking": {
+    "message": "One moment…"
+  },
+  "optTranslationTitle": { "message": "Fast and careful translation" },
+  "optTranslationHelp": { "message": "Hold Alt while selecting for a fast translation. Hold Ctrl for a careful translation that uses context." },
+  "optSelectionTitle": { "message": "After selecting text" },
+  "optSelectionHelp": { "message": "Choose what an ordinary mouse selection does. Ctrl is always careful; Alt is always fast." },
+  "optSelectionButton": { "message": "Show button" },
+  "optSelectionQuick": { "message": "Fast" },
+  "optSelectionCareful": { "message": "Careful" },
+  "optSelectionAutoSave": { "message": "Save ordinary selections automatically" },
+  "optSelectionAutoSaveHelp": { "message": "When enabled, selected text is saved to your library as well as translated." },
+  "optSelectionSideTitle": { "message": "By the selection" },
+  "optSelectionSideHelp": { "message": "Choose whether a card appears above or below the highlighted text. Auto avoids the edge of the screen." },
+  "optSelectionSideAuto": { "message": "Auto" },
+  "optSelectionSideAbove": { "message": "Above" },
+  "optSelectionSideBelow": { "message": "Below" },
+  "optLinkTitle": {
+    "message": "Connect a phone"
+  },
+  "optLinkHelp": {
+    "message": "On the phone, tap “Already signed in elsewhere? Use a code” and type the code it shows here."
+  },
+  "optLinkButton": {
+    "message": "Connect"
+  },
+  "optLinkShort": {
+    "message": "Type the whole code from the phone."
+  },
+  "optLinkDone": {
+    "message": "Done. The phone is signed in to your account."
+  },
+  "optLinkExpired": {
+    "message": "This code has expired or was already used. Ask the phone for a new one."
+  },
+  "optLinkFailed": {
+    "message": "Could not connect. Check the code and try again."
+  },
+  "optLangAsk": {
+    "message": "Is this the language new cards should be explained in? Pick another above, or confirm this one."
+  },
+  "optLangConfirm": {
+    "message": "Confirm"
+  },
+  "optDevicesNote": {
+    "message": "A free account can be signed in on two devices at once; Pro, on any number."
+  },
+  "optDeviceLimitAsk": {
+    "message": "This account is already signed in on two devices, the most a free account allows. Disconnect the one used longest ago and connect this one?"
+  },
+  "optButtonModeTitle": { "message": "When pressing the selection button" },
+  "optButtonModeHelp": { "message": "Careful waits for a contextual answer; Fast shows a quick lookup. Auto-save still uses a Smart reading." }
 }

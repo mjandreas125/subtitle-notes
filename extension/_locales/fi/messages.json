@@ -379,5 +379,82 @@
   },
   "optPickHelp": {
     "message": "Maalaa mitä tahansa, niin viereen ilmestyy pieni merkki. Napsauta sitä, niin rivi luetaan - näppäimiä ei tarvitse pitää pohjassa."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Ilmainen"
+  },
+  "optPlanGet": {
+    "message": "Katso Pro"
+  },
+  "optPlanHelp": {
+    "message": "Kaksikymmentä luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennosta."
+  },
+  "optPlanHelpLegacy": {
+    "message": "Kaksikymmentäviisi luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennasta."
+  },
+  "optPlanOnHelp": {
+    "message": "Ei päivärajaa. Jokainen sana luetaan huolellisesti, montako niitä päivässä tallennatkin."
+  },
+  "optKeyHelp": {
+    "message": "Oma avain poistaa katon. Se salataan palvelimella heti sen saapuessa eikä sitä näytetä enää koskaan - ei täällä eikä muualla."
+  },
+  "optKeySave": {
+    "message": "Tallenna avain"
+  },
+  "optKeyReplace": {
+    "message": "Vaihda avain"
+  },
+  "optKeyDrop": {
+    "message": "Poista avain"
+  },
+  "optWorking": {
+    "message": "Hetki…"
+  },
+  "optTranslationTitle": { "message": "Nopea ja tarkka käännös" },
+  "optTranslationHelp": { "message": "Pidä Alt pohjassa valitessasi nopeaa käännöstä varten. Ctrl aloittaa aina tarkan, kontekstia hyödyntävän käännöksen." },
+  "optSelectionTitle": { "message": "Tekstin valitsemisen jälkeen" },
+  "optSelectionHelp": { "message": "Valitse, mitä tavallinen hiirivalinta tekee. Ctrl on aina tarkka ja Alt aina nopea." },
+  "optSelectionButton": { "message": "Näytä painike" }, "optSelectionQuick": { "message": "Nopea" }, "optSelectionCareful": { "message": "Tarkka" },
+  "optSelectionAutoSave": { "message": "Tallenna tavalliset valinnat automaattisesti" },
+  "optSelectionAutoSaveHelp": { "message": "Kun tämä on käytössä, valittu teksti tallennetaan myös kirjastoosi." },
+  "optSelectionSideTitle": { "message": "Valinnan vieressä" }, "optSelectionSideHelp": { "message": "Valitse, näkyykö kortti korostetun tekstin ylä- vai alapuolella. Automaattinen välttää näytön reunan." },
+  "optSelectionSideAuto": { "message": "Automaattinen" }, "optSelectionSideAbove": { "message": "Yläpuolella" }, "optSelectionSideBelow": { "message": "Alapuolella" },
+  "optLinkTitle": {
+    "message": "Yhdistä puhelin"
+  },
+  "optLinkHelp": {
+    "message": "Napauta puhelimessa ”Oletko jo kirjautunut muualle? Käytä koodia” ja kirjoita sen näyttämä koodi tähän."
+  },
+  "optLinkButton": {
+    "message": "Yhdistä"
+  },
+  "optLinkShort": {
+    "message": "Kirjoita koko koodi puhelimesta."
+  },
+  "optLinkDone": {
+    "message": "Valmis. Puhelin on kirjautunut tilillesi."
+  },
+  "optLinkExpired": {
+    "message": "Koodi on vanhentunut tai jo käytetty. Pyydä puhelimelta uusi."
+  },
+  "optLinkFailed": {
+    "message": "Yhdistäminen epäonnistui. Tarkista koodi ja yritä uudelleen."
+  },
+  "optLangAsk": {
+    "message": "Selitetäänkö uudet kortit tällä kielellä? Valitse yläpuolelta toinen tai vahvista tämä."
+  },
+  "optLangConfirm": {
+    "message": "Vahvista"
+  },
+  "optDevicesNote": {
+    "message": "Ilmainen tili voi olla kirjautuneena kahdella laitteella kerrallaan, Pro rajattomalla määrällä."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Tili on jo kirjautuneena kahdella laitteella, mikä on ilmaisen tilin enimmäismäärä. Poistetaanko pisimpään käyttämätön laite ja yhdistetään tämä?"
+  },
+  "optButtonModeTitle": { "message": "Kun painat valinnan vieressä olevaa painiketta" },
+  "optButtonModeHelp": { "message": "Tarkka odottaa asiayhteyteen perustuvaa käännöstä; Nopea näyttää pikavastauksen. Automaattinen tallennus käyttää silti Smart-lukua." }
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data.dart';
+import '../design/components.dart';
 import '../design/tokens.dart';
 import '../i18n.dart';
 import 'friends.dart';
@@ -48,6 +51,7 @@ class HomeShellState extends State<HomeShell> {
   bool _loading = true;
   bool _offline = false;
   bool _renewing = false;
+  bool _askingForCardLanguage = false;
   int _tab = 0;
 
   /// Turning on the simple interface while standing on Practice would leave
@@ -85,10 +89,184 @@ class HomeShellState extends State<HomeShell> {
         // Asked once, right after the first sign-in. Without a nickname the
         // account cannot be found by anyone.
         _askNickname = profile.needsNickname;
+        if (!profile.socialAvailable && _tab == 3) _tab = 0;
       });
+      _askForCardLanguage(profile);
     } catch (error) {
       if (await _renew(error)) return loadProfile();
       // Offline: the rest of the app works without it.
+    }
+  }
+
+  /// The language is an account preference, not a phone preference. Ask once
+  /// for this Google account on this installation, then write the answer to
+  /// the profile so the browser, Windows app and the next phone all agree.
+  Future<void> _askForCardLanguage(Profile value) async {
+    if (value.ageGateRequired || value.id.isEmpty || _askingForCardLanguage) {
+      return;
+    }
+    _askingForCardLanguage = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'language_choice_${value.id}';
+      if (prefs.getBool(key) == true || !mounted) return;
+      final choice = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        isDismissible: false,
+        enableDrag: false,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) {
+          var picked = cardLanguages.containsKey(value.language)
+              ? value.language
+              : 'ru';
+          final screenHeight = MediaQuery.sizeOf(sheetContext).height;
+          final sheetHeight = screenHeight * .86;
+          return StatefulBuilder(
+            builder: (sheetContext, setSheet) {
+              final c = sheetContext.c;
+              return SizedBox(
+                height: sheetHeight,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.gutter,
+                    0,
+                    AppSpace.gutter,
+                    AppSpace.sm,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.sheet),
+                      border: Border.all(color: c.line),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.xl,
+                        AppSpace.xl,
+                        AppSpace.xl,
+                        AppSpace.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            sheetContext.t(
+                              'What language should new cards use?',
+                            ),
+                            style: AppText.title(c.ink),
+                          ),
+                          const SizedBox(height: AppSpace.sm),
+                          Text(
+                            sheetContext.t(
+                              'This is saved to your Google account and follows you to the browser and computer.',
+                            ),
+                            style: AppText.bodySoft(c.ink2),
+                          ),
+                          const SizedBox(height: AppSpace.md),
+                          Expanded(
+                            child: GridView.builder(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpace.xs,
+                              ),
+                              itemCount: cardLanguages.length,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    mainAxisExtent: 54,
+                                    mainAxisSpacing: AppSpace.sm,
+                                    crossAxisSpacing: AppSpace.sm,
+                                  ),
+                              itemBuilder: (context, index) {
+                                final entry = cardLanguages.entries.elementAt(
+                                  index,
+                                );
+                                final selected = entry.key == picked;
+                                return Material(
+                                  color: selected ? c.greenWash : c.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.small,
+                                  ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.small,
+                                    ),
+                                    onTap: () =>
+                                        setSheet(() => picked = entry.key),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpace.md,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.small,
+                                        ),
+                                        border: Border.all(
+                                          color: selected ? c.green : c.line,
+                                          width: selected ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              entry.value,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: font(
+                                                size: 14,
+                                                weight: selected ? 800 : 650,
+                                                color: selected
+                                                    ? c.ink
+                                                    : c.ink2,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpace.sm),
+                                          SizedBox(
+                                            width: 20,
+                                            child: selected
+                                                ? Icon(
+                                                    Icons.check_circle_rounded,
+                                                    size: 19,
+                                                    color: c.green,
+                                                  )
+                                                : null,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: AppSpace.md),
+                          PushButton(
+                            label: sheetContext.t('Continue'),
+                            icon: Icons.check_rounded,
+                            onPressed: () =>
+                                Navigator.pop(sheetContext, picked),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+      if (choice == null || !mounted) return;
+      final updated = await api.updateProfile(language: choice);
+      if (mounted) setState(() => _profile = updated);
+      await prefs.setBool(key, true);
+    } catch (_) {
+      // The prompt will return next time while the profile is still unchanged.
+    } finally {
+      _askingForCardLanguage = false;
     }
   }
 
@@ -111,6 +289,13 @@ class HomeShellState extends State<HomeShell> {
   /// either, the session is dropped and the sign-in screen comes back with a
   /// word about why, instead of the library showing "Unauthorized" for ever.
   Future<bool> _renew(Object error) async {
+    // Disconnected on purpose from another device: back to the sign-in
+    // screen, and no quiet signing back in behind the person's back.
+    if (error is ApiException && error.code == 'device_disconnected') {
+      await SessionStore.clear();
+      if (mounted) widget.onSignOut();
+      return false;
+    }
     if (error is! ApiException || !error.expired || _renewing) return false;
     _renewing = true;
     final fresh = await SessionRenewal.attempt(widget.session);
@@ -158,7 +343,9 @@ class HomeShellState extends State<HomeShell> {
   /// deliberately not awaited. They used to run while the row was collapsing,
   /// which is exactly when a frame cannot be spared.
   Future<void> _forget(StudyCard card) async {
-    setState(() => _cards = _cards.where((item) => item.id != card.id).toList());
+    setState(
+      () => _cards = _cards.where((item) => item.id != card.id).toList(),
+    );
     _persistInBackground();
   }
 
@@ -180,24 +367,25 @@ class HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// Same pattern as deleting: the server is asked while the row leaves,
+  /// and the card changes lists once it has gone ([finishArchive]).
   Future<bool> archive(StudyCard card) async {
-    // Same as deleting: the list moves now, the server catches up.
-    await _forget(card);
-    setState(() => _learned = [card, ..._learned]);
     try {
       await api.setArchived(card.id, archived: true);
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() {
-          _learned = _learned.where((item) => item.id != card.id).toList();
-          _cards = [card, ..._cards];
-        });
-      }
       _notify(error.message, tone: _Tone.error);
       return false;
     }
     _notify('“${card.learningLabel}” marked as learned', tone: _Tone.success);
     return true;
+  }
+
+  Future<void> finishArchive(StudyCard card) async {
+    if (!mounted) return;
+    await _forget(card);
+    setState(
+      () => _learned = [card, ..._learned.where((item) => item.id != card.id)],
+    );
   }
 
   Future<bool> restore(StudyCard card) async {
@@ -207,14 +395,17 @@ class HomeShellState extends State<HomeShell> {
       _notify(error.message, tone: _Tone.error);
       return false;
     }
-    if (!mounted) return true;
-    setState(() {
-      _learned = _learned.where((item) => item.id != card.id).toList();
-      _cards = [card, ..._cards];
-    });
-    _persistInBackground();
     _notify('“${card.learningLabel}” is back in your library');
     return true;
+  }
+
+  Future<void> finishRestore(StudyCard card) async {
+    if (!mounted) return;
+    setState(() {
+      _learned = _learned.where((item) => item.id != card.id).toList();
+      _cards = [card, ..._cards.where((item) => item.id != card.id)];
+    });
+    _persistInBackground();
   }
 
   /// The row goes at once; the server is told afterwards.
@@ -223,24 +414,20 @@ class HomeShellState extends State<HomeShell> {
   /// screen with its animation half-played. If the server refuses, the card
   /// comes back where it was and says why.
   Future<bool> delete(StudyCard card) async {
-    final gone = context.t('Deleted');
-    final at = _cards.indexWhere((item) => item.id == card.id);
-    await _forget(card);
     try {
       await api.delete(card.id);
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() {
-          final restored = List<StudyCard>.of(_cards);
-          restored.insert(at < 0 ? 0 : at.clamp(0, restored.length), card);
-          _cards = restored;
-        });
-      }
       _notify(error.message, tone: _Tone.error);
       return false;
     }
-    _notify('$gone: ${card.learningLabel}');
     return true;
+  }
+
+  /// The swipe owns the exit animation.  Removing the model only after that
+  /// animation completes prevents Flutter from replacing the card abruptly.
+  Future<void> finishDelete(StudyCard card) async {
+    if (!mounted) return;
+    await _forget(card);
   }
 
   void _notify(String message, {_Tone tone = _Tone.plain}) {
@@ -287,7 +474,16 @@ class HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _openSignOut() async {
+    // Gives this phone's place back, so signing in again later does not use
+    // up a second one of a free account's two.
+    await SyncApi(widget.session).leaveDevice();
     await SessionStore.clear();
+    // The app has one active Subtitle Notes session, but a person should still
+    // be able to pick any Google account on this phone after signing out.
+    // Keep this best-effort: a code-paired or offline session must still exit.
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {}
     widget.onSignOut();
   }
 
@@ -295,52 +491,58 @@ class HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final c = context.c;
     final profile = _profile;
+    final socialAvailable = profile?.socialAvailable ?? false;
     return Scaffold(
       backgroundColor: c.bg,
       body: Stack(
         children: [
           SafeArea(
-        bottom: false,
-        child: IndexedStack(
-          index: _tab,
-          children: [
-            LibraryTab(
-              cards: _cards,
-              stats: stats,
-              settings: widget.settings,
-              loading: _loading,
-              error: _error,
-              offline: _offline,
-              api: api,
-              onReload: reload,
-              onArchive: archive,
-              onDelete: delete,
-              onSettingsChanged: widget.onSettingsChanged,
+            bottom: false,
+            child: IndexedStack(
+              index: _tab,
+              children: [
+                LibraryTab(
+                  cards: _cards,
+                  stats: stats,
+                  settings: widget.settings,
+                  loading: _loading,
+                  error: _error,
+                  offline: _offline,
+                  api: api,
+                  onReload: reload,
+                  onArchive: archive,
+                  onArchiveCollapsed: finishArchive,
+                  onDelete: delete,
+                  onDeleteCollapsed: finishDelete,
+                  onSettingsChanged: widget.onSettingsChanged,
+                ),
+                LearnedTab(
+                  cards: _learned,
+                  loading: _loading,
+                  error: _error,
+                  onReload: reload,
+                  onRestore: restore,
+                  onRestoreCollapsed: finishRestore,
+                ),
+                GamesTab(cards: _cards),
+                socialAvailable
+                    ? FriendsTab(key: _friendsKey, api: api, profile: _profile)
+                    : const SizedBox.shrink(),
+                SettingsTab(
+                  session: widget.session,
+                  settings: widget.settings,
+                  stats: stats,
+                  cards: _cards,
+                  api: api,
+                  profile: _profile,
+                  onSettingsChanged: widget.onSettingsChanged,
+                  onProfileChanged: (value) => setState(() => _profile = value),
+                  onEditNickname: () => setState(() => _askNickname = true),
+                  onSignOut: _openSignOut,
+                ),
+              ],
             ),
-            LearnedTab(
-              cards: _learned,
-              loading: _loading,
-              error: _error,
-              onReload: reload,
-              onRestore: restore,
-            ),
-            GamesTab(cards: _cards),
-            FriendsTab(key: _friendsKey, api: api, profile: _profile),
-            SettingsTab(
-              session: widget.session,
-              settings: widget.settings,
-              stats: stats,
-              cards: _cards,
-              api: api,
-              profile: _profile,
-              onSettingsChanged: widget.onSettingsChanged,
-              onProfileChanged: (value) => setState(() => _profile = value),
-              onEditNickname: () => setState(() => _askNickname = true),
-              onSignOut: _openSignOut,
-            ),
-          ],
-        ),
-      ),
+          ),
           if (_askNickname && profile != null)
             NicknameSheet(
               api: api,
@@ -349,6 +551,17 @@ class HomeShellState extends State<HomeShell> {
               onSaved: (value) => setState(() => _profile = value),
               onClose: () => setState(() => _askNickname = false),
             ),
+          if (profile != null && profile.ageGateRequired)
+            _AgeGateSheet(
+              api: api,
+              onCompleted: (value) {
+                setState(() {
+                  _profile = value;
+                  _askNickname = value.needsNickname;
+                });
+                _askForCardLanguage(value);
+              },
+            ),
         ],
       ),
       bottomNavigationBar: _TabBar(
@@ -356,13 +569,321 @@ class HomeShellState extends State<HomeShell> {
         // Simple mode is not a different app, only a shorter way through this
         // one: the same screens are still mounted, three of the five doors are
         // just not shown.
-        visible: widget.settings.simpleMode ? const [0, 4] : const [0, 1, 2, 3, 4],
+        visible: widget.settings.simpleMode
+            ? const [0, 4]
+            : socialAvailable
+            ? const [0, 1, 2, 3, 4]
+            : const [0, 1, 2, 4],
         onChanged: (value) {
           if (value == _tab) return;
           HapticFeedback.selectionClick();
           setState(() => _tab = value);
-          if (value == 3) _friendsKey.currentState?.reload();
+          if (value == 3 && socialAvailable) _friendsKey.currentState?.reload();
         },
+      ),
+    );
+  }
+}
+
+class _AgeGateSheet extends StatefulWidget {
+  const _AgeGateSheet({required this.api, required this.onCompleted});
+
+  final SyncApi api;
+  final ValueChanged<Profile> onCompleted;
+
+  @override
+  State<_AgeGateSheet> createState() => _AgeGateSheetState();
+}
+
+class _AgeGateSheetState extends State<_AgeGateSheet> {
+  DateTime? _birthday;
+  final _birthdayInput = TextEditingController();
+  bool _guardianConfirmed = false;
+  bool _saving = false;
+  String? _error;
+
+  bool get _childMode {
+    final date = _birthday;
+    if (date == null) return false;
+    final now = DateTime.now();
+    var age = now.year - date.year;
+    if (DateTime(now.year, date.month, date.day).isAfter(now)) age -= 1;
+    return age < 13;
+  }
+
+  // The interface language may be overridden inside Subtitle Notes, so its
+  // Locale has no country. The device locale is the useful regional signal
+  // here: an English-speaking American still gets month-first input.
+  bool _monthFirst(BuildContext context) =>
+      WidgetsBinding.instance.platformDispatcher.locale.countryCode
+          ?.toUpperCase() ==
+      'US';
+
+  String _dateLabel(BuildContext context) {
+    final date = _birthday;
+    if (date == null) return 'Choose date';
+    final first = _monthFirst(context) ? date.month : date.day;
+    final second = _monthFirst(context) ? date.day : date.month;
+    return '${first.toString().padLeft(2, '0')}.'
+        '${second.toString().padLeft(2, '0')}.${date.year}';
+  }
+
+  String _formatBirthday(String raw) {
+    final onlyDigits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    final digits = onlyDigits.length > 8
+        ? onlyDigits.substring(0, 8)
+        : onlyDigits;
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 4) {
+      return '${digits.substring(0, 2)}.${digits.substring(2)}';
+    }
+    return '${digits.substring(0, 2)}.${digits.substring(2, 4)}.${digits.substring(4)}';
+  }
+
+  void _readBirthday(String raw) {
+    final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    final formatted = _formatBirthday(digits);
+    if (_birthdayInput.text != formatted) {
+      _birthdayInput.value = TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
+    }
+    DateTime? parsed;
+    if (digits.length == 8) {
+      final first = int.tryParse(digits.substring(0, 2));
+      final second = int.tryParse(digits.substring(2, 4));
+      final year = int.tryParse(digits.substring(4));
+      final month = _monthFirst(context) ? first : second;
+      final day = _monthFirst(context) ? second : first;
+      if (day != null && month != null && year != null) {
+        final candidate = DateTime(year, month, day);
+        if (candidate.year == year &&
+            candidate.month == month &&
+            candidate.day == day &&
+            !candidate.isAfter(DateTime.now())) {
+          parsed = candidate;
+        }
+      }
+    }
+    setState(() {
+      _birthday = parsed;
+      if (parsed == null) _guardianConfirmed = false;
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthday ?? DateTime(now.year - 12, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: now,
+      helpText: 'DATE OF BIRTH',
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _birthday = picked;
+        _birthdayInput.text = _dateLabel(context);
+      });
+    }
+  }
+
+  Future<void> _continue() async {
+    if (_birthday == null || (_childMode && !_guardianConfirmed)) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final profile = await widget.api.completeAgeGate(
+        birthDate: _birthday!,
+        guardianAcknowledged: _guardianConfirmed,
+      );
+      if (mounted) widget.onCompleted(profile);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _birthdayInput.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final enabled = _birthday != null && (!_childMode || _guardianConfirmed);
+    return Positioned.fill(
+      child: Material(
+        color: c.bg.withValues(alpha: .94),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpace.gutter),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 470),
+                child: AppCard(
+                  raised: true,
+                  padding: const EdgeInsets.all(AppSpace.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconTile(
+                        icon: Icons.auto_stories_rounded,
+                        color: c.onBlue,
+                        background: c.blue,
+                        size: 48,
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                      Text(
+                        context.t('A learning space that grows with you'),
+                        style: AppText.heading(c.ink),
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                      Text(
+                        'Before you start, choose your date of birth. Your private library and practice are always available. Social features appear only when they are age-appropriate.',
+                        style: AppText.bodySoft(c.ink2),
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.md,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.surfaceAlt,
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                          border: Border.all(color: c.line, width: 1.5),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.cake_outlined, color: c.blue, size: 21),
+                            const SizedBox(width: AppSpace.md),
+                            Expanded(
+                              child: TextField(
+                                controller: _birthdayInput,
+                                enabled: !_saving,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                onChanged: _readBirthday,
+                                decoration: InputDecoration(
+                                  hintText: _monthFirst(context)
+                                      ? 'MMDDYYYY'
+                                      : 'DDMMYYYY',
+                                  hintStyle: font(
+                                    size: 16,
+                                    weight: 800,
+                                    color: c.ink3,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: AppSpace.md,
+                                  ),
+                                ),
+                                style: font(
+                                  size: 16,
+                                  weight: 800,
+                                  color: _birthday == null ? c.ink3 : c.ink,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: context.t('Choose from calendar'),
+                              onPressed: _saving ? null : _pickDate,
+                              icon: Icon(
+                                Icons.calendar_month_rounded,
+                                color: c.ink3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                      Text(
+                        _monthFirst(context)
+                            ? 'Type 06212003 or choose it from the calendar.'
+                            : 'Type 21062003 or choose it from the calendar.',
+                        style: font(size: 12.5, weight: 600, color: c.ink3),
+                      ),
+                      if (_childMode) ...[
+                        const SizedBox(height: AppSpace.lg),
+                        Container(
+                          padding: const EdgeInsets.all(AppSpace.md),
+                          decoration: BoxDecoration(
+                            color: c.blueWash,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            border: Border.all(
+                              color: c.blue.withValues(alpha: .28),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Checkbox(
+                                value: _guardianConfirmed,
+                                onChanged: _saving
+                                    ? null
+                                    : (value) => setState(
+                                        () =>
+                                            _guardianConfirmed = value ?? false,
+                                      ),
+                                activeColor: c.blue,
+                              ),
+                              const SizedBox(width: AppSpace.xs),
+                              Expanded(
+                                child: Text(
+                                  'I am a parent or guardian. I understand that Subtitle Notes stores this child\'s Google sign-in, private learning library and translations. Friends, shared words, likes and people search remain off until age 13.',
+                                  style: font(
+                                    size: 13,
+                                    weight: 600,
+                                    color: c.ink2,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: AppSpace.md),
+                        Text(
+                          _error!,
+                          style: font(
+                            size: 13,
+                            weight: 700,
+                            color: c.red,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpace.xl),
+                      PushButton(
+                        label: _childMode
+                            ? 'Start private learning'
+                            : 'Continue',
+                        icon: _childMode
+                            ? Icons.lock_outline_rounded
+                            : Icons.arrow_forward_rounded,
+                        loading: _saving,
+                        onPressed: enabled ? _continue : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

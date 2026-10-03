@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: her oynatıcıda çeviri</string>
+    <string name="tap_service_description">Video yatay oynatılırken ekranın sol kenarını basılı tutun: görüntü durur. Çeviriyi görmek için başka bir parmağınızı altyazının üzerinde gezdirin. Bırakınca video devam eder.\n\nBir videonun üzerinde sol kenarı ya da dikey tutarken kameranın yanındaki üst kenarı basılı tuttuğunuzda Subtitle Notes, görünen metni okumak veya ekran görüntüsü alıp kelimeleri telefonda tanımak için erişilebilirlik hizmetini kullanır. Kenarın yalnızca gereken yerde çalışması için hangi uygulamanın açık olduğunu da yalnızca telefonda kontrol eder. Çeviri için seçtiğiniz kelimeler telefonunuzdan Google Çeviri’ye ve Subtitle Notes sunucusuna gönderilir. Dikkatli mod, bağlam için çevredeki altyazı satırını da sunucuya gönderir. Sunucuda bu metni başka çeviri sağlayıcıları da işleyebilir. Ekran görüntüsünün kendisi telefonunuzda kalır. Bir seçimi kaydederseniz metni, altyazı bağlamı, çevirisi ve kaynak uygulamanın adı hesabınızda saklanır. Kaydetmeden önce inceleyebilir veya otomatik kaydedebilirsiniz. Bu ekran erişimi reklam veya analiz için kullanılmaz. Reddedip kitaplığınızı kullanmaya devam edebilirsiniz. Dikey tutarken herhangi bir uygulamadaki metni çevirmek için kameranın yanındaki üst kenarın ortasını basılı tutun. Bunu ayarlardan kapatabilirsiniz. Bazı oynatıcıları düğmeleri görünmeden duraklatmak için Subtitle Notes duraklatılmış videoya bir kez dokunabilir; tıpkı sizin dokunacağınız gibi. Başka hiçbir şeye dokunmaz.</string>
+    <string name="tap_secure">Bu uygulama ekranının okunmasına izin vermiyor.</string>
+    <string name="tap_no_text">Burada metin yok.</string>
+    <string name="tap_sign_in">Önce Subtitle Notes’a giriş yapın.</string>
+    <string name="tap_offline">Bağlantı yok.</string>
+    <string name="tap_failed">Çevrilemedi.</string>
+    <string name="tap_save">Kaydet</string>
+    <string name="tap_saved">Kaydedildi ✓</string>
+    <string name="tap_save_again">Tekrar dene</string>
+    <string name="media_access_label">Subtitle Notes: oynatıcılarda geri sarma</string>
+    <string name="tap_rewind_access">Oynatıcı kontrollerini göstermeden duraklatmak için Subtitle Notes ayarlarında bildirim erişimine izin verin.</string>
+    <string name="tap_resume">Devam et</string>
+</resources>

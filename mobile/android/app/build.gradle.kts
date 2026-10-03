@@ -46,6 +46,15 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Subtitle Notes"
+        // SN_DEV=1 builds a copy that installs beside the one from Play: a
+        // different package, so the store build and its data stay untouched.
+        // Google sign-in does not work in it (no OAuth client for the name);
+        // pair it with the Windows app's QR code instead.
+        if (System.getenv("SN_DEV") == "1") {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Subtitle Notes Dev"
+        }
     }
 
     signingConfigs {
@@ -84,4 +93,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Reads subtitles off a screenshot on the phone itself. The bundled
+    // variant carries its model inside the app, so the first hold works
+    // offline and does not wait for Play services to fetch anything.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

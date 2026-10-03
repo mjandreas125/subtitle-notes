@@ -379,5 +379,79 @@
   },
   "optPickHelp": {
     "message": "Vali midagi ja selle kõrvale ilmub väike märk. Vajuta seda ja rida loetakse - klahve pole vaja all hoida."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Tasuta"
+  },
+  "optPlanGet": {
+    "message": "Vaata Pro"
+  },
+  "optPlanHelp": {
+    "message": "Kakskümmend lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis sõnastikust, mitte terve rea lugemisest."
+  },
+  "optPlanOnHelp": {
+    "message": "Päevalimiiti pole. Iga sõna loetakse hoolikalt, ükskõik mitu neid päevas salvestad."
+  },
+  "optKeyHelp": {
+    "message": "Oma võti võtab lae maha. See krüpteeritakse serveris kohe saabudes ja seda ei näidata enam kunagi - ei siin ega mujal."
+  },
+  "optKeySave": {
+    "message": "Salvesta võti"
+  },
+  "optKeyReplace": {
+    "message": "Vaheta võti"
+  },
+  "optKeyDrop": {
+    "message": "Eemalda võti"
+  },
+  "optWorking": {
+    "message": "Hetk…"
+  },
+  "optTranslationTitle": { "message": "Kiire ja täpne tõlge" },
+  "optTranslationHelp": { "message": "Hoia valides all Alt kiirtõlke jaoks. Ctrl käivitab alati konteksti arvestava täpse tõlke." },
+  "optSelectionTitle": { "message": "Pärast teksti valimist" },
+  "optSelectionHelp": { "message": "Vali, mida tavaline hiirega valimine teeb. Ctrl on alati täpne, Alt alati kiire." },
+  "optSelectionButton": { "message": "Näita nuppu" }, "optSelectionQuick": { "message": "Kiire" }, "optSelectionCareful": { "message": "Täpne" },
+  "optSelectionAutoSave": { "message": "Salvesta tavalised valikud automaatselt" },
+  "optSelectionAutoSaveHelp": { "message": "Sisselülitamisel salvestatakse valitud tekst ka sinu kogusse." },
+  "optSelectionSideTitle": { "message": "Valiku juures" }, "optSelectionSideHelp": { "message": "Vali, kas kaart ilmub märgitud teksti kohale või alla. Automaatne väldib ekraani serva." },
+  "optSelectionSideAuto": { "message": "Automaatne" }, "optSelectionSideAbove": { "message": "Ülal" }, "optSelectionSideBelow": { "message": "All" },
+  "optLinkTitle": {
+    "message": "Ühenda telefon"
+  },
+  "optLinkHelp": {
+    "message": "Vajuta telefonis „Kas olete juba mujal sisse logitud? Kasutage koodi“ ja sisesta siia kood, mida see näitab."
+  },
+  "optLinkButton": {
+    "message": "Ühenda"
+  },
+  "optLinkShort": {
+    "message": "Sisesta kogu kood telefonist."
+  },
+  "optLinkDone": {
+    "message": "Valmis. Telefon on sinu kontole sisse logitud."
+  },
+  "optLinkExpired": {
+    "message": "Kood on aegunud või juba kasutatud. Küsi telefonist uus."
+  },
+  "optLinkFailed": {
+    "message": "Ühendamine ei õnnestunud. Kontrolli koodi ja proovi uuesti."
+  },
+  "optLangAsk": {
+    "message": "Kas uusi kaarte seletatakse selles keeles? Vali ülalt mõni teine või kinnita see."
+  },
+  "optLangConfirm": {
+    "message": "Kinnita"
+  },
+  "optDevicesNote": {
+    "message": "Tasuta konto võib olla korraga sisse logitud kahes seadmes, Pro ükskõik mitmes."
+  },
+  "optDeviceLimitAsk": {
+    "message": "See konto on juba kahes seadmes sisse logitud – rohkem tasuta konto ei luba. Kas ühendada lahti kõige kauem kasutamata seade ja ühendada see?"
+  },
+  "optButtonModeTitle": { "message": "Valiku kõrval oleva nupu vajutamisel" },
+  "optButtonModeHelp": { "message": "Täpne ootab kontekstiga tõlget; Kiire näitab kiiret vastet. Automaatne salvestamine kasutab siiski Smart-lugemist." }
 }

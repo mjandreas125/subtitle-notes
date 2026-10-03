@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Markera något så dyker ett litet märke upp bredvid. Klicka på det så läses repliken - utan att hålla ned tangenter."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Gratis"
+  },
+  "optPlanGet": {
+    "message": "Se Pro"
+  },
+  "optPlanHelp": {
+    "message": "Tjugo läsningar om dagen är gratis. Ord sparas även efter det - betydelsen kommer då från ordboken i stället för en läsning av hela raden."
+  },
+  "optPlanOnHelp": {
+    "message": "Ingen daglig gräns. Varje ord får den noggranna läsningen, hur många du än sparar på en dag."
+  },
+  "optKeyHelp": {
+    "message": "En egen nyckel tar bort taket. Den krypteras på servern i samma stund den kommer fram och visas aldrig igen - varken här eller någon annanstans."
+  },
+  "optKeySave": {
+    "message": "Spara nyckeln"
+  },
+  "optKeyReplace": {
+    "message": "Byt nyckel"
+  },
+  "optKeyDrop": {
+    "message": "Ta bort nyckeln"
+  },
+  "optWorking": {
+    "message": "Ett ögonblick…"
+  },
+  "optTranslationTitle": { "message": "Snabb och noggrann översättning" },
+  "optTranslationHelp": { "message": "Håll Alt nedtryckt när du markerar för en snabb översättning. Ctrl startar alltid en noggrann översättning med sammanhang." },
+  "optSelectionTitle": { "message": "Efter att ha markerat text" }, "optSelectionHelp": { "message": "Välj vad en vanlig musmarkering gör. Ctrl är alltid noggrann; Alt är alltid snabb." },
+  "optSelectionButton": { "message": "Visa knapp" }, "optSelectionQuick": { "message": "Snabb" }, "optSelectionCareful": { "message": "Noggrann" },
+  "optSelectionAutoSave": { "message": "Spara vanliga markeringar automatiskt" }, "optSelectionAutoSaveHelp": { "message": "När den är på sparas den markerade texten också i ditt bibliotek." },
+  "optSelectionSideTitle": { "message": "Vid markeringen" }, "optSelectionSideHelp": { "message": "Välj om kortet visas över eller under den markerade texten. Automatiskt undviker skärmkanten." },
+  "optSelectionSideAuto": { "message": "Automatiskt" }, "optSelectionSideAbove": { "message": "Ovanför" }, "optSelectionSideBelow": { "message": "Under" },
+  "optLinkTitle": {
+    "message": "Anslut en telefon"
+  },
+  "optLinkHelp": {
+    "message": "Tryck på ”Redan inloggad någon annanstans? Använd en kod” i telefonen och skriv in koden den visar här."
+  },
+  "optLinkButton": {
+    "message": "Anslut"
+  },
+  "optLinkShort": {
+    "message": "Skriv hela koden från telefonen."
+  },
+  "optLinkDone": {
+    "message": "Klart. Telefonen är inloggad på ditt konto."
+  },
+  "optLinkExpired": {
+    "message": "Koden har gått ut eller redan använts. Be telefonen om en ny."
+  },
+  "optLinkFailed": {
+    "message": "Det gick inte att ansluta. Kontrollera koden och försök igen."
+  },
+  "optLangAsk": {
+    "message": "Ska nya kort förklaras på det här språket? Välj ett annat ovan eller bekräfta det här."
+  },
+  "optLangConfirm": {
+    "message": "Bekräfta"
+  },
+  "optDevicesNote": {
+    "message": "Ett gratiskonto kan vara inloggat på två enheter samtidigt, Pro på hur många som helst."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Kontot är redan inloggat på två enheter, det mesta ett gratiskonto tillåter. Koppla från den som använts för längst sedan och anslut den här?"
+  },
+  "optButtonModeTitle": { "message": "När du trycker på knappen vid markeringen" },
+  "optButtonModeHelp": { "message": "Noggrann väntar på en översättning med kontext; Snabb visar ett snabbt svar. Automatisk sparning använder ändå en Smart-läsning." }
 }

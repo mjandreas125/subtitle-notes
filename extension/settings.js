@@ -18,10 +18,18 @@ const t = (key, ...args) => {
 };
 
 const SN_DEFAULTS = {
-  /// Held while selecting - or pressed just after - saves without asking.
-  hotkey: { ctrl: true, alt: true, shift: false, meta: false, key: '' },
+  /// Ctrl asks for the careful context-aware reading. It is intentionally not
+  /// an automatic save: a translation and collecting a word are different
+  /// choices. Existing custom shortcuts remain valid after this update.
+  hotkey: { ctrl: true, alt: false, shift: false, meta: false, key: '' },
+  /// Alt is the instant dictionary route. A lookup alone never spends a Smart
+  /// reading; automatic saving, if enabled, is a separate contextual request.
+  quickHotkey: { ctrl: false, alt: true, shift: false, meta: false, key: '' },
   /// Where the panel appears: by the selection, or pinned to a corner.
   position: 'selection', // selection | top-left | top-right | bottom-left | bottom-right
+  /// Automatic follows the free space; the other values are an explicit
+  /// preference for the side of the highlighted text.
+  selectionSide: 'auto', // auto | above | below
   /// Remembered after the panel is dragged, per corner mode.
   offset: { x: 0, y: 0 },
   /// How long an instantly saved card stays on screen.
@@ -67,13 +75,14 @@ const SN_DEFAULTS = {
   /// sentence to see what it means should not quietly fill the library with
   /// whole subtitles. Someone who does want that can say so.
   spaceSaves: false,
-  /// A button by the selection, for people who would rather not hold keys.
-  ///
-  /// Highlight anything and a small mark appears at the end of it; click it
-  /// and the line is read. Nothing is sent anywhere until that click - the
-  /// button is drawn from what the browser already knows about the selection,
-  /// and highlighting alone still costs nothing.
-  selectionButton: true,
+  /// What a normal mouse selection does. Keyboard shortcuts always override
+  /// this: Ctrl is careful and Alt is fast.
+  selectionMode: 'button', // button | quick | careful
+  /// The small button beside a normal selection requests one answer only.
+  /// Careful waits for context; quick uses the dictionary and no Smart reading.
+  buttonMode: 'careful', // careful | quick
+  /// Saving is a separate deliberate preference from translating.
+  selectionAutoSave: false,
 };
 
 function snMatchesHotkey(event, hotkey) {
@@ -106,6 +115,10 @@ function snSubtitleKeys(settings) {
 /// Every key in the combination has to be held; extra ones do no harm, which
 /// is what lets Ctrl+Alt both select and save when selecting is set to Ctrl.
 function snSubtitleKeyHeld(event, settings) {
+  // Ctrl and Alt are also the two reading gestures.  Let either one expose
+  // subtitle text, otherwise Alt could request a quick translation on an
+  // ordinary page but could not even select a caption.
+  if (snMatchesHotkey(event, settings.hotkey) || snMatchesHotkey(event, settings.quickHotkey)) return true;
   const keys = snSubtitleKeys(settings);
   if (!keys.ctrl && !keys.alt && !keys.shift) return true;
   return (

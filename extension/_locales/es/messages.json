@@ -379,5 +379,79 @@
   },
   "optPickHelp": {
     "message": "Selecciona cualquier cosa y aparecerá una pequeña marca al lado. Púlsala y se lee la frase, sin mantener teclas."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Gratis"
+  },
+  "optPlanGet": {
+    "message": "Ver Pro"
+  },
+  "optPlanHelp": {
+    "message": "Veinte lecturas al día son gratis. Las palabras se siguen guardando después - el significado viene del diccionario en lugar de una lectura de toda la línea."
+  },
+  "optPlanOnHelp": {
+    "message": "Sin límite diario. Cada palabra recibe la lectura atenta, por muchas que guardes en un día."
+  },
+  "optKeyHelp": {
+    "message": "Una clave tuya quita el límite. Se cifra en el servidor en cuanto llega y no se vuelve a mostrar - ni aquí ni en ningún otro sitio."
+  },
+  "optKeySave": {
+    "message": "Guardar la clave"
+  },
+  "optKeyReplace": {
+    "message": "Cambiar la clave"
+  },
+  "optKeyDrop": {
+    "message": "Quitar la clave"
+  },
+  "optWorking": {
+    "message": "Un momento…"
+  },
+  "optTranslationTitle": { "message": "Traducción rápida y precisa" },
+  "optTranslationHelp": { "message": "Mantén Alt al seleccionar para una traducción rápida. Ctrl siempre inicia una traducción precisa con contexto." },
+  "optSelectionTitle": { "message": "Después de seleccionar texto" },
+  "optSelectionHelp": { "message": "Elige qué hace una selección normal con el ratón. Ctrl siempre es precisa; Alt siempre es rápida." },
+  "optSelectionButton": { "message": "Mostrar botón" }, "optSelectionQuick": { "message": "Rápida" }, "optSelectionCareful": { "message": "Precisa" },
+  "optSelectionAutoSave": { "message": "Guardar selecciones normales automáticamente" },
+  "optSelectionAutoSaveHelp": { "message": "Al activarlo, el texto seleccionado también se guarda en tu biblioteca." },
+  "optSelectionSideTitle": { "message": "Junto a la selección" }, "optSelectionSideHelp": { "message": "Elige si la tarjeta aparece encima o debajo del texto seleccionado. Automático evita el borde de la pantalla." },
+  "optSelectionSideAuto": { "message": "Automático" }, "optSelectionSideAbove": { "message": "Encima" }, "optSelectionSideBelow": { "message": "Debajo" },
+  "optLinkTitle": {
+    "message": "Conectar un teléfono"
+  },
+  "optLinkHelp": {
+    "message": "En el teléfono, toca «¿Ya has iniciado sesión en otro lugar? Usa un código» y escribe aquí el código que muestre."
+  },
+  "optLinkButton": {
+    "message": "Conectar"
+  },
+  "optLinkShort": {
+    "message": "Escribe el código completo del teléfono."
+  },
+  "optLinkDone": {
+    "message": "Listo. El teléfono ha iniciado sesión en tu cuenta."
+  },
+  "optLinkExpired": {
+    "message": "Este código ha caducado o ya se usó. Pide uno nuevo en el teléfono."
+  },
+  "optLinkFailed": {
+    "message": "No se pudo conectar. Revisa el código e inténtalo de nuevo."
+  },
+  "optLangAsk": {
+    "message": "¿Se explican las tarjetas nuevas en este idioma? Elige otro arriba o confirma este."
+  },
+  "optLangConfirm": {
+    "message": "Confirmar"
+  },
+  "optDevicesNote": {
+    "message": "Una cuenta gratuita puede usarse en dos dispositivos a la vez; Pro, en cualquier número."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Esta cuenta ya tiene la sesión iniciada en dos dispositivos, el máximo de una cuenta gratuita. ¿Desconectar el que lleva más tiempo sin usarse y conectar este?"
+  },
+  "optButtonModeTitle": { "message": "Al pulsar el botón de selección" },
+  "optButtonModeHelp": { "message": "Precisa espera una traducción con contexto; Rápida muestra una consulta breve. El guardado automático sigue usando una lectura Smart." }
 }

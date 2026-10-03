@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Zaznacz cokolwiek, a obok pojawi się mały znak. Kliknij go, a zdanie zostanie odczytane - bez przytrzymywania klawiszy."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Za darmo"
+  },
+  "optPlanGet": {
+    "message": "Zobacz Pro"
+  },
+  "optPlanHelp": {
+    "message": "Dwadzieścia odczytów dziennie jest za darmo. Słowa zapisują się także później - znaczenie pochodzi wtedy ze słownika, a nie z odczytania całej linijki."
+  },
+  "optPlanOnHelp": {
+    "message": "Bez dziennego limitu. Każde słowo dostaje uważne czytanie, ile byś ich w ciągu dnia nie zapisał."
+  },
+  "optKeyHelp": {
+    "message": "Własny klucz znosi limit. Jest szyfrowany na serwerze w chwili, gdy dociera, i nigdy więcej nie jest pokazywany - ani tutaj, ani nigdzie indziej."
+  },
+  "optKeySave": {
+    "message": "Zapisz klucz"
+  },
+  "optKeyReplace": {
+    "message": "Zmień klucz"
+  },
+  "optKeyDrop": {
+    "message": "Usuń klucz"
+  },
+  "optWorking": {
+    "message": "Chwileczkę…"
+  },
+  "optTranslationTitle": { "message": "Szybkie i dokładne tłumaczenie" },
+  "optTranslationHelp": { "message": "Przytrzymaj Alt podczas zaznaczania, aby uzyskać szybkie tłumaczenie. Ctrl zawsze uruchamia dokładne tłumaczenie z kontekstem." },
+  "optSelectionTitle": { "message": "Po zaznaczeniu tekstu" }, "optSelectionHelp": { "message": "Wybierz działanie zwykłego zaznaczenia myszą. Ctrl jest zawsze dokładny, a Alt zawsze szybki." },
+  "optSelectionButton": { "message": "Pokaż przycisk" }, "optSelectionQuick": { "message": "Szybkie" }, "optSelectionCareful": { "message": "Dokładne" },
+  "optSelectionAutoSave": { "message": "Automatycznie zapisuj zwykłe zaznaczenia" }, "optSelectionAutoSaveHelp": { "message": "Po włączeniu zaznaczony tekst jest też zapisywany w bibliotece." },
+  "optSelectionSideTitle": { "message": "Przy zaznaczeniu" }, "optSelectionSideHelp": { "message": "Wybierz, czy karta ma pojawić się nad czy pod zaznaczonym tekstem. Automatycznie unika krawędzi ekranu." },
+  "optSelectionSideAuto": { "message": "Automatycznie" }, "optSelectionSideAbove": { "message": "Nad" }, "optSelectionSideBelow": { "message": "Pod" },
+  "optLinkTitle": {
+    "message": "Połącz telefon"
+  },
+  "optLinkHelp": {
+    "message": "Na telefonie dotknij „Zalogowałeś się już gdzie indziej? Użyj kodu” i wpisz tutaj kod, który się pojawi."
+  },
+  "optLinkButton": {
+    "message": "Połącz"
+  },
+  "optLinkShort": {
+    "message": "Wpisz cały kod z telefonu."
+  },
+  "optLinkDone": {
+    "message": "Gotowe. Telefon jest zalogowany na Twoje konto."
+  },
+  "optLinkExpired": {
+    "message": "Ten kod wygasł lub został już użyty. Poproś telefon o nowy."
+  },
+  "optLinkFailed": {
+    "message": "Nie udało się połączyć. Sprawdź kod i spróbuj ponownie."
+  },
+  "optLangAsk": {
+    "message": "Czy nowe karty mają być objaśniane w tym języku? Wybierz inny powyżej albo potwierdź ten."
+  },
+  "optLangConfirm": {
+    "message": "Potwierdź"
+  },
+  "optDevicesNote": {
+    "message": "Darmowe konto może być zalogowane na dwóch urządzeniach jednocześnie, Pro na dowolnej liczbie."
+  },
+  "optDeviceLimitAsk": {
+    "message": "To konto jest już zalogowane na dwóch urządzeniach — to maksimum dla darmowego konta. Odłączyć to, którego nie używano najdłużej, i połączyć to?"
+  },
+  "optButtonModeTitle": { "message": "Po kliknięciu przycisku przy zaznaczeniu" },
+  "optButtonModeHelp": { "message": "Dokładne czeka na tłumaczenie z kontekstem; Szybkie pokazuje krótką odpowiedź. Automatyczny zapis nadal zużywa odczyt Smart." }
 }

@@ -114,6 +114,9 @@ window.STRINGS = {
     s5word: 'que dalle - nothing at all',
 
     // --- the film ------------------------------------------------------------
+    // Two lines of the episode run before the line the film is about, so the
+    // opening reads as a series that was already playing.
+    s0pre: 'Il n’a pas dit un mot de la soirée.',
     s0cap: 'Qu’est-ce qu’il a, Michel ?',
     fep: 'S02 · E04',
     ftotal: '42:10',
@@ -123,6 +126,10 @@ window.STRINGS = {
     f2: 'The line meant something else.',
     f3: 'Hold Ctrl. Drag across it.',
     fnodes: ['the line', 'the sense', 'the dub'],
+    frequest: 'context request',
+    ffound: 'meaning found',
+    freturn: 'answer returning',
+    fshared: 'Shared library',
     f4: 'The whole utterance is read - not the word.',
     f5: 'Kept, with the scene it came from.',
     f6: 'Browser, phone, desktop. One library.',
@@ -235,6 +242,7 @@ window.STRINGS = {
     s5card: 'разобрать на слух',
     s5word: 'make out - различить',
 
+    s0pre: 'He’s been in there for an hour.',
     s0cap: 'So what did the lawyer say?',
     fep: 'S02 · E04',
     ftotal: '42:10',
@@ -244,6 +252,10 @@ window.STRINGS = {
     f2: 'А фраза значила другое.',
     f3: 'Зажмите Ctrl. Протяните.',
     fnodes: ['реплика', 'смысл', 'дубляж'],
+    frequest: 'запрос с контекстом',
+    ffound: 'смысл найден',
+    freturn: 'ответ возвращается',
+    fshared: 'Общая библиотека',
     f4: 'Читается вся реплика - не слово.',
     f5: 'Сохранено - вместе со сценой.',
     f6: 'Браузер, телефон, компьютер. Одна библиотека.',

@@ -68,10 +68,25 @@ function isTranslated(value, source) {
     latest.status === 200 && /^\d+\.\d+\.\d+$/.test(version) && url.endsWith(`${version}.exe`),
     `${version} → ${url.split('/').pop()}`);
 
+  const android = await call('/android/latest', { auth: false });
+  report('android/latest names the Play-signed release',
+    android.status === 200 && /^\d+\.\d+\.\d+$/.test(android.body?.version ?? '') &&
+      android.body?.source === 'google-play' &&
+      android.body?.url === 'https://play.google.com/store/apps/details?id=com.subtitlenotes',
+    `${android.body?.version ?? ''} Play`);
+
+  const browser = await call('/browser/latest', { auth: false });
+  report('browser/latest names the Chrome Web Store release',
+    browser.status === 200 && /^\d+\.\d+\.\d+$/.test(browser.body?.version ?? '') &&
+      browser.body?.source === 'chrome-web-store' &&
+      String(browser.body?.url ?? '').startsWith('https://chromewebstore.google.com/'),
+    `${browser.body?.version ?? ''} Chrome Web Store`);
+
   for (const [path, must] of [
     ['/link?code=ABCD2345&lang=ru', 'Войти через Google'],
     ['/link?code=ABCD2345&lang=et', 'Google'],
     ['/privacy', '<!doctype html>'],
+    ['/terms', '<!doctype html>'],
     ['/delete-account', '<!doctype html>'],
     ['/library', '<!doctype html>'],
   ]) {
@@ -91,6 +106,22 @@ function isTranslated(value, source) {
   report('pairing code issued',
     pairing.status === 201 && /^[A-Z0-9]{8}$/.test(pairing.body?.code ?? ''),
     pairing.body?.code);
+
+  // The front page in two languages, with the parts that make it work: the
+  // field of words, both tutorials, and the line to try.
+  for (const [lang, must] of [['ru', 'Как это работает'], ['de', 'So funktioniert es']]) {
+    const home = await call(`/?lang=${lang}`, { auth: false });
+    report(`front page in ${lang}`,
+      home.status === 200 && home.text.includes(must) && home.text.includes('id="field"') &&
+        home.text.includes('id="how-phone"') && home.text.includes('id="trySub"'));
+  }
+
+  // The demo reads only what was picked out of the line it was given; anything
+  // else is refused before a model is asked.
+  const stray = await call('/v1/demo/reading', {
+    method: 'POST', body: { text: 'banana', context: 'No one wants a record.', language: 'ru' }, auth: false,
+  });
+  report('demo refuses a word that is not in the line', stray.status === 400 && stray.body?.code === 'demo_bad_input');
 
   for (const path of ['/v1/selections', '/v1/review', '/v1/me']) {
     const refused = await call(path, { auth: false });

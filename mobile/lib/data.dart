@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,9 +29,7 @@ bool isRetiredApiBase(String url) =>
     retiredApiHosts.any((host) => url.contains(host));
 
 class IncomingText {
-  static const _channel = MethodChannel(
-    'com.subtitlenotes/selection',
-  );
+  static const _channel = MethodChannel('com.subtitlenotes/selection');
   static final value = ValueNotifier<String?>(null);
 
   /// Set when the phone's camera opened a `subtitlenotes://pair` link.
@@ -121,16 +120,30 @@ class AppSettings {
     this.captureMode = CaptureMode.saveImmediately,
     this.showOriginal = true,
     this.compactCards = false,
+    this.confirmDelete = true,
     this.libraryLayout = LibraryLayout.list,
     this.themeMode = ThemeMode.system,
     this.tipDismissed = false,
     this.simpleMode = false,
     this.interfaceLanguage = 'auto',
     this.tourSeen = false,
+    this.phoneTourSeenV3 = false,
+    this.tapZone = TapZone.normal,
+    this.rewindSeconds = 1,
+    this.tapTranslationMode = TapTranslationMode.careful,
+    this.tapTranslationLayout = TapTranslationLayout.card,
+    this.tapHoldAction = TapHoldAction.pick,
+    this.tapTopZone = true,
+    this.tapSaveChoiceSeen = false,
+    this.tapDisclosureAcceptedV3 = false,
   });
 
   final CaptureMode captureMode;
   final bool showOriginal, compactCards;
+
+  /// Whether a swipe to delete asks first. Turned off from the tick in the
+  /// question itself, back on from Settings.
+  final bool confirmDelete;
   final LibraryLayout libraryLayout;
   final ThemeMode themeMode;
 
@@ -145,31 +158,90 @@ class AppSettings {
   /// They come before the sign-in screen, and never again after it.
   final bool tourSeen;
 
+  /// Versioned so existing Android users see the new phone-specific tutorial
+  /// once, even if they completed the older browser-oriented one.
+  final bool phoneTourSeenV3;
+
   /// Words and nothing else: no friends, no games, no achievements. Someone
   /// who came here to collect vocabulary should not have to walk past four
   /// other things to reach it.
   final bool simpleMode;
 
+  /// Read by the Android helper straight from these preferences ("tap_zone").
+  final TapZone tapZone;
+
+  /// How far a double tap on the edge rewinds. Read by the Android helper
+  /// ("rewind_seconds").
+  final int rewindSeconds;
+
+  /// The edge reader finishes one mode before it reveals a result. Showing a
+  /// quick answer and replacing it with another answer is disorienting.
+  final TapTranslationMode tapTranslationMode;
+
+  /// The edge reader can keep the full card or reduce the answer to one
+  /// compact translation line over the video.
+  final TapTranslationLayout tapTranslationLayout;
+
+  /// What holding the edge does on its own: wait for a second finger to pick
+  /// words, or translate the whole subtitle line straight away. Read by the
+  /// Android helper ("tap_hold_action").
+  final TapHoldAction tapHoldAction;
+
+  /// Upright videos (TikTok, Reels, Shorts): the zone is the middle of the
+  /// top edge, by the camera. Read by the Android helper ("tap_top_zone").
+  final bool tapTopZone;
+
+  /// The first trip to Android's Accessibility switch includes a clear choice
+  /// about whether selected subtitles are kept automatically.  Keep the
+  /// acknowledgement separately from the choice itself so changing the
+  /// setting later never causes a surprise prompt again.
+  final bool tapSaveChoiceSeen;
+
+  /// Accessibility screen access stays inactive until the current, accurate
+  /// disclosure has been affirmatively accepted (including on upgrades).
+  final bool tapDisclosureAcceptedV3;
+
   AppSettings copyWith({
     CaptureMode? captureMode,
     bool? showOriginal,
     bool? compactCards,
+    bool? confirmDelete,
     LibraryLayout? libraryLayout,
     ThemeMode? themeMode,
     String? interfaceLanguage,
     bool? tipDismissed,
     bool? simpleMode,
     bool? tourSeen,
+    bool? phoneTourSeenV3,
+    TapZone? tapZone,
+    int? rewindSeconds,
+    TapTranslationMode? tapTranslationMode,
+    TapTranslationLayout? tapTranslationLayout,
+    TapHoldAction? tapHoldAction,
+    bool? tapTopZone,
+    bool? tapSaveChoiceSeen,
+    bool? tapDisclosureAcceptedV3,
   }) => AppSettings(
     captureMode: captureMode ?? this.captureMode,
     showOriginal: showOriginal ?? this.showOriginal,
     compactCards: compactCards ?? this.compactCards,
+    confirmDelete: confirmDelete ?? this.confirmDelete,
     libraryLayout: libraryLayout ?? this.libraryLayout,
     themeMode: themeMode ?? this.themeMode,
     interfaceLanguage: interfaceLanguage ?? this.interfaceLanguage,
     tipDismissed: tipDismissed ?? this.tipDismissed,
     simpleMode: simpleMode ?? this.simpleMode,
     tourSeen: tourSeen ?? this.tourSeen,
+    phoneTourSeenV3: phoneTourSeenV3 ?? this.phoneTourSeenV3,
+    tapZone: tapZone ?? this.tapZone,
+    rewindSeconds: rewindSeconds ?? this.rewindSeconds,
+    tapTranslationMode: tapTranslationMode ?? this.tapTranslationMode,
+    tapTranslationLayout: tapTranslationLayout ?? this.tapTranslationLayout,
+    tapHoldAction: tapHoldAction ?? this.tapHoldAction,
+    tapTopZone: tapTopZone ?? this.tapTopZone,
+    tapSaveChoiceSeen: tapSaveChoiceSeen ?? this.tapSaveChoiceSeen,
+    tapDisclosureAcceptedV3:
+        tapDisclosureAcceptedV3 ?? this.tapDisclosureAcceptedV3,
   );
 
   static Future<AppSettings> load() async {
@@ -180,6 +252,7 @@ class AppSettings {
           : CaptureMode.saveImmediately,
       showOriginal: data.getBool('show_original') ?? true,
       compactCards: data.getBool('compact_cards') ?? false,
+      confirmDelete: data.getBool('confirm_delete') ?? true,
       libraryLayout: data.getString('library_layout') == 'grid'
           ? LibraryLayout.grid
           : LibraryLayout.list,
@@ -191,7 +264,29 @@ class AppSettings {
       tipDismissed: data.getBool('tip_dismissed') ?? false,
       simpleMode: data.getBool('simple_mode') ?? false,
       tourSeen: data.getBool('tour_seen') ?? false,
+      phoneTourSeenV3: data.getBool('phone_tour_seen_v3') ?? false,
       interfaceLanguage: data.getString('interface_language') ?? 'auto',
+      tapZone:
+          TapZone.values.asNameMap()[data.getString('tap_zone')] ??
+          TapZone.normal,
+      rewindSeconds: data.getInt('rewind_seconds') ?? 1,
+      tapTranslationMode:
+          TapTranslationMode.values.asNameMap()[data.getString(
+            'tap_translation_mode',
+          )] ??
+          TapTranslationMode.careful,
+      tapTranslationLayout:
+          TapTranslationLayout.values.asNameMap()[data.getString(
+            'tap_translation_layout',
+          )] ??
+          TapTranslationLayout.card,
+      tapHoldAction: data.getString('tap_hold_action') == 'line'
+          ? TapHoldAction.line
+          : TapHoldAction.pick,
+      tapTopZone: data.getBool('tap_top_zone') ?? true,
+      tapSaveChoiceSeen: data.getBool('tap_save_choice_seen') ?? false,
+      tapDisclosureAcceptedV3:
+          data.getBool('tap_disclosure_accepted_v3') ?? false,
     );
   }
 
@@ -203,6 +298,7 @@ class AppSettings {
     );
     await data.setBool('show_original', showOriginal);
     await data.setBool('compact_cards', compactCards);
+    await data.setBool('confirm_delete', confirmDelete);
     await data.setString(
       'library_layout',
       libraryLayout == LibraryLayout.grid ? 'grid' : 'list',
@@ -215,14 +311,37 @@ class AppSettings {
     await data.setBool('tip_dismissed', tipDismissed);
     await data.setBool('simple_mode', simpleMode);
     await data.setBool('tour_seen', tourSeen);
+    await data.setBool('phone_tour_seen_v3', phoneTourSeenV3);
     await data.setString('interface_language', interfaceLanguage);
+    await data.setString('tap_zone', tapZone.name);
+    await data.setInt('rewind_seconds', rewindSeconds);
+    await data.setString('tap_translation_mode', tapTranslationMode.name);
+    await data.setString('tap_translation_layout', tapTranslationLayout.name);
+    await data.setString(
+      'tap_hold_action',
+      tapHoldAction == TapHoldAction.line ? 'line' : 'select',
+    );
+    await data.setBool('tap_top_zone', tapTopZone);
+    await data.setBool('tap_save_choice_seen', tapSaveChoiceSeen);
+    await data.setBool('tap_disclosure_accepted_v3', tapDisclosureAcceptedV3);
   }
 }
 
+/// Android 13+ restricted settings, as far as this install is concerned.
+enum RestrictedSettings {
+  /// Nothing is locked.
+  open,
+
+  /// Locked; Android has not shown its warning yet, so App info does not
+  /// offer "Allow restricted settings" yet.
+  guarded,
+
+  /// The warning has been shown; App info now offers the unlock.
+  acknowledged,
+}
+
 class NativeBridge {
-  static const _channel = MethodChannel(
-    'com.subtitlenotes/companion',
-  );
+  static const _channel = MethodChannel('com.subtitlenotes/companion');
 
   static Future<void> syncCompanionCards(List<StudyCard> cards) async {
     await _channel.invokeMethod<void>('syncCompanionContent', {
@@ -235,23 +354,127 @@ class NativeBridge {
   static Future<bool> pinWidget() async =>
       await _channel.invokeMethod<bool>('pinWidget') ?? false;
 
-  static Future<void> setLockWallpaper(StudyCard card) =>
-      _channel.invokeMethod<void>('setLockWallpaper', {
-        'word': card.learningLabel,
-        'translation': card.focusTranslation?.isNotEmpty == true
-            ? card.focusTranslation
-            : card.translation,
-      });
+  /// Whether the "any player" helper is switched on in the phone's
+  /// accessibility settings. Only the phone can switch it, never the app.
+  static Future<bool> tapServiceEnabled() async {
+    try {
+      return await _channel.invokeMethod<bool>('tapServiceEnabled') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> openTapServiceSettings() async =>
+      await _channel.invokeMethod<bool>('openTapServiceSettings') ?? false;
+
+  static Future<bool> openAppInfo() async =>
+      await _channel.invokeMethod<bool>('openAppInfo') ?? false;
+
+  static Future<bool> openAppsList() async =>
+      await _channel.invokeMethod<bool>('openAppsList') ?? false;
+
+  /// Where Android's restricted settings stand for this install. A sideloaded
+  /// APK on Android 13+ cannot switch on Accessibility until Android has
+  /// shown its warning once and the person has allowed it in App info.
+  static Future<RestrictedSettings> restrictedSettings() async {
+    try {
+      return switch (await _channel.invokeMethod<String>(
+        'restrictedSettings',
+      )) {
+        'guarded' => RestrictedSettings.guarded,
+        'acknowledged' => RestrictedSettings.acknowledged,
+        _ => RestrictedSettings.open,
+      };
+    } on MissingPluginException {
+      return RestrictedSettings.open;
+    }
+  }
+
+  /// Android Settings' own labels on this phone (see MainActivity), keyed
+  /// `service`, `ok`, `allowRestricted`, `restricted`, `use`,
+  /// `notification`, `accessibility`, `allow`. Any may be missing.
+  static Future<Map<String, String>> systemLabels() async {
+    try {
+      final raw = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'systemLabels',
+      );
+      return {
+        for (final entry in (raw ?? const {}).entries)
+          if (entry.key is String && entry.value is String)
+            entry.key! as String: entry.value! as String,
+      };
+    } on MissingPluginException {
+      return const {};
+    }
+  }
+
+  static Future<bool> installedFromPlay() async {
+    try {
+      return await _channel.invokeMethod<bool>('installedFromPlay') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Samsung and others freeze background apps within seconds; a frozen
+  /// helper cannot feel the edge being held.
+  static Future<bool> batteryExempt() async {
+    try {
+      return await _channel.invokeMethod<bool>('batteryExempt') ?? true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
+
+  static Future<bool> requestBatteryExempt() async =>
+      await _channel.invokeMethod<bool>('requestBatteryExempt') ?? false;
+
+  /// Rewinding another app's player is only allowed to a notification
+  /// listener; the listener itself does nothing else.
+  static Future<bool> mediaAccess() async {
+    try {
+      return await _channel.invokeMethod<bool>('mediaAccess') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> openMediaAccess() async =>
+      await _channel.invokeMethod<bool>('openMediaAccess') ?? false;
+
+  static Future<bool> openCaptionSettings() async =>
+      await _channel.invokeMethod<bool>('openCaptionSettings') ?? false;
 }
+
+/// How wide the strip along the left edge is that stops the film.
+enum TapZone { narrow, normal, wide }
+
+/// Which single result the Android edge reader waits for before showing it.
+enum TapTranslationMode { careful, fast }
+
+/// What holding the edge does by itself.
+enum TapHoldAction { pick, line }
+
+enum TapTranslationLayout { card, minimal }
 
 /// The signed-in account as the server sees it.
 /// The languages a card can be written in, each named in itself: someone
 /// looking for Estonian is looking for "Eesti", not for "Estonian".
 const cardLanguages = <String, String>{
-  'ru': 'Русский', 'en': 'English', 'et': 'Eesti', 'de': 'Deutsch',
-  'fr': 'Français', 'es': 'Español', 'it': 'Italiano', 'pt': 'Português',
-  'pl': 'Polski', 'uk': 'Українська', 'nl': 'Nederlands', 'tr': 'Türkçe',
-  'sv': 'Svenska', 'fi': 'Suomi',
+  'ru': 'Русский',
+  'en': 'English',
+  'et': 'Eesti',
+  'de': 'Deutsch',
+  'fr': 'Français',
+  'es': 'Español',
+  'it': 'Italiano',
+  'pt': 'Português',
+  'pl': 'Polski',
+  'uk': 'Українська',
+  'nl': 'Nederlands',
+  'tr': 'Türkçe',
+  'sv': 'Svenska',
+  'fi': 'Suomi',
 };
 
 class Profile {
@@ -261,6 +484,10 @@ class Profile {
     required this.displayName,
     required this.nickname,
     required this.shareFeed,
+    required this.ageGateRequired,
+    required this.childMode,
+    required this.socialAvailable,
+    required this.socialUnlockAt,
     required this.friendCount,
     required this.followerCount,
     required this.language,
@@ -274,6 +501,8 @@ class Profile {
   final String id, email, displayName;
   final String? nickname;
   final bool shareFeed;
+  final bool ageGateRequired, childMode, socialAvailable;
+  final DateTime? socialUnlockAt;
   final int friendCount, followerCount;
 
   /// The language new cards are explained in. Already saved cards keep the
@@ -307,16 +536,35 @@ class Profile {
       ? displayName
       : email.split('@').first;
 
-  bool get needsNickname => nickname == null || nickname!.isEmpty;
+  bool get needsNickname =>
+      socialAvailable && (nickname == null || nickname!.isEmpty);
 
-  factory Profile.fromJson(Map<String, dynamic> json) => Profile(
+  factory Profile.fromJson(Map<String, dynamic> json) {
+    final profile = Profile._fromJson(json);
+    // The edge reader translates on the phone itself for its first, instant
+    // answer, and has to know into which language. It reads this preference.
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setString('card_language', profile.language))
+        .catchError((Object _) => false);
+    return profile;
+  }
+
+  factory Profile._fromJson(Map<String, dynamic> json) => Profile(
     id: json['id'] as String? ?? '',
     email: json['email'] as String? ?? '',
     displayName: json['display_name'] as String? ?? '',
     nickname: (json['nickname'] as String?)?.trim().isEmpty == true
         ? null
         : json['nickname'] as String?,
-    shareFeed: json['share_feed'] as bool? ?? true,
+    // Sharing is always opt-in. A missing value can only mean an older server,
+    // and treating that as private is the safe direction.
+    shareFeed: json['share_feed'] as bool? ?? false,
+    ageGateRequired: json['age_gate_required'] as bool? ?? true,
+    childMode: json['child_mode'] as bool? ?? false,
+    socialAvailable: json['social_available'] as bool? ?? false,
+    socialUnlockAt: DateTime.tryParse(
+      (json['social_unlock_at'] as String?) ?? '',
+    )?.toLocal(),
     friendCount: json['friend_count'] as int? ?? 0,
     followerCount: json['follower_count'] as int? ?? 0,
     language: (json['language'] as String?)?.trim().isNotEmpty == true
@@ -331,7 +579,7 @@ class Profile {
     ownKeyHint: (json['own_key'] as Map<String, dynamic>?)?['hint'] as String?,
     smartPerDay:
         (json['limits'] as Map<String, dynamic>?)?['smart_per_day'] as int? ??
-        25,
+        20,
   );
 }
 
@@ -359,7 +607,7 @@ class Usage {
   factory Usage.fromJson(Map<String, dynamic> json) => Usage(
     plan: (json['plan'] as String?) == 'pro' ? 'pro' : 'free',
     smart: json['smart'] as int? ?? 0,
-    perDay: json['smart_per_day'] as int? ?? 25,
+    perDay: json['smart_per_day'] as int? ?? 20,
     ownKey: json['own_key'] as String?,
   );
 }
@@ -437,14 +685,25 @@ class FeedItem {
 
   factory FeedItem.fromJson(Map<String, dynamic> json) {
     final selected = json['selected_text'] as String? ?? '';
-    final word = (json['focus_phrase'] as String?)?.isNotEmpty == true
+    final word = RegExp(r'\S+\s+\S+').hasMatch(selected.trim())
+        ? selected
+        : (json['focus_phrase'] as String?)?.isNotEmpty == true
         ? json['focus_phrase'] as String
         : (json['focus_word'] as String?)?.isNotEmpty == true
         ? json['focus_word'] as String
         : selected;
-    final meaning = (json['focus_translation'] as String?)?.isNotEmpty == true
-        ? json['focus_translation'] as String
-        : json['translation'] as String? ?? '';
+    final whole = json['translation'] as String? ?? '';
+    final focus = (json['focus_translation'] as String? ?? '').trim();
+    // A phrase of several words keeps its whole meaning, as on a card.
+    final phrase =
+        word.trim().contains(' ') &&
+        StudyCard.bare(word) == StudyCard.bare(selected);
+    final meaning = RegExp(r'\S+\s+\S+').hasMatch(selected.trim())
+        ? whole
+        : focus.isNotEmpty &&
+              !(phrase && !focus.contains(' ') && whole.isNotEmpty)
+        ? focus
+        : whole;
     final nickname = json['author_nickname'] as String?;
     final name = json['author_name'] as String? ?? '';
     return FeedItem(
@@ -489,7 +748,8 @@ class PairingRequest {
 
   /// What the QR encodes. The phone accepts this link or a typed code, so a
   /// scanner that mangles the URL still leaves the manual path working.
-  String get qrPayload => 'subtitlenotes://pair?code=$code'
+  String get qrPayload =>
+      'subtitlenotes://pair?code=$code'
       '&api=${Uri.encodeComponent(baseUrl)}';
 
   /// Reads a scanned payload back into a code. Accepts the full link and a
@@ -512,8 +772,13 @@ class PairingRequest {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.expired = false});
+  ApiException(this.message, {this.expired = false, this.code = ''});
   final String message;
+
+  /// The server's own name for the refusal. device_limit means a free
+  /// account is already signed in on as many devices as it may be.
+  final String code;
+  bool get deviceLimit => code == 'device_limit';
 
   /// The server refused the session rather than the request. Everything else
   /// is worth showing to the reader; this one is worth acting on, because no
@@ -530,8 +795,20 @@ class SyncApi {
 
   Uri _uri(String path) =>
       Uri.parse('${session.baseUrl.replaceFirst(RegExp(r'/+$'), '')}$path');
-  Map<String, String> get _headers => {
+
+  /// The interface language, so the server answers errors in it too. Set by
+  /// the app whenever the language it shows changes.
+  static String language = 'en';
+
+  /// What every request says about itself: JSON, and in which language a
+  /// refusal should come back.
+  static Map<String, String> get plainHeaders => {
     'Content-Type': 'application/json',
+    'X-App-Language': language,
+  };
+
+  Map<String, String> get _headers => {
+    ...plainHeaders,
     'Authorization': 'Bearer ${session.token}',
   };
 
@@ -543,15 +820,14 @@ class SyncApi {
     String displayName = '',
   }) async {
     final normalized = baseUrl.replaceFirst(RegExp(r'/+$'), '');
-    if (!normalized.startsWith('http://') &&
-        !normalized.startsWith('https://')) {
-      throw ApiException('Server address must start with http:// or https://');
+    if (!normalized.startsWith('https://')) {
+      throw ApiException('Server address must start with https://');
     }
     try {
       final response = await http
           .post(
             Uri.parse('$normalized/auth/${register ? 'register' : 'login'}'),
-            headers: {'Content-Type': 'application/json'},
+            headers: plainHeaders,
             body: jsonEncode({
               'email': email.trim(),
               'password': password,
@@ -576,21 +852,34 @@ class SyncApi {
     }
   }
 
+  /// How this device appears in the account's list of devices.
+  static String get deviceName => Platform.isAndroid
+      ? 'Android phone'
+      : Platform.isWindows
+      ? 'Windows computer'
+      : Platform.isIOS
+      ? 'iPhone'
+      : 'Device';
+
   static Future<Session> authenticateGoogle({
     required String baseUrl,
     required String idToken,
+    bool replaceOldest = false,
   }) async {
     final normalized = baseUrl.replaceFirst(RegExp(r'/+$'), '');
-    if (!normalized.startsWith('http://') &&
-        !normalized.startsWith('https://')) {
-      throw ApiException('Server address must start with http:// or https://');
+    if (!normalized.startsWith('https://')) {
+      throw ApiException('Server address must start with https://');
     }
     try {
       final response = await http
           .post(
             Uri.parse('$normalized/auth/google'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id_token': idToken}),
+            headers: plainHeaders,
+            body: jsonEncode({
+              'id_token': idToken,
+              'device_name': deviceName,
+              if (replaceOldest) 'replace_oldest': true,
+            }),
           )
           .timeout(const Duration(seconds: 12));
       final body = _readMap(response);
@@ -647,7 +936,8 @@ class SyncApi {
   Future<StudyDetail> reread(String id) async {
     final response = await http
         .post(_uri('/selections/$id/reenrich'), headers: _headers)
-        .timeout(const Duration(seconds: 40));
+        // The slow model on a long passage takes half a minute.
+        .timeout(const Duration(seconds: 90));
     final body = _readMap(response);
     if (response.statusCode != 200) {
       throw _fail(body, response.statusCode);
@@ -756,7 +1046,7 @@ class SyncApi {
       final response = await http
           .post(
             Uri.parse('$normalized/pairings/start'),
-            headers: {'Content-Type': 'application/json'},
+            headers: plainHeaders,
             body: jsonEncode({'device_name': deviceName}),
           )
           .timeout(const Duration(seconds: 12));
@@ -787,7 +1077,7 @@ class SyncApi {
     final response = await http
         .post(
           Uri.parse('${request.baseUrl}/pairings/poll'),
-          headers: {'Content-Type': 'application/json'},
+          headers: plainHeaders,
           body: jsonEncode({
             'pairing_id': request.id,
             'request_secret': request.secret,
@@ -832,6 +1122,7 @@ class SyncApi {
   Future<Profile> updateProfile({
     String? nickname,
     bool? shareFeed,
+    bool acceptUgcTerms = false,
     String? language,
   }) async {
     final response = await http
@@ -843,6 +1134,7 @@ class SyncApi {
           body: jsonEncode({
             if (nickname != null) 'nickname': nickname.trim(),
             'share_feed': ?shareFeed,
+            'accept_ugc_terms': acceptUgcTerms,
             'language': ?language,
           }),
         )
@@ -851,6 +1143,32 @@ class SyncApi {
     if (response.statusCode != 200) {
       throw _fail(body, response.statusCode);
     }
+    return Profile.fromJson(body);
+  }
+
+  /// The server derives and stores the future social-access date, rather than
+  /// retaining this birthday. Child learning mode also records a guardian's
+  /// acknowledgement before the private account is enabled.
+  Future<Profile> completeAgeGate({
+    required DateTime birthDate,
+    required bool guardianAcknowledged,
+  }) async {
+    final day =
+        '${birthDate.year.toString().padLeft(4, '0')}-'
+        '${birthDate.month.toString().padLeft(2, '0')}-'
+        '${birthDate.day.toString().padLeft(2, '0')}';
+    final response = await http
+        .post(
+          _uri('/me/age-gate'),
+          headers: _headers,
+          body: jsonEncode({
+            'birth_date': day,
+            'guardian_acknowledged': guardianAcknowledged,
+          }),
+        )
+        .timeout(const Duration(seconds: 12));
+    final body = _readMap(response);
+    if (response.statusCode != 200) throw _fail(body, response.statusCode);
     return Profile.fromJson(body);
   }
 
@@ -887,13 +1205,17 @@ class SyncApi {
     return me();
   }
 
-  Future<List<Person>> searchPeople(String query) async =>
-      (await _getList('/users/search?q=${Uri.encodeQueryComponent(query)}'))
-          .map(Person.fromJson)
-          .toList();
+  Future<List<Person>> searchPeople(String query) async => (await _getList(
+    '/users/search?q=${Uri.encodeQueryComponent(query)}',
+  )).map(Person.fromJson).toList();
 
   Future<List<Person>> friends() async =>
       (await _getList('/friends')).map(Person.fromJson).toList();
+
+  /// This is private to the signed-in person and gives them a way to undo a
+  /// safety block. Blocked people never appear in the ordinary people search.
+  Future<List<Person>> blockedPeople() async =>
+      (await _getList('/blocks')).map(Person.fromJson).toList();
 
   /// Erases the account and everything stored under it. There is no copy kept
   /// on the server afterwards, so nothing is left to restore.
@@ -908,9 +1230,47 @@ class SyncApi {
 
   Future<void> setFriend(String id, {required bool add}) async {
     final uri = _uri('/friends/$id');
-    final response = await (add
-            ? http.post(uri, headers: _headers)
-            : http.delete(uri, headers: _headers))
+    final response =
+        await (add
+                ? http.post(uri, headers: _headers)
+                : http.delete(uri, headers: _headers))
+            .timeout(const Duration(seconds: 12));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+  }
+
+  /// Blocking is enforced by the server in search, friend actions and the
+  /// shared feed. The app only removes the result immediately for a calmer UI.
+  Future<void> setBlocked(String id, {required bool blocked}) async {
+    final uri = _uri('/users/$id/block');
+    final response =
+        await (blocked
+                ? http.post(uri, headers: _headers)
+                : http.delete(uri, headers: _headers))
+            .timeout(const Duration(seconds: 12));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+  }
+
+  /// A report carries only its reason and the public item/person the reader
+  /// chose. It never sends the reporter's library or Google identity.
+  Future<void> reportSafety({
+    required String userId,
+    String? selectionId,
+    required String reason,
+  }) async {
+    final response = await http
+        .post(
+          _uri('/reports'),
+          headers: _headers,
+          body: jsonEncode({
+            'user_id': userId,
+            'selection_id': ?selectionId,
+            'reason': reason,
+          }),
+        )
         .timeout(const Duration(seconds: 12));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _fail(_readMap(response), response.statusCode);
@@ -923,10 +1283,11 @@ class SyncApi {
   /// Returns the new like count.
   Future<int> setLike(String selectionId, {required bool liked}) async {
     final uri = _uri('/selections/$selectionId/like');
-    final response = await (liked
-            ? http.post(uri, headers: _headers)
-            : http.delete(uri, headers: _headers))
-        .timeout(const Duration(seconds: 12));
+    final response =
+        await (liked
+                ? http.post(uri, headers: _headers)
+                : http.delete(uri, headers: _headers))
+            .timeout(const Duration(seconds: 12));
     final body = _readMap(response);
     if (response.statusCode != 200) {
       throw _fail(body, response.statusCode);
@@ -956,16 +1317,44 @@ class SyncApi {
     return value.whereType<Map<String, dynamic>>().toList();
   }
 
-  Future<void> approvePairing(String code) async {
+  Future<void> approvePairing(String code, {bool replaceOldest = false}) async {
     final response = await http
         .post(
           _uri('/pairings/approve'),
           headers: _headers,
-          body: jsonEncode({'code': code.trim().toUpperCase()}),
+          body: jsonEncode({
+            'code': code.trim().toUpperCase(),
+            if (replaceOldest) 'replace_oldest': true,
+          }),
         )
         .timeout(const Duration(seconds: 12));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _fail(_readMap(response), response.statusCode);
+    }
+  }
+
+  /// Where this account is signed in, and how many places a free one has.
+  Future<DeviceList> devices() async =>
+      DeviceList.fromJson(await _get('/devices'));
+
+  Future<void> removeDevice(String id) async {
+    final response = await http
+        .delete(_uri('/devices/${Uri.encodeComponent(id)}'), headers: _headers)
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) {
+      throw _fail(_readMap(response), response.statusCode);
+    }
+  }
+
+  /// Gives this device's place back before signing out. Quiet on failure:
+  /// signing out must work offline too.
+  Future<void> leaveDevice() async {
+    try {
+      await http
+          .post(_uri('/devices/leave'), headers: _headers)
+          .timeout(const Duration(seconds: 6));
+    } on Object {
+      // The place frees itself after a long enough silence anyway.
     }
   }
 
@@ -977,15 +1366,63 @@ class SyncApi {
   /// Raised instead of a plain failure whenever the server says the session is
   /// no longer good, so the app can quietly sign in again rather than showing
   /// "Unauthorized" over an empty library.
-  static ApiException _fail(dynamic body, int status) => ApiException(
-    _detail(body, status),
-    expired: status == 401,
-  );
+  static ApiException _fail(dynamic body, int status) {
+    final detail = _detail(body, status);
+    return ApiException(
+      detail,
+      // A device disconnected on purpose must not sign itself straight back
+      // in, so that refusal is not treated as a session that ran out.
+      expired:
+          status == 401 &&
+          !(body is Map && body['code'] == 'device_disconnected'),
+      code: body is Map ? (body['code']?.toString() ?? '') : '',
+    );
+  }
 
   static String _detail(dynamic value, int status) =>
       value is Map && value['detail'] != null
       ? value['detail'].toString()
       : 'Server error ($status)';
+}
+
+class DeviceRecord {
+  const DeviceRecord({
+    required this.id,
+    required this.name,
+    required this.lastSeen,
+    required this.current,
+  });
+  final String id, name;
+  final DateTime? lastSeen;
+  final bool current;
+}
+
+class DeviceList {
+  const DeviceList({
+    required this.used,
+    required this.limit,
+    required this.devices,
+  });
+  final int used;
+
+  /// Null on Pro: there is no ceiling to show.
+  final int? limit;
+  final List<DeviceRecord> devices;
+
+  factory DeviceList.fromJson(Map<String, dynamic> json) => DeviceList(
+    used: (json['devices_used'] as num?)?.toInt() ?? 0,
+    limit: (json['device_limit'] as num?)?.toInt(),
+    devices: [
+      for (final item
+          in (json['devices'] as List? ?? const []).whereType<Map>())
+        DeviceRecord(
+          id: item['id']?.toString() ?? '',
+          name: item['name']?.toString() ?? '',
+          lastSeen: DateTime.tryParse(item['last_seen_at']?.toString() ?? ''),
+          current: item['current'] == true,
+        ),
+    ],
+  );
 }
 
 class StudyCard {
@@ -1008,16 +1445,19 @@ class StudyCard {
   });
   final String id, mediaTitle, selectedText, translation;
   final String? season, episode, focusWord, focusPhrase, focusTranslation;
+
   /// Other Russian words for the same sense. A translation like
   /// "эксклюзивный" teaches nothing on its own; "особый, только для избранных"
   /// is what the word actually means.
   final List<String> synonyms;
+
   /// The literal image behind a figurative expression, when there is one:
   /// "буквально: бросили под автобус".
   final String? senseNote;
   final int? timecodeMs;
   final bool archived;
   final DateTime createdAt;
+
   /// The complete subtitle line, when the source sent one. It keeps a
   /// polysemous word tied to the meaning that is actually practised.
   final String? context;
@@ -1075,36 +1515,95 @@ class StudyCard {
     if (timecodeMs != null) timecode(timecodeMs!),
   ];
 
-  String get learningLabel => focusPhrase?.isNotEmpty == true
+  String get learningLabel => selectedText.trim().isNotEmpty
+      ? selectedText
+      : focusPhrase?.isNotEmpty == true
       ? focusPhrase!
-      : focusWord?.isNotEmpty == true
-      ? focusWord!
-      : selectedText;
+      : focusWord ?? '';
 
   /// True when the saved selection is a full phrase rather than a single word.
   bool get isSentenceSelection =>
-      RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿ]+\s+[A-Za-zÀ-ÖØ-öø-ÿ]+').hasMatch(selectedText);
+      RegExp(r'\S+\s+\S+').hasMatch(selectedText.trim());
 
-  String get cardTitle => isSentenceSelection ? selectedText : learningLabel;
+  String get cardTitle => learningLabel;
 
-  String get cardTranslation => isSentenceSelection
-      ? translation
-      : focusTranslation?.isNotEmpty == true
-      ? focusTranslation!
-      : translation;
+  String get cardTranslation =>
+      translation.trim().isNotEmpty ? translation : focusTranslation ?? '';
+
+  /// A keyword is supporting metadata, never a reason to replace the exact
+  /// subtitle and its translation. Reject grammatical glue returned by older
+  /// server versions (for example "and" in "and basically goes like this").
+  String? get usefulKeyword {
+    final raw = focusWord?.trim() ?? '';
+    if (raw.isEmpty || !RegExp(r'[\p{L}]', unicode: true).hasMatch(raw)) {
+      return null;
+    }
+    // Older responses sometimes stored the entire selected sentence as a
+    // "key word". That duplicates the subtitle and teaches no word at all.
+    // Expressions belong in focusPhrase, not in the Key word section.
+    if (RegExp(r'\S+\s+\S+').hasMatch(raw)) return null;
+    const englishGlue = {
+      'a',
+      'an',
+      'and',
+      'as',
+      'at',
+      'be',
+      'but',
+      'by',
+      'for',
+      'from',
+      'in',
+      'is',
+      'it',
+      'its',
+      'of',
+      'on',
+      'or',
+      'the',
+      'this',
+      'to',
+      'was',
+      'were',
+      'with',
+    };
+    if (englishGlue.contains(raw.toLowerCase())) {
+      // Existing cards can carry a stop word as their saved keyword. Recover
+      // only when the highlighted text itself gives an unambiguous English
+      // content word; never guess from the movie title or translation.
+      final candidates = RegExp(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+          .allMatches(selectedText)
+          .map((match) => match.group(0)!)
+          .where((word) => !englishGlue.contains(word.toLowerCase()))
+          .toList();
+      if (candidates.isEmpty) return null;
+      candidates.sort((a, b) => b.length.compareTo(a.length));
+      return candidates.first;
+    }
+    return raw;
+  }
+
+  /// A short phrase picked word by word ("disputed functionality"): the
+  /// thing to learn is all of it, so its meaning has to be all of it too.
+  bool get isChosenPhrase =>
+      isSentenceSelection && bare(learningLabel) == bare(selectedText);
 
   /// The meaning shown directly under the headword.
-  String get primaryMeaning => focusTranslation?.isNotEmpty == true
-      ? focusTranslation!
-      : translation;
+  ///
+  /// Cards saved before the server answered phrases whole carry a one-word
+  /// meaning for a phrase ("спорный" under "disputed functionality"). The
+  /// full reading of the phrase is already in [translation], so it is used.
+  String get primaryMeaning {
+    return cardTranslation;
+  }
 
   /// The surrounding line, shown only when it adds something the headword and
   /// its meaning do not already say. Trailing punctuation and case are ignored
   /// in the comparison so a card does not quote "Explicitly." back at a
   /// headword that already reads "Explicitly".
   String? get contextLine {
-    final text = (context?.trim().isNotEmpty == true ? context : selectedText)
-            ?.trim() ??
+    final text =
+        (context?.trim().isNotEmpty == true ? context : selectedText)?.trim() ??
         '';
     if (text.isEmpty) return null;
     if (bare(text) == bare(learningLabel)) return null;
@@ -1120,9 +1619,8 @@ class StudyCard {
 
   Map<String, String> get companionMap => {
     'word': learningLabel,
-    'translation': focusTranslation?.isNotEmpty == true
-        ? focusTranslation!
-        : translation,
+    'translation': primaryMeaning,
+
     'source': mediaTitle,
   };
 }
@@ -1136,8 +1634,11 @@ class StudyCard {
 class SessionRenewal {
   static Future<Session?> attempt(Session old) async {
     try {
-      await GoogleSignIn.instance.initialize(serverClientId: googleServerClientId);
-      final account = await GoogleSignIn.instance.attemptLightweightAuthentication();
+      await GoogleSignIn.instance.initialize(
+        serverClientId: googleServerClientId,
+      );
+      final account = await GoogleSignIn.instance
+          .attemptLightweightAuthentication();
       // `authentication` is already a value in google_sign_in 7.  Awaiting it
       // did nothing except leave the analyzer warning that stopped a release
       // build; a null account still means Google cannot restore this session.
@@ -1281,9 +1782,23 @@ class StudyDetail extends StudyCard {
     super.context,
     required this.variants,
     required this.examples,
+    this.explain,
+    this.contextTranslation,
+    this.refining = false,
   });
   final List<String> variants;
   final List<StudyExample> examples;
+
+  /// Why the meaning is the right one in this line, written by the server's
+  /// slow pass. Null on cards it has not read again yet.
+  final String? explain;
+
+  /// The whole scene line, in the reader's language.
+  final String? contextTranslation;
+
+  /// The server is reading this card again right now; a second look in a few
+  /// seconds finds the explanation and the examples.
+  final bool refining;
 
   factory StudyDetail.fromJson(Map<String, dynamic> json) {
     final card = StudyCard.fromJson(json);
@@ -1310,7 +1825,15 @@ class StudyDetail extends StudyCard {
           .map(StudyExample.fromJson)
           .where((example) => example.text.isNotEmpty)
           .toList(),
+      explain: _text(json['explain']),
+      contextTranslation: _text(json['context_translation']),
+      refining: json['refining'] == true,
     );
+  }
+
+  static String? _text(Object? value) {
+    final text = (value as String? ?? '').trim();
+    return text.isEmpty ? null : text;
   }
 }
 
@@ -1356,11 +1879,68 @@ class Achievement {
 
   /// Fills from the previous tier to the next, so each level starts fresh
   /// instead of the bar crawling for the last hundred.
-  double get progress => complete
-      ? 1
-      : ((value - _floor) / (target - _floor)).clamp(0.0, 1.0);
+  double get progress =>
+      complete ? 1 : ((value - _floor) / (target - _floor)).clamp(0.0, 1.0);
 
   String get description => goal(target);
+}
+
+/// One number for everything the library already knows: the words saved, the
+/// ones retired to Learned, and the achievement tiers passed.
+///
+/// Deliberately not stored anywhere. A level held on the server would be one
+/// more thing to keep in step with the words, one more thing to migrate and
+/// one more thing that can disagree with what is on the screen; computed, it
+/// is always exactly what the library says it is, and it costs a few additions
+/// over a list that has just been built for the rest of the view.
+///
+/// Nothing about it nags. There is no streak to break, nothing expires, and a
+/// month away costs nothing - the same promise the achievements already make.
+class Level {
+  const Level._({
+    required this.number,
+    required this.xp,
+    required this.floor,
+    required this.ceiling,
+  });
+
+  final int number, xp, floor, ceiling;
+
+  int get into => xp - floor;
+  int get span => ceiling - floor;
+  double get progress => span <= 0 ? 1 : (into / span).clamp(0.0, 1.0);
+
+  /// A word saved is the ordinary unit. Retiring one to Learned is worth three
+  /// and a half of those, because that is the thing the app is actually for -
+  /// and an achievement tier is worth six, so the long goals still move the
+  /// number without a person ever having to chase them.
+  static const perWord = 10;
+  static const perLearned = 25;
+  static const perTier = 60;
+
+  /// Level L starts at 50·L·(L-1), so each level asks exactly a hundred more
+  /// than the one before it: four or five arrive in the first evening, and the
+  /// hundredth is still reachable rather than theatre.
+  static int floorOf(int level) => 50 * level * (level - 1);
+
+  factory Level.of(StudyStats stats) {
+    final xp =
+        stats.total * perWord +
+        stats.learned * perLearned +
+        stats.unlocked * perTier;
+    var number = 1;
+    // Bounded by the arithmetic itself: the gap grows by a hundred each time,
+    // so even a library of tens of thousands settles in a few dozen steps.
+    while (floorOf(number + 1) <= xp) {
+      number++;
+    }
+    return Level._(
+      number: number,
+      xp: xp,
+      floor: floorOf(number),
+      ceiling: floorOf(number + 1),
+    );
+  }
 }
 
 /// Study statistics derived from the cards themselves. Every number is a plain
@@ -1387,8 +1967,9 @@ class StudyStats {
     return open.isEmpty ? null : open.first;
   }
 
-  int get unlocked =>
-      achievements.fold(0, (sum, item) => sum + item.level);
+  int get unlocked => achievements.fold(0, (sum, item) => sum + item.level);
+
+  Level get level => Level.of(this);
 
   factory StudyStats.from(
     List<StudyCard> active, [
@@ -1408,8 +1989,9 @@ class StudyStats {
     final episodesPerSeries = <String, Set<String>>{};
     for (final card in all) {
       if (card.season == null && card.episode == null) continue;
-      (episodesPerSeries[card.mediaTitle] ??= {})
-          .add('${card.season ?? '-'}x${card.episode ?? '-'}');
+      (episodesPerSeries[card.mediaTitle] ??= {}).add(
+        '${card.season ?? '-'}x${card.episode ?? '-'}',
+      );
     }
     final longestRun = episodesPerSeries.values.fold<int>(
       0,
@@ -1432,9 +2014,8 @@ class StudyStats {
           tone: AchievementTone.green,
           tiers: const [1, 10, 25, 50, 100, 250],
           value: all.length,
-          goal: (target) => target == 1
-              ? 'Save your first word'
-              : 'Save %d words in total',
+          goal: (target) =>
+              target == 1 ? 'Save your first word' : 'Save %d words in total',
         ),
         Achievement(
           id: 'series',

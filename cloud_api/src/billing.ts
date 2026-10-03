@@ -19,7 +19,7 @@ export type Plan = 'free' | 'pro';
  *  stops being spent on it. Generous on purpose: somebody who meets this
  *  ceiling is watching with a notebook, and that is who a subscription is
  *  for. One constant, one place. */
-export const FREE_SMART_PER_DAY = 25;
+export const FREE_SMART_PER_DAY = 20;
 export const FREE_DEEP_PER_DAY = 3;
 
 /** The providers a person may bring a key for. Anything not on this list is

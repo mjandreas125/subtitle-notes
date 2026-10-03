@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Bir şey seçtiğinde yanında küçük bir işaret belirir. Ona tıkla, cümle okunur - tuş basılı tutmaya gerek yok."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Ücretsiz"
+  },
+  "optPlanGet": {
+    "message": "Pro'ya bak"
+  },
+  "optPlanHelp": {
+    "message": "Günde yirmi okuma ücretsiz. Kelimeler bundan sonra da kaydedilir - anlam, tüm satırın okunması yerine sözlükten gelir."
+  },
+  "optPlanOnHelp": {
+    "message": "Günlük sınır yok. Bir günde kaç kelime kaydederseniz kaydedin, her biri dikkatle okunur."
+  },
+  "optKeyHelp": {
+    "message": "Kendi anahtarınız sınırı kaldırır. Sunucuya ulaştığı anda şifrelenir ve bir daha asla gösterilmez - ne burada ne de başka bir yerde."
+  },
+  "optKeySave": {
+    "message": "Anahtarı kaydet"
+  },
+  "optKeyReplace": {
+    "message": "Anahtarı değiştir"
+  },
+  "optKeyDrop": {
+    "message": "Anahtarı kaldır"
+  },
+  "optWorking": {
+    "message": "Bir saniye…"
+  },
+  "optTranslationTitle": { "message": "Hızlı ve dikkatli çeviri" },
+  "optTranslationHelp": { "message": "Hızlı çeviri için seçim yaparken Alt tuşunu basılı tutun. Ctrl her zaman bağlamı kullanan dikkatli çeviriyi başlatır." },
+  "optSelectionTitle": { "message": "Metni seçtikten sonra" }, "optSelectionHelp": { "message": "Normal fare seçiminin ne yapacağını seçin. Ctrl her zaman dikkatli, Alt her zaman hızlıdır." },
+  "optSelectionButton": { "message": "Düğmeyi göster" }, "optSelectionQuick": { "message": "Hızlı" }, "optSelectionCareful": { "message": "Dikkatli" },
+  "optSelectionAutoSave": { "message": "Normal seçimleri otomatik kaydet" }, "optSelectionAutoSaveHelp": { "message": "Etkinleştirildiğinde seçilen metin kitaplığınıza da kaydedilir." },
+  "optSelectionSideTitle": { "message": "Seçimin yanında" }, "optSelectionSideHelp": { "message": "Kartın seçili metnin üstünde mi altında mı görüneceğini seçin. Otomatik, ekran kenarından kaçınır." },
+  "optSelectionSideAuto": { "message": "Otomatik" }, "optSelectionSideAbove": { "message": "Üstte" }, "optSelectionSideBelow": { "message": "Altta" },
+  "optLinkTitle": {
+    "message": "Telefon bağla"
+  },
+  "optLinkHelp": {
+    "message": "Telefonda “Zaten başka bir yerde oturum açtınız mı? Bir kod kullanın” seçeneğine dokunun ve gösterilen kodu buraya yazın."
+  },
+  "optLinkButton": {
+    "message": "Bağla"
+  },
+  "optLinkShort": {
+    "message": "Telefondaki kodun tamamını yazın."
+  },
+  "optLinkDone": {
+    "message": "Tamam. Telefon hesabınızda oturum açtı."
+  },
+  "optLinkExpired": {
+    "message": "Bu kodun süresi doldu veya kullanıldı. Telefondan yenisini isteyin."
+  },
+  "optLinkFailed": {
+    "message": "Bağlanılamadı. Kodu kontrol edip tekrar deneyin."
+  },
+  "optLangAsk": {
+    "message": "Yeni kartlar bu dilde mi açıklansın? Yukarıdan başka bir dil seçin ya da bunu onaylayın."
+  },
+  "optLangConfirm": {
+    "message": "Onayla"
+  },
+  "optDevicesNote": {
+    "message": "Ücretsiz hesap aynı anda iki cihazda açık olabilir; Pro ise istediğiniz kadar cihazda."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Bu hesap zaten iki cihazda açık; ücretsiz hesap için sınır bu. En uzun süredir kullanılmayanın bağlantısı kesilip bu cihaz bağlansın mı?"
+  },
+  "optButtonModeTitle": { "message": "Seçimin yanındaki düğmeye basınca" },
+  "optButtonModeHelp": { "message": "Dikkatli bağlamlı çeviriyi bekler; Hızlı kısa bir yanıt gösterir. Otomatik kaydetme yine bir Smart okuma kullanır." }
 }

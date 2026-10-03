@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data.dart';
@@ -6,6 +8,8 @@ import '../design/tokens.dart';
 import '../i18n.dart';
 import 'detail.dart';
 import 'review.dart';
+import 'phone_setup.dart';
+import 'phone_setup_card.dart';
 
 class LibraryTab extends StatefulWidget {
   const LibraryTab({
@@ -18,7 +22,9 @@ class LibraryTab extends StatefulWidget {
     required this.api,
     required this.onReload,
     required this.onArchive,
+    required this.onArchiveCollapsed,
     required this.onDelete,
+    required this.onDeleteCollapsed,
     required this.onSettingsChanged,
     super.key,
   });
@@ -32,14 +38,16 @@ class LibraryTab extends StatefulWidget {
   final SyncApi api;
   final Future<void> Function() onReload;
   final Future<bool> Function(StudyCard) onArchive;
+  final Future<void> Function(StudyCard) onArchiveCollapsed;
   final Future<bool> Function(StudyCard) onDelete;
+  final Future<void> Function(StudyCard) onDeleteCollapsed;
   final ValueChanged<AppSettings> onSettingsChanged;
 
   @override
   State<LibraryTab> createState() => _LibraryTabState();
 }
 
-class _LibraryTabState extends State<LibraryTab> {
+class _LibraryTabState extends State<LibraryTab> with WidgetsBindingObserver {
   final _search = TextEditingController();
   String _query = '';
 
@@ -47,11 +55,43 @@ class _LibraryTabState extends State<LibraryTab> {
   /// the shell because it changes on its own - a word saved yesterday becomes
   /// due today without anything happening in the app.
   int _due = 0;
+  bool? _subtitleAccessEnabled;
+  bool? _mediaAccessEnabled;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _countDue();
+    _checkSubtitleAccess();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkSubtitleAccess();
+  }
+
+  Future<void> _checkSubtitleAccess() async {
+    final enabled = await NativeBridge.tapServiceEnabled();
+    final media = await NativeBridge.mediaAccess();
+    if (mounted) {
+      setState(() {
+        _subtitleAccessEnabled = enabled;
+        _mediaAccessEnabled = media;
+      });
+    }
+  }
+
+  Future<void> _enableSubtitleAccess() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PhoneSetupPage(
+          settings: widget.settings,
+          onSettingsChanged: widget.onSettingsChanged,
+        ),
+      ),
+    );
+    if (mounted) await _checkSubtitleAccess();
   }
 
   @override
@@ -64,6 +104,7 @@ class _LibraryTabState extends State<LibraryTab> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _search.dispose();
     super.dispose();
   }
@@ -125,6 +166,7 @@ class _LibraryTabState extends State<LibraryTab> {
         _TopBar(
           offline: widget.offline,
           layout: settings.libraryLayout,
+          onRefresh: () => unawaited(widget.onReload()),
           onToggleLayout: () => widget.onSettingsChanged(
             settings.copyWith(
               libraryLayout: settings.libraryLayout == LibraryLayout.list
@@ -139,13 +181,34 @@ class _LibraryTabState extends State<LibraryTab> {
               setState(() => _query = value.trim().toLowerCase()),
         ),
         Expanded(
-          child: RefreshIndicator(
-            onRefresh: widget.onReload,
-            color: c.green,
-            backgroundColor: c.surface,
+          child: RefreshIndicator.noSpinner(
+            // The standard indicator stays painted during a partial drag,
+            // even after the finger reverses direction. Keep pull-to-refresh
+            // but never overlay a stuck progress circle on the library.
+            onRefresh: () async => unawaited(widget.onReload()),
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
+                if (Theme.of(context).platform == TargetPlatform.android &&
+                    (_subtitleAccessEnabled == false ||
+                        !settings.tapDisclosureAcceptedV3 ||
+                        _mediaAccessEnabled == false))
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.gutter,
+                      AppSpace.md,
+                      AppSpace.gutter,
+                      0,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: PhoneSetupCard(
+                        disclosureAccepted: settings.tapDisclosureAcceptedV3,
+                        accessibilityEnabled: _subtitleAccessEnabled == true,
+                        mediaEnabled: _mediaAccessEnabled == true,
+                        onStart: _enableSubtitleAccess,
+                      ),
+                    ),
+                  ),
                 if (widget.loading && cards.isEmpty)
                   const SliverPadding(
                     padding: EdgeInsets.fromLTRB(
@@ -193,7 +256,7 @@ class _LibraryTabState extends State<LibraryTab> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpace.gutter,
-                        AppSpace.lg,
+                        AppSpace.xs,
                         AppSpace.gutter,
                         0,
                       ),
@@ -201,50 +264,12 @@ class _LibraryTabState extends State<LibraryTab> {
                         child: _PractiseCard(count: _due, onStart: _practise),
                       ),
                     ),
-                  if (!simple) ...[
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.gutter,
-                        AppSpace.lg,
-                        AppSpace.gutter,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _AchievementCard(stats: stats),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.gutter,
-                        AppSpace.md,
-                        AppSpace.gutter,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(child: _StatRow(stats: stats)),
-                    ),
-                  ],
-                  if (!simple && !settings.tipDismissed)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.gutter,
-                        AppSpace.md,
-                        AppSpace.gutter,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _TipCard(
-                          onClose: () => widget.onSettingsChanged(
-                            settings.copyWith(tipDismissed: true),
-                          ),
-                        ),
-                      ),
-                    ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpace.gutter,
                       0,
                       AppSpace.gutter,
-                      AppSpace.h1,
+                      AppSpace.md,
                     ),
                     sliver: SliverList.builder(
                       itemCount: groups.length,
@@ -261,12 +286,53 @@ class _LibraryTabState extends State<LibraryTab> {
                           settings: settings,
                           api: widget.api,
                           onArchive: widget.onArchive,
+                          onArchiveCollapsed: widget.onArchiveCollapsed,
                           onDelete: widget.onDelete,
+                          onDeleteCollapsed: widget.onDeleteCollapsed,
+                          onSettingsChanged: widget.onSettingsChanged,
                           onChanged: widget.onReload,
                         );
                       },
                     ),
                   ),
+                  if (!simple) ...[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.gutter,
+                        AppSpace.md,
+                        AppSpace.gutter,
+                        0,
+                      ),
+                      sliver: SliverToBoxAdapter(child: _StatRow(stats: stats)),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.gutter,
+                        AppSpace.md,
+                        AppSpace.gutter,
+                        0,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _AchievementCard(stats: stats),
+                      ),
+                    ),
+                    if (!settings.tipDismissed)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpace.gutter,
+                          AppSpace.md,
+                          AppSpace.gutter,
+                          AppSpace.h1,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: _TipCard(
+                            onClose: () => widget.onSettingsChanged(
+                              settings.copyWith(tipDismissed: true),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               ],
             ),
@@ -282,11 +348,13 @@ class _TopBar extends StatelessWidget {
     required this.offline,
     required this.layout,
     required this.onToggleLayout,
+    required this.onRefresh,
   });
 
   final bool offline;
   final LibraryLayout layout;
   final VoidCallback onToggleLayout;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -324,6 +392,15 @@ class _TopBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpace.sm),
           ],
+          Squish(
+            onTap: onRefresh,
+            semanticLabel: context.t('Refresh'),
+            child: SizedBox(
+              height: 44,
+              width: 44,
+              child: Icon(Icons.refresh_rounded, color: c.ink2, size: 22),
+            ),
+          ),
           Squish(
             onTap: onToggleLayout,
             semanticLabel: layout == LibraryLayout.list
@@ -398,6 +475,29 @@ Future<void> showAchievements(BuildContext context, StudyStats stats) {
                             r'${stats.unlocked}': stats.unlocked,
                           }),
                           style: AppText.caption(c.ink3),
+                        ),
+                        // The tiers below are what the level is made of, so
+                        // this is the one place it belongs beside them.
+                        const SizedBox(height: AppSpace.sm),
+                        Row(
+                          children: [
+                            Text(
+                              '${context.t('Level')} ${stats.level.number}',
+                              style: font(
+                                size: 12.5,
+                                weight: 800,
+                                color: c.amber,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.md),
+                            Expanded(
+                              child: ProgressTrack(
+                                value: stats.level.progress,
+                                color: c.amber,
+                                height: 6,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -682,51 +782,37 @@ class _PractiseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return AppCard(
-      raised: true,
-      color: c.greenWash,
-      borderColor: c.green.withValues(alpha: .35),
-      child: Row(
-        children: [
-          IconTile(
-            icon: Icons.psychology_rounded,
-            color: c.green,
-            background: c.surface,
-          ),
-          const SizedBox(width: AppSpace.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  count == 1
-                      ? context.t('1 word to revisit')
-                      : context.tf(r'$count words to revisit', {
-                          r'$count': count,
-                        }),
-                  style: font(size: 16, weight: 800, color: c.ink),
-                ),
-                const SizedBox(height: AppSpace.xxs),
-                Text(
-                  context.t('Two minutes now beats reading the list again.'),
-                  style: font(
-                    size: 13,
-                    weight: 600,
-                    color: c.ink3,
-                    height: 1.35,
-                  ),
-                ),
-              ],
+    final label = count == 1
+        ? context.t('1 word to revisit')
+        : context.tf(r'$count words to revisit', {r'$count': count});
+    return Squish(
+      onTap: onStart,
+      semanticLabel: label,
+      child: AppCard(
+        color: c.greenWash,
+        borderColor: c.green.withValues(alpha: .35),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.sm,
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.psychology_rounded, color: c.green, size: 22),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Text(
+                label,
+                style: font(size: 14, weight: 800, color: c.ink),
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpace.md),
-          PushButton(
-            label: context.t('Start'),
-            expand: false,
-            compact: true,
-            onPressed: onStart,
-          ),
-        ],
+            Text(
+              context.t('Start'),
+              style: font(size: 13, weight: 800, color: c.green),
+            ),
+            const SizedBox(width: AppSpace.xs),
+            Icon(Icons.arrow_forward_rounded, color: c.green, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -842,7 +928,10 @@ class _SourceSection extends StatelessWidget {
     required this.settings,
     required this.api,
     required this.onArchive,
+    required this.onArchiveCollapsed,
     required this.onDelete,
+    required this.onDeleteCollapsed,
+    required this.onSettingsChanged,
     required this.onChanged,
   });
 
@@ -851,7 +940,10 @@ class _SourceSection extends StatelessWidget {
   final AppSettings settings;
   final SyncApi api;
   final Future<bool> Function(StudyCard) onArchive;
+  final Future<void> Function(StudyCard) onArchiveCollapsed;
   final Future<bool> Function(StudyCard) onDelete;
+  final Future<void> Function(StudyCard) onDeleteCollapsed;
+  final ValueChanged<AppSettings> onSettingsChanged;
   final Future<void> Function() onChanged;
 
   @override
@@ -864,11 +956,11 @@ class _SourceSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpace.xs,
-            AppSpace.xxl,
+            grid ? AppSpace.lg : AppSpace.xxl,
             AppSpace.xs,
-            AppSpace.md,
+            grid ? AppSpace.sm : AppSpace.md,
           ),
           child: Row(
             children: [
@@ -898,30 +990,54 @@ class _SourceSection extends StatelessWidget {
           ),
         ),
         if (grid)
-          GridView.builder(
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: cards.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: AppSpace.md,
-              mainAxisSpacing: AppSpace.md,
-              childAspectRatio: .95,
-            ),
-            itemBuilder: (context, index) => _swipeable(cards[index], true),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = cards.length == 1 || constraints.maxWidth < 330
+                  ? 1
+                  : 2;
+              final cardWidth =
+                  (constraints.maxWidth - (columns - 1) * AppSpace.sm) /
+                  columns;
+              // Cards can have different translated text lengths. Let each row
+              // take its natural height instead of reserving a fixed grid cell.
+              return Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                children: [
+                  for (final card in cards)
+                    SizedBox(width: cardWidth, child: _swipeable(card, true)),
+                ],
+              );
+            },
           )
         else
-          for (final card in cards)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.md),
-              child: _swipeable(card, false),
-            ),
+          for (final card in cards) _swipeable(card, false, gap: AppSpace.md),
       ],
     );
   }
 
-  Widget _swipeable(StudyCard card, bool grid) => Builder(
+  /// Asks before deleting until the reader unticks "Ask me next time"; from
+  /// then on the swipe alone deletes, in one motion.
+  Future<bool> _confirmDelete(BuildContext context, StudyCard card) async {
+    final askAgain = ValueNotifier(true);
+    final sure = await confirmDestructive(
+      context,
+      title: context.tf(r'Delete “$word”?', {r'$word': card.learningLabel}),
+      message: context.t(
+        'This removes it from every device signed in to your account. To retire a word you already know, swipe right instead.',
+      ),
+      confirmLabel: context.t('Delete'),
+      cancelLabel: context.t('Keep it'),
+      askAgain: askAgain,
+    );
+    if (sure && !askAgain.value) {
+      onSettingsChanged(settings.copyWith(confirmDelete: false));
+    }
+    askAgain.dispose();
+    return sure;
+  }
+
+  Widget _swipeable(StudyCard card, bool grid, {double gap = 0}) => Builder(
     builder: (context) {
       final c = context.c;
       return SwipeRow(
@@ -929,11 +1045,13 @@ class _SourceSection extends StatelessWidget {
         // hand its collapse animation to whichever card takes its place.
         key: ValueKey('swipe-${card.id}'),
         radius: AppRadius.card,
+        gap: gap,
         startAction: SwipeAction(
           icon: Icons.workspace_premium_rounded,
           label: context.t('Learned'),
           color: c.green,
           onTriggered: () => onArchive(card),
+          onCollapsed: () => onArchiveCollapsed(card),
         ),
         endAction: SwipeAction(
           icon: Icons.delete_rounded,
@@ -941,28 +1059,30 @@ class _SourceSection extends StatelessWidget {
           color: c.red,
           // Deleting is the one action with no way back: the archive can
           // restore a learned word, but a deleted one is gone from every
-          // device. One tap to confirm is worth it.
-          confirm: () => confirmDestructive(
-            context,
-            title: 'Delete “${card.learningLabel}”?',
-            message: context.t(
-              'This removes it from every device signed in to your account. To retire a word you already know, swipe right instead.',
-            ),
-            confirmLabel: context.t('Delete'),
-            cancelLabel: context.t('Keep it'),
-          ),
+          // device. One tap to confirm, until the reader says otherwise.
+          confirm: settings.confirmDelete
+              ? () => _confirmDelete(context, card)
+              : null,
           onTriggered: () => onDelete(card),
+          onCollapsed: () => onDeleteCollapsed(card),
         ),
         child: StudyCardTile(
           card: card,
           compact: grid || settings.compactCards,
           accent: c.accentFor(card.mediaTitle),
           showContext: settings.showOriginal && !grid,
+          showChips: !grid,
           onTap: () async {
             final changed = await Navigator.push<bool>(
               context,
-              MaterialPageRoute(
-                builder: (_) => DetailPage(api: api, card: card),
+              PageRouteBuilder<bool>(
+                pageBuilder: (_, _, _) => DetailPage(api: api, card: card),
+                transitionDuration: const Duration(milliseconds: 180),
+                // The default pop transition keeps an invisible route above
+                // the library for a moment and swallows the next scroll.
+                reverseTransitionDuration: Duration.zero,
+                transitionsBuilder: (_, animation, _, child) =>
+                    FadeTransition(opacity: animation, child: child),
               ),
             );
             if (changed == true) await onChanged();
@@ -981,6 +1101,7 @@ class StudyCardTile extends StatelessWidget {
     required this.accent,
     this.compact = false,
     this.showContext = true,
+    this.showChips = true,
     this.onTap,
     this.trailing,
     super.key,
@@ -990,6 +1111,7 @@ class StudyCardTile extends StatelessWidget {
   final Color accent;
   final bool compact;
   final bool showContext;
+  final bool showChips;
   final VoidCallback? onTap;
   final Widget? trailing;
 
@@ -1002,7 +1124,7 @@ class StudyCardTile extends StatelessWidget {
     return TiltMedallion(
       child: Squish(
         onTap: onTap,
-        semanticLabel: '${card.learningLabel}. ${card.primaryMeaning}',
+        semanticLabel: '${card.cardTitle}. ${card.cardTranslation}',
         child: Container(
           decoration: BoxDecoration(
             color: c.lip,
@@ -1039,7 +1161,7 @@ class StudyCardTile extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    card.learningLabel,
+                                    card.cardTitle,
                                     maxLines: compact ? 2 : 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: compact
@@ -1060,7 +1182,7 @@ class StudyCardTile extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpace.xs),
                             Text(
-                              card.primaryMeaning,
+                              card.cardTranslation,
                               maxLines: compact ? 2 : 3,
                               overflow: TextOverflow.ellipsis,
                               style: font(
@@ -1105,7 +1227,7 @@ class StudyCardTile extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            if (chips.isNotEmpty) ...[
+                            if (showChips && chips.isNotEmpty) ...[
                               SizedBox(
                                 height: compact ? AppSpace.sm : AppSpace.md,
                               ),

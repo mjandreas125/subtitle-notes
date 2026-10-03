@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,6 +28,10 @@ class _DetailPageState extends State<DetailPage> {
   /// True when what is on screen came out of the cache rather than the server.
   bool _fromCache = false;
 
+  /// How many times the card was fetched again while the server was still
+  /// writing its explanation and examples.
+  int _followUps = 0;
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +42,20 @@ class _DetailPageState extends State<DetailPage> {
     try {
       _detail = await widget.api.detail(widget.card.id);
       _fromCache = false;
+      // Not yet read for study. The background pass usually lands within
+      // half a minute, so keep looking; only if it still has not (it ran out
+      // of the time a background task gets) ask for the reading here. Asking
+      // earlier would read the same card twice, at twice the cost.
+      if (_detail?.refining == true && _followUps < 8) {
+        _followUps++;
+        if (_followUps < 8) {
+          Future<void>.delayed(const Duration(seconds: 6), () {
+            if (mounted) _load();
+          });
+        } else {
+          unawaited(_completeReading());
+        }
+      }
     } catch (error) {
       // No signal. A card opened before is kept on the phone, and reading it
       // again is the whole point of having saved it.
@@ -48,6 +68,24 @@ class _DetailPageState extends State<DetailPage> {
       }
     }
     if (mounted) setState(() {});
+  }
+
+  /// Has the server finish the study reading of this card now, quietly.
+  Future<void> _completeReading() async {
+    if (mounted) setState(() => _rereading = true);
+    try {
+      final fresh = await widget.api.reread(widget.card.id);
+      if (mounted) {
+        setState(() {
+          _detail = fresh;
+          _fromCache = false;
+        });
+      }
+    } catch (_) {
+      // The card on screen is still a card; the next opening tries again.
+    } finally {
+      if (mounted) setState(() => _rereading = false);
+    }
   }
 
   /// Writing the meaning yourself, when the model got it wrong.
@@ -110,8 +148,12 @@ class _DetailPageState extends State<DetailPage> {
       });
       _tell(
         answer.votes >= answer.quorum
-            ? context.t('Saved - enough people agree, so this is the default now.')
-            : context.t('Saved. If others write the same, it becomes the default.'),
+            ? context.t(
+                'Saved - enough people agree, so this is the default now.',
+              )
+            : context.t(
+                'Saved. If others write the same, it becomes the default.',
+              ),
       );
     } on ApiException catch (error) {
       _report(error.message);
@@ -133,7 +175,11 @@ class _DetailPageState extends State<DetailPage> {
         _detail = fresh;
         _fromCache = false;
       });
-      _tell('Read again: “${fresh.primaryMeaning}”');
+      _tell(
+        context.tf(r'Read again: “$meaning”', {
+          r'$meaning': fresh.primaryMeaning,
+        }),
+      );
     } on ApiException catch (error) {
       _report(error.message);
     } catch (_) {
@@ -159,7 +205,9 @@ class _DetailPageState extends State<DetailPage> {
     final confirmed = await confirmDestructive(
       context,
       title: context.t('Delete this word?'),
-      message: context.t('It is removed from every device signed in to your account.'),
+      message: context.t(
+        'It is removed from every device signed in to your account.',
+      ),
       confirmLabel: context.t('Delete'),
       cancelLabel: context.t('Keep it'),
     );
@@ -200,7 +248,7 @@ class _DetailPageState extends State<DetailPage> {
         SnackBar(
           backgroundColor: c.green,
           content: Text(
-            message,
+            context.t(message),
             style: font(size: 15, weight: 700, color: c.onGreen, height: 1.3),
           ),
         ),
@@ -230,7 +278,7 @@ class _DetailPageState extends State<DetailPage> {
                   AppSpace.h1,
                 ),
                 children: [
-                  _Hero(card: card, accent: accent),
+                  _Hero(card: item ?? card, accent: accent),
                   if (card.sourceChips.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.md),
                     Wrap(
@@ -262,7 +310,9 @@ class _DetailPageState extends State<DetailPage> {
                     EmptyState(
                       icon: Icons.wifi_off_rounded,
                       title: context.t('Details unavailable'),
-                      message: context.t('The word is saved. Its examples need a connection.'),
+                      message: context.t(
+                        'The word is saved. Its examples need a connection.',
+                      ),
                       tone: c.blue,
                       action: PushButton(
                         label: context.t('Retry'),
@@ -273,11 +323,40 @@ class _DetailPageState extends State<DetailPage> {
                       ),
                     )
                   else ...[
-                    if (item.synonyms.isNotEmpty)
-                      _SynonymSection(
-                        values: item.synonyms,
-                        color: c.green,
+                    // What to learn first: the expression inside a longer
+                    // selection, with its meaning in this line. A phrase the
+                    // reader chose word by word is already the headline.
+                    if (item.focusPhrase?.isNotEmpty == true &&
+                        !_same(item.focusPhrase, item.focusWord) &&
+                        !_same(item.focusPhrase, item.selectedText))
+                      _TextSection(
+                        title: context.t('Useful expression'),
+                        value: item.focusPhrase!,
+                        translation: item.focusTranslation,
+                        icon: Icons.auto_awesome_rounded,
+                        color: c.purple,
+                        emphasise: true,
                       ),
+                    if (item.usefulKeyword != null &&
+                        !_same(item.usefulKeyword, card.cardTitle) &&
+                        !_same(item.focusPhrase, item.selectedText))
+                      _TextSection(
+                        title: context.t('Key word'),
+                        value: item.usefulKeyword!,
+                        translation:
+                            !_same(item.usefulKeyword, item.focusWord) ||
+                                (item.focusPhrase?.isNotEmpty == true &&
+                                    !_same(item.focusPhrase, item.focusWord))
+                            ? null
+                            : item.focusTranslation,
+                        icon: Icons.key_rounded,
+                        color: c.amber,
+                        emphasise: true,
+                      ),
+                    // Synonyms and the literal image belong to that
+                    // expression, so a whole line keeps them too.
+                    if (item.synonyms.isNotEmpty)
+                      _SynonymSection(values: item.synonyms, color: c.green),
                     if (item.senseNote != null)
                       _TextSection(
                         title: context.t('Where it comes from'),
@@ -285,56 +364,45 @@ class _DetailPageState extends State<DetailPage> {
                         icon: Icons.lightbulb_rounded,
                         color: c.amber,
                       ),
-                    if (item.variants.isNotEmpty)
+                    if (item.explain != null)
+                      _TextSection(
+                        title: context.t('Why it means this here'),
+                        value: item.explain!,
+                        icon: Icons.psychology_alt_rounded,
+                        color: c.purple,
+                      ),
+                    if (item.examples.isNotEmpty)
+                      _ExampleSection(examples: item.examples, color: c.green),
+                    if (!item.isSentenceSelection && item.variants.isNotEmpty)
                       _ListSection(
                         title: context.t('All meanings'),
                         values: item.variants,
                         icon: Icons.alt_route_rounded,
                         color: c.blue,
                       ),
-                    if (item.focusPhrase?.isNotEmpty == true &&
-                        !_same(item.focusPhrase, item.focusWord))
-                      _TextSection(
-                        title: context.t('Useful expression'),
-                        value: item.focusPhrase!,
-                        icon: Icons.auto_awesome_rounded,
-                        color: c.purple,
-                        emphasise: true,
-                      ),
-                    if (item.focusWord?.isNotEmpty == true &&
-                        !_same(item.focusWord, card.learningLabel))
-                      _TextSection(
-                        title: context.t('Key word'),
-                        value: item.focusWord!,
-                        icon: Icons.key_rounded,
-                        color: c.amber,
-                        emphasise: true,
-                      ),
                     if (item.selectedText.trim().isNotEmpty &&
-                        !_same(item.selectedText, card.learningLabel))
+                        !_same(item.selectedText, card.cardTitle))
                       _TextSection(
                         title: context.t('Selected subtitle'),
                         value: item.selectedText,
                         icon: Icons.subtitles_rounded,
                         color: accent,
                       ),
-                    if (!_same(item.translation, card.primaryMeaning))
+                    if (!_same(item.translation, card.cardTranslation))
                       _TextSection(
                         title: context.t('Full translation'),
                         value: item.translation,
                         icon: Icons.translate_rounded,
                         color: c.blue,
                       ),
-                    if (item.examples.isNotEmpty)
-                      _ExampleSection(
-                        examples: item.examples,
-                        color: c.green,
-                      ),
+                    // The whole scene, and what it says, so the word is
+                    // remembered inside the moment it came from.
                     if (item.context?.isNotEmpty == true &&
                         !_same(item.context, item.selectedText))
                       _TextSection(
                         title: context.t('Scene context'),
                         value: item.context!,
+                        translation: item.contextTranslation,
                         icon: Icons.movie_filter_rounded,
                         color: c.ink3,
                       ),
@@ -361,7 +429,9 @@ class _DetailPageState extends State<DetailPage> {
                                   const SizedBox(width: AppSpace.sm),
                                   Expanded(
                                     child: Text(
-                                      context.t('Saved on this phone - reconnect to refresh it.'),
+                                      context.t(
+                                        'Saved on this phone - reconnect to refresh it.',
+                                      ),
                                       style: font(
                                         size: 13,
                                         weight: 600,
@@ -373,29 +443,40 @@ class _DetailPageState extends State<DetailPage> {
                                 ],
                               ),
                             ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: PushButton(
-                                  label: _rereading
-                                      ? context.t('Reading the line again…')
-                                      : context.t('Wrong translation?'),
-                                  icon: Icons.refresh_rounded,
-                                  tone: PushTone.neutral,
-                                  loading: _rereading,
-                                  onPressed: _rereading ? null : _reread,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpace.sm),
-                              Expanded(
-                                child: PushButton(
-                                  label: context.t('My wording'),
-                                  icon: Icons.edit_rounded,
-                                  tone: PushTone.neutral,
-                                  onPressed: _rereading ? null : _writeMyOwn,
-                                ),
-                              ),
-                            ],
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final reread = PushButton(
+                                label: _rereading
+                                    ? context.t('Reading the line again…')
+                                    : context.t('Wrong translation?'),
+                                icon: Icons.refresh_rounded,
+                                tone: PushTone.neutral,
+                                loading: _rereading,
+                                onPressed: _rereading ? null : _reread,
+                              );
+                              final wording = PushButton(
+                                label: context.t('My wording'),
+                                icon: Icons.edit_rounded,
+                                tone: PushTone.neutral,
+                                onPressed: _rereading ? null : _writeMyOwn,
+                              );
+                              if (constraints.maxWidth < 520) {
+                                return Column(
+                                  children: [
+                                    reread,
+                                    const SizedBox(height: AppSpace.sm),
+                                    wording,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                children: [
+                                  Expanded(child: reread),
+                                  const SizedBox(width: AppSpace.sm),
+                                  Expanded(child: wording),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -504,7 +585,11 @@ class _Hero extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  context.t('SAVED WORD'),
+                  context.t(
+                    card.isSentenceSelection
+                        ? 'Selected subtitle'
+                        : 'SAVED WORD',
+                  ),
                   style: font(
                     size: 11,
                     weight: 800,
@@ -517,7 +602,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.md),
             SelectableText(
-              card.learningLabel,
+              card.cardTitle,
               style: font(
                 size: 34,
                 weight: 900,
@@ -528,7 +613,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.sm),
             SelectableText(
-              card.primaryMeaning,
+              card.cardTranslation,
               style: font(
                 size: 18,
                 weight: 700,
@@ -547,12 +632,14 @@ class _TextSection extends StatelessWidget {
   const _TextSection({
     required this.title,
     required this.value,
+    this.translation,
     required this.icon,
     required this.color,
     this.emphasise = false,
   });
 
   final String title, value;
+  final String? translation;
   final IconData icon;
   final Color color;
   final bool emphasise;
@@ -574,6 +661,13 @@ class _TextSection extends StatelessWidget {
                   ? font(size: 20, weight: 800, color: c.ink, height: 1.35)
                   : font(size: 16, weight: 600, color: c.ink, height: 1.5),
             ),
+            if (translation?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: AppSpace.xs),
+              SelectableText(
+                translation!.trim(),
+                style: font(size: 16, weight: 600, color: c.ink3, height: 1.4),
+              ),
+            ],
           ],
         ),
       ),

@@ -54,7 +54,10 @@ class _DesktopAppState extends State<DesktopApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Subtitle Notes',
     debugShowCheckedModeBanner: false,
-    locale: Locale(resolvedInterfaceLanguage(_settings.interfaceLanguage)),
+    // The language shown is also the one the server answers errors in.
+    locale: Locale(
+      SyncApi.language = resolvedInterfaceLanguage(_settings.interfaceLanguage),
+    ),
     supportedLocales: interfaceLanguages.keys
         .where((code) => code != 'auto')
         .map(Locale.new)
@@ -88,9 +91,12 @@ class _DesktopAppState extends State<DesktopApp> {
           onInstallUpdate: _update == null
               ? null
               : () => DesktopUpdates.install(_update!),
-          onDisconnect: () {
+          onDisconnect: () async {
+            // Gives this computer's place back to the account first.
+            final session = _session;
+            if (session != null) await SyncApi(session).leaveDevice();
             DesktopConfig.clear();
-            setState(() => _session = null);
+            if (mounted) setState(() => _session = null);
           },
         );
       },

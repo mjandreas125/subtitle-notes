@@ -10,378 +10,17 @@
 /// because that is the only shape in which it demonstrates anything. For most
 /// readers the foreign line is English, which is what they are learning. For
 /// an English reader it is French: an English line answered in English shows
-/// no translation happening at all. Both the line and the word picked out of
-/// it are per-language strings, so a fifth example is an entry, not a change
-/// to the page.
+/// no translation happening at all.
+///
+/// The 2026-10 page keeps that argument and gives it room: words in fourteen
+/// languages drift behind the page in depth and the camera moves through them
+/// as you scroll; the tutorial is the phone app's own film (thumb on the edge,
+/// finger along the line) beside the browser's version of the same gesture;
+/// and a visitor can try one real reading without an account. Every sentence
+/// lives in home_copy.ts.
 
-type Strings = Record<string, string>;
-
-const HOME_TEXT: Record<string, Strings> = {
-  en: {
-    line: 'Il n\'est pas dans son assiette.', mark: 'assiette',
-    title: 'Subtitle Notes - translated by the line, not by the word',
-    h1: 'Translated by the line, not by the word',
-    lede: 'Highlight an unfamiliar word in subtitles, on a page or in a PDF. It is translated the way it sounds in that sentence, and it stays in your library.',
-    dict: 'A dictionary', ours: 'Subtitle Notes',
-    wrong: 'He is not in his plate.',
-    right: 'He is not feeling well.',
-    note: 'The whole line is read, so the word gets the sense it has in it - not the first entry in a dictionary.',
-    whereTitle: 'Where it works',
-    browserT: 'In the browser', browserB: 'Subtitles in web players, any text on a page, and PDFs. Hold the key, drag across the words, let go - the answer appears beside them.',
-    phoneT: 'On the phone', phoneB: 'Your words: search, revision on a schedule, and the sentence each one came from.',
-    pcT: 'On the computer', pcB: 'Subtitles in VLC while the film runs, and selected text in any program - a reader, mail, a PDF.',
-    doesTitle: 'What it does with a word',
-    keepT: 'Keeps the line', keepB: 'The sentence, the film and the episode are saved with the word, so a week later you still know what it was about.',
-    oneT: 'One library', oneB: 'Sign in with Google once. A word saved in the browser is already on your phone.',
-    backT: 'Brings it back', backB: 'First after a day, then after three, then after a week. What you forget comes back more often.',
-    sayT: 'Lets you disagree', sayB: 'Disagree with the answer? Write your own on the card. If enough people write the same one, it becomes the answer everybody gets.',
-    linkBrowser: 'Add to Chrome',
-    linkPhone: 'Download for Android',
-    linkPc: 'Download for Windows',
-    ctaLib: 'Open your library', ctaWin: 'Download for Windows',
-    alpha: 'The extension is in the Chrome Web Store. The Android app installs from a file for now, and the Windows installer is not signed yet, so both ask once whether you meant it.',
-    fPrivacy: 'Privacy', fDelete: 'Delete your account', fLibrary: 'Library', fSource: 'Source and releases',
-    fTag: 'Subtitle Notes - a place to keep the words you looked up.', langLabel: 'Language',
-  },
-  ru: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - перевод по смыслу, а не по словарю',
-    h1: 'Перевод по смыслу, а не по словарю',
-    lede: 'Выделите незнакомое слово в субтитрах, на странице или в PDF. Оно переведётся в том значении, в котором используется в этой фразе, и останется в вашей библиотеке.',
-    dict: 'Словарь', ours: 'Subtitle Notes',
-    wrong: 'никто не хочет рекорд',
-    right: 'никому не нужна судимость',
-    note: 'Читается вся строка, поэтому слово получает тот смысл, который у него в ней, а не первую статью из словаря.',
-    whereTitle: 'Где это работает',
-    browserT: 'В браузере', browserB: 'Субтитры в веб-плеерах, любой текст на странице и PDF. Зажмите клавишу, проведите по словам, отпустите - ответ появится рядом.',
-    phoneT: 'На телефоне', phoneB: 'Ваши слова: поиск, повторение по расписанию и фраза, из которой взято каждое.',
-    pcT: 'На компьютере', pcB: 'Субтитры в VLC прямо во время фильма и выделенный текст в любой программе - читалке, почте, PDF.',
-    doesTitle: 'Что происходит со словом',
-    keepT: 'Сохраняет строку', keepB: 'Вместе со словом сохраняется фраза, фильм и серия - через неделю понятно, о чём шла речь.',
-    oneT: 'Одна библиотека', oneB: 'Один вход через Google. Слово, сохранённое в браузере, уже на телефоне.',
-    backT: 'Возвращает слово', backB: 'Сначала через день, потом через три, потом через неделю. Что забывается - показывается чаще.',
-    sayT: 'Позволяет спорить', sayB: 'Не согласны с ответом? Напишите свой прямо на карточке. Если так же напишут другие, он станет общим.',
-    linkBrowser: 'Установить в браузер',
-    linkPhone: 'Скачать для Android',
-    linkPc: 'Скачать для Windows',
-    ctaLib: 'Открыть библиотеку', ctaWin: 'Скачать для Windows',
-    alpha: 'Расширение уже в Chrome Web Store. Приложение для Android пока ставится файлом, а установщик Windows не подписан - оба один раз переспросят, точно ли вы этого хотели.',
-    fPrivacy: 'Конфиденциальность', fDelete: 'Удалить аккаунт', fLibrary: 'Библиотека', fSource: 'Исходники и выпуски',
-    fTag: 'Subtitle Notes - место, где остаются слова, которые вы посмотрели.', langLabel: 'Язык',
-  },
-  et: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - tõlge lause järgi, mitte sõna järgi',
-    h1: 'Tõlge lause järgi, mitte sõna järgi',
-    lede: 'Vali tundmatu sõna subtiitrist, lehelt või PDF-ist. See tõlgitakse selles lauses kasutatud tähenduses ja jääb sinu kogusse.',
-    dict: 'Sõnaraamat', ours: 'Subtitle Notes',
-    wrong: 'keegi ei taha rekordit',
-    right: 'kellelgi pole vaja karistusregistri kannet',
-    note: 'Loetakse kogu lauset, nii et sõna saab selle tähenduse, mis tal seal on, mitte sõnaraamatu esimest kirjet.',
-    whereTitle: 'Kus see töötab',
-    browserT: 'Brauseris', browserB: 'Subtiitrid veebipleierites, iga tekst lehel ja PDF-id. Hoia klahvi, tõmba üle sõnade, lase lahti - vastus ilmub kõrvale.',
-    phoneT: 'Telefonis', phoneB: 'Sinu sõnad: otsing, kordamine ajakava järgi ja lause, kust iga sõna pärineb.',
-    pcT: 'Arvutis', pcB: 'Subtiitrid VLC-s filmi ajal ja valitud tekst ükskõik millises programmis - lugeris, e-kirjas, PDF-is.',
-    doesTitle: 'Mida sõnaga tehakse',
-    keepT: 'Hoiab lauset alles', keepB: 'Sõna juurde salvestatakse lause, film ja osa - nädala pärast tead ikka, millest jutt käis.',
-    oneT: 'Üks kogu', oneB: 'Üks Google\'i sisselogimine. Brauseris salvestatud sõna on juba telefonis.',
-    backT: 'Toob sõna tagasi', backB: 'Kõigepealt päeva pärast, siis kolme, siis nädala pärast. Mis ununeb, seda näidatakse sagedamini.',
-    sayT: 'Lubab vaielda', sayB: 'Ei nõustu vastusega? Kirjuta kaardile oma. Kui piisavalt inimesi kirjutab sama, saab sellest kõigi vastus.',
-    linkBrowser: 'Lisa brauserisse',
-    linkPhone: 'Laadi alla Androidile',
-    linkPc: 'Laadi alla Windowsile',
-    ctaLib: 'Ava oma kogu', ctaWin: 'Laadi alla Windowsile',
-    alpha: 'Laiendus on Chrome Web Store\'is. Androidi rakendus paigaldub praegu failist ja Windowsi installer pole allkirjastatud - mõlemad küsivad korra üle, kas sa ikka tahad.',
-    fPrivacy: 'Privaatsus', fDelete: 'Kustuta konto', fLibrary: 'Kogu', fSource: 'Lähtekood ja väljalasked',
-    fTag: 'Subtitle Notes - koht, kuhu jäävad sõnad, mille sa üles otsisid.', langLabel: 'Keel',
-  },
-  de: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - übersetzt nach dem Satz, nicht nach dem Wort',
-    h1: 'Übersetzt nach dem Satz, nicht nach dem Wort',
-    lede: 'Markieren Sie ein unbekanntes Wort im Untertitel, auf einer Seite oder in einem PDF. Es wird so übersetzt, wie es in diesem Satz gemeint ist, und bleibt in Ihrer Sammlung.',
-    dict: 'Ein Wörterbuch', ours: 'Subtitle Notes',
-    wrong: 'niemand will einen Rekord',
-    right: 'niemand will eine Vorstrafe',
-    note: 'Die ganze Zeile wird gelesen, also bekommt das Wort die Bedeutung, die es darin hat - nicht den ersten Eintrag im Wörterbuch.',
-    whereTitle: 'Wo es funktioniert',
-    browserT: 'Im Browser', browserB: 'Untertitel in Webplayern, jeder Text auf einer Seite und PDFs. Taste halten, über die Wörter ziehen, loslassen - die Antwort erscheint daneben.',
-    phoneT: 'Auf dem Telefon', phoneB: 'Ihre Wörter: Suche, Wiederholung nach Plan und der Satz, aus dem jedes stammt.',
-    pcT: 'Auf dem Computer', pcB: 'Untertitel in VLC während der Film läuft, und markierter Text in jedem Programm - Lese-App, Mail, PDF.',
-    doesTitle: 'Was mit einem Wort geschieht',
-    keepT: 'Behält die Zeile', keepB: 'Satz, Film und Folge werden mit dem Wort gespeichert - eine Woche später wissen Sie noch, worum es ging.',
-    oneT: 'Eine Sammlung', oneB: 'Einmal mit Google anmelden. Ein im Browser gespeichertes Wort ist schon auf dem Telefon.',
-    backT: 'Bringt es zurück', backB: 'Zuerst nach einem Tag, dann nach drei, dann nach einer Woche. Was Sie vergessen, kommt häufiger.',
-    sayT: 'Lässt Sie widersprechen', sayB: 'Mit der Antwort nicht einverstanden? Schreiben Sie Ihre eigene auf die Karte. Schreiben genug Leute dieselbe, wird sie die Antwort für alle.',
-    linkBrowser: 'Zu Chrome hinzufügen',
-    linkPhone: 'Für Android herunterladen',
-    linkPc: 'Für Windows herunterladen',
-    ctaLib: 'Sammlung öffnen', ctaWin: 'Für Windows herunterladen',
-    alpha: 'Die Erweiterung ist im Chrome Web Store. Die Android-App wird vorerst aus einer Datei installiert und das Windows-Installationsprogramm ist noch nicht signiert - beide fragen einmal nach.',
-    fPrivacy: 'Datenschutz', fDelete: 'Konto löschen', fLibrary: 'Sammlung', fSource: 'Quellcode und Releases',
-    fTag: 'Subtitle Notes - ein Ort für die Wörter, die Sie nachgeschlagen haben.', langLabel: 'Sprache',
-  },
-  fr: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - traduit d\'après la phrase, pas d\'après le mot',
-    h1: 'Traduit d\'après la phrase, pas d\'après le mot',
-    lede: 'Sélectionnez un mot inconnu dans un sous-titre, sur une page ou dans un PDF. Il est traduit dans le sens qu\'il a dans cette phrase et reste dans votre bibliothèque.',
-    dict: 'Un dictionnaire', ours: 'Subtitle Notes',
-    wrong: 'personne ne veut un record',
-    right: 'personne ne veut de casier judiciaire',
-    note: 'La phrase entière est lue, donc le mot reçoit le sens qu\'il a dedans - pas la première entrée du dictionnaire.',
-    whereTitle: 'Où cela fonctionne',
-    browserT: 'Dans le navigateur', browserB: 'Sous-titres des lecteurs web, n\'importe quel texte d\'une page, et les PDF. Maintenez la touche, glissez sur les mots, relâchez : la réponse apparaît à côté.',
-    phoneT: 'Sur le téléphone', phoneB: 'Vos mots : recherche, révision programmée et la phrase dont chacun vient.',
-    pcT: 'Sur l\'ordinateur', pcB: 'Les sous-titres dans VLC pendant le film, et le texte sélectionné dans n\'importe quel programme - liseuse, messagerie, PDF.',
-    doesTitle: 'Ce qui arrive à un mot',
-    keepT: 'Garde la réplique', keepB: 'La phrase, le film et l\'épisode sont gardés avec le mot : une semaine plus tard vous savez encore de quoi il s\'agissait.',
-    oneT: 'Une seule bibliothèque', oneB: 'Une connexion Google. Un mot gardé dans le navigateur est déjà sur le téléphone.',
-    backT: 'Le fait revenir', backB: 'D\'abord après un jour, puis trois, puis une semaine. Ce que vous oubliez revient plus souvent.',
-    sayT: 'Vous laisse contredire', sayB: 'Pas d\'accord avec la réponse ? Écrivez la vôtre sur la fiche. Si assez de gens écrivent la même, elle devient la réponse de tout le monde.',
-    linkBrowser: 'Ajouter à Chrome',
-    linkPhone: 'Télécharger pour Android',
-    linkPc: 'Télécharger pour Windows',
-    ctaLib: 'Ouvrir la bibliothèque', ctaWin: 'Télécharger pour Windows',
-    alpha: 'L\'extension est dans le Chrome Web Store. L\'application Android s\'installe pour l\'instant depuis un fichier et l\'installateur Windows n\'est pas signé : les deux demandent une confirmation.',
-    fPrivacy: 'Confidentialité', fDelete: 'Supprimer le compte', fLibrary: 'Bibliothèque', fSource: 'Sources et versions',
-    fTag: 'Subtitle Notes - un endroit pour les mots que vous avez cherchés.', langLabel: 'Langue',
-  },
-  es: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - traducido por la frase, no por la palabra',
-    h1: 'Traducido por la frase, no por la palabra',
-    lede: 'Selecciona una palabra desconocida en un subtítulo, en una página o en un PDF. Se traduce en el sentido que tiene en esa frase y se queda en tu biblioteca.',
-    dict: 'Un diccionario', ours: 'Subtitle Notes',
-    wrong: 'nadie quiere un récord',
-    right: 'nadie quiere antecedentes penales',
-    note: 'Se lee la frase entera, así que la palabra recibe el sentido que tiene en ella, no la primera entrada del diccionario.',
-    whereTitle: 'Dónde funciona',
-    browserT: 'En el navegador', browserB: 'Subtítulos en reproductores web, cualquier texto de una página y PDF. Mantén la tecla, arrastra sobre las palabras, suelta: la respuesta aparece al lado.',
-    phoneT: 'En el teléfono', phoneB: 'Tus palabras: búsqueda, repaso programado y la frase de la que salió cada una.',
-    pcT: 'En el ordenador', pcB: 'Subtítulos en VLC mientras corre la película, y texto seleccionado en cualquier programa: un lector, el correo, un PDF.',
-    doesTitle: 'Qué le pasa a una palabra',
-    keepT: 'Guarda la frase', keepB: 'La frase, la película y el episodio se guardan con la palabra: una semana después todavía sabes de qué iba.',
-    oneT: 'Una sola biblioteca', oneB: 'Un inicio de sesión con Google. Una palabra guardada en el navegador ya está en el teléfono.',
-    backT: 'La trae de vuelta', backB: 'Primero al día siguiente, luego a los tres, luego a la semana. Lo que se olvida aparece más a menudo.',
-    sayT: 'Te deja discrepar', sayB: '¿No estás de acuerdo con la respuesta? Escribe la tuya en la ficha. Si bastante gente escribe la misma, se convierte en la de todos.',
-    linkBrowser: 'Añadir a Chrome',
-    linkPhone: 'Descargar para Android',
-    linkPc: 'Descargar para Windows',
-    ctaLib: 'Abrir la biblioteca', ctaWin: 'Descargar para Windows',
-    alpha: 'La extensión está en la Chrome Web Store. La aplicación de Android se instala de momento desde un archivo y el instalador de Windows aún no está firmado: los dos preguntan una vez.',
-    fPrivacy: 'Privacidad', fDelete: 'Eliminar la cuenta', fLibrary: 'Biblioteca', fSource: 'Código y versiones',
-    fTag: 'Subtitle Notes - un sitio donde se quedan las palabras que buscaste.', langLabel: 'Idioma',
-  },
-  it: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - tradotto dalla frase, non dalla parola',
-    h1: 'Tradotto dalla frase, non dalla parola',
-    lede: 'Seleziona una parola sconosciuta in un sottotitolo, su una pagina o in un PDF. Viene tradotta nel senso che ha in quella frase e resta nella tua raccolta.',
-    dict: 'Un dizionario', ours: 'Subtitle Notes',
-    wrong: 'nessuno vuole un record',
-    right: 'nessuno vuole precedenti penali',
-    note: 'Viene letta tutta la frase, così la parola prende il senso che ha lì dentro, non la prima voce del dizionario.',
-    whereTitle: 'Dove funziona',
-    browserT: 'Nel browser', browserB: 'Sottotitoli nei player web, qualsiasi testo su una pagina e i PDF. Tieni premuto il tasto, trascina sulle parole, lascia: la risposta compare accanto.',
-    phoneT: 'Sul telefono', phoneB: 'Le tue parole: ricerca, ripasso programmato e la frase da cui viene ciascuna.',
-    pcT: 'Sul computer', pcB: 'Sottotitoli in VLC mentre il film va, e testo selezionato in qualunque programma: un lettore, la posta, un PDF.',
-    doesTitle: 'Che cosa succede a una parola',
-    keepT: 'Tiene la battuta', keepB: 'La frase, il film e l\'episodio restano con la parola: una settimana dopo sai ancora di che si trattava.',
-    oneT: 'Una sola raccolta', oneB: 'Un accesso con Google. Una parola salvata nel browser è già sul telefono.',
-    backT: 'La riporta indietro', backB: 'Prima dopo un giorno, poi dopo tre, poi dopo una settimana. Quello che dimentichi torna più spesso.',
-    sayT: 'Ti lascia dissentire', sayB: 'Non sei d\'accordo con la risposta? Scrivi la tua sulla scheda. Se abbastanza persone scrivono la stessa, diventa quella di tutti.',
-    linkBrowser: 'Aggiungi a Chrome',
-    linkPhone: 'Scarica per Android',
-    linkPc: 'Scarica per Windows',
-    ctaLib: 'Apri la raccolta', ctaWin: 'Scarica per Windows',
-    alpha: 'L\'estensione è nel Chrome Web Store. L\'app Android per ora si installa da un file e l\'installer per Windows non è firmato: entrambi chiedono conferma una volta.',
-    fPrivacy: 'Privacy', fDelete: 'Elimina l\'account', fLibrary: 'Raccolta', fSource: 'Sorgenti e versioni',
-    fTag: 'Subtitle Notes - un posto per le parole che hai cercato.', langLabel: 'Lingua',
-  },
-  pt: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - traduzido pela frase, não pela palavra',
-    h1: 'Traduzido pela frase, não pela palavra',
-    lede: 'Selecione uma palavra desconhecida numa legenda, numa página ou num PDF. É traduzida no sentido que tem nessa frase e fica na sua biblioteca.',
-    dict: 'Um dicionário', ours: 'Subtitle Notes',
-    wrong: 'ninguém quer um recorde',
-    right: 'ninguém quer registo criminal',
-    note: 'Lê-se a frase inteira, por isso a palavra recebe o sentido que tem nela, não a primeira entrada do dicionário.',
-    whereTitle: 'Onde funciona',
-    browserT: 'No navegador', browserB: 'Legendas em leitores web, qualquer texto numa página e PDF. Segure a tecla, arraste sobre as palavras, largue: a resposta aparece ao lado.',
-    phoneT: 'No telemóvel', phoneB: 'As suas palavras: pesquisa, revisão com horário e a frase de onde veio cada uma.',
-    pcT: 'No computador', pcB: 'Legendas no VLC durante o filme, e texto selecionado em qualquer programa: um leitor, o correio, um PDF.',
-    doesTitle: 'O que acontece a uma palavra',
-    keepT: 'Guarda a fala', keepB: 'A frase, o filme e o episódio ficam com a palavra: uma semana depois ainda sabe do que se tratava.',
-    oneT: 'Uma só biblioteca', oneB: 'Uma entrada com o Google. Uma palavra guardada no navegador já está no telemóvel.',
-    backT: 'Traz de volta', backB: 'Primeiro ao fim de um dia, depois de três, depois de uma semana. O que se esquece aparece mais vezes.',
-    sayT: 'Deixa discordar', sayB: 'Não concorda com a resposta? Escreva a sua no cartão. Se gente suficiente escrever a mesma, passa a ser a de todos.',
-    linkBrowser: 'Adicionar ao Chrome',
-    linkPhone: 'Transferir para Android',
-    linkPc: 'Transferir para Windows',
-    ctaLib: 'Abrir a biblioteca', ctaWin: 'Transferir para Windows',
-    alpha: 'A extensão está na Chrome Web Store. A aplicação Android instala-se por agora a partir de um ficheiro e o instalador do Windows não está assinado: ambos perguntam uma vez.',
-    fPrivacy: 'Privacidade', fDelete: 'Apagar a conta', fLibrary: 'Biblioteca', fSource: 'Código e versões',
-    fTag: 'Subtitle Notes - um sítio para as palavras que foi procurar.', langLabel: 'Idioma',
-  },
-  pl: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - tłumaczenie według zdania, nie według słowa',
-    h1: 'Tłumaczenie według zdania, nie według słowa',
-    lede: 'Zaznacz nieznane słowo w napisach, na stronie albo w PDF-ie. Zostanie przetłumaczone tak, jak brzmi w tym zdaniu, i zostanie w twojej bibliotece.',
-    dict: 'Słownik', ours: 'Subtitle Notes',
-    wrong: 'nikt nie chce rekordu',
-    right: 'nikt nie chce kartoteki karnej',
-    note: 'Czytane jest całe zdanie, więc słowo dostaje sens, który w nim ma, a nie pierwsze hasło ze słownika.',
-    whereTitle: 'Gdzie to działa',
-    browserT: 'W przeglądarce', browserB: 'Napisy w odtwarzaczach webowych, dowolny tekst na stronie i PDF-y. Przytrzymaj klawisz, przeciągnij po słowach, puść - odpowiedź pojawi się obok.',
-    phoneT: 'W telefonie', phoneB: 'Twoje słowa: wyszukiwanie, powtórki według planu i zdanie, z którego pochodzi każde.',
-    pcT: 'Na komputerze', pcB: 'Napisy w VLC w trakcie filmu i zaznaczony tekst w dowolnym programie - czytniku, poczcie, PDF-ie.',
-    doesTitle: 'Co dzieje się ze słowem',
-    keepT: 'Zachowuje kwestię', keepB: 'Zdanie, film i odcinek zapisują się razem ze słowem - po tygodniu nadal wiesz, o co chodziło.',
-    oneT: 'Jedna biblioteka', oneB: 'Jedno logowanie Google. Słowo zapisane w przeglądarce jest już w telefonie.',
-    backT: 'Przypomina je', backB: 'Najpierw po dniu, potem po trzech, potem po tygodniu. To, co się zapomina, wraca częściej.',
-    sayT: 'Pozwala się nie zgodzić', sayB: 'Nie zgadzasz się z odpowiedzią? Napisz własną na karcie. Jeśli dość osób napisze tę samą, stanie się odpowiedzią dla wszystkich.',
-    linkBrowser: 'Dodaj do Chrome',
-    linkPhone: 'Pobierz na Androida',
-    linkPc: 'Pobierz na Windows',
-    ctaLib: 'Otwórz bibliotekę', ctaWin: 'Pobierz na Windows',
-    alpha: 'Rozszerzenie jest w Chrome Web Store. Aplikacja na Androida instaluje się na razie z pliku, a instalator Windows nie jest podpisany - oba raz zapytają, czy na pewno.',
-    fPrivacy: 'Prywatność', fDelete: 'Usuń konto', fLibrary: 'Biblioteka', fSource: 'Kod i wydania',
-    fTag: 'Subtitle Notes - miejsce na słowa, które sprawdziłeś.', langLabel: 'Język',
-  },
-  uk: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - переклад за змістом, а не за словником',
-    h1: 'Переклад за змістом, а не за словником',
-    lede: 'Виділіть незнайоме слово в субтитрі, на сторінці або в PDF. Воно перекладеться в тому значенні, яке має в цій фразі, і лишиться у вашій бібліотеці.',
-    dict: 'Словник', ours: 'Subtitle Notes',
-    wrong: 'ніхто не хоче рекорд',
-    right: 'нікому не потрібна судимість',
-    note: 'Читається весь рядок, тож слово отримує той сенс, який має в ньому, а не першу статтю зі словника.',
-    whereTitle: 'Де це працює',
-    browserT: 'У браузері', browserB: 'Субтитри у веб-плеєрах, будь-який текст на сторінці та PDF. Затисніть клавішу, проведіть по словах, відпустіть - відповідь з\'явиться поруч.',
-    phoneT: 'У телефоні', phoneB: 'Ваші слова: пошук, повторення за розкладом і фраза, з якої взяте кожне.',
-    pcT: 'На комп\'ютері', pcB: 'Субтитри у VLC просто під час фільму й виділений текст у будь-якій програмі - читалці, пошті, PDF.',
-    doesTitle: 'Що стається зі словом',
-    keepT: 'Зберігає рядок', keepB: 'Разом зі словом зберігається фраза, фільм і серія - через тиждень ви ще пам\'ятаєте, про що йшлося.',
-    oneT: 'Одна бібліотека', oneB: 'Один вхід через Google. Слово, збережене в браузері, уже в телефоні.',
-    backT: 'Повертає слово', backB: 'Спершу через день, потім через три, потім через тиждень. Те, що забувається, показується частіше.',
-    sayT: 'Дозволяє сперечатися', sayB: 'Не згодні з відповіддю? Напишіть свою на картці. Якщо так само напишуть інші, вона стане спільною.',
-    linkBrowser: 'Додати в браузер',
-    linkPhone: 'Завантажити для Android',
-    linkPc: 'Завантажити для Windows',
-    ctaLib: 'Відкрити бібліотеку', ctaWin: 'Завантажити для Windows',
-    alpha: 'Розширення вже в Chrome Web Store. Застосунок для Android поки ставиться файлом, а інсталятор Windows не підписаний - обидва один раз перепитають.',
-    fPrivacy: 'Конфіденційність', fDelete: 'Видалити акаунт', fLibrary: 'Бібліотека', fSource: 'Код і випуски',
-    fTag: 'Subtitle Notes - місце, де лишаються слова, які ви подивилися.', langLabel: 'Мова',
-  },
-  nl: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - vertaald naar de zin, niet naar het woord',
-    h1: 'Vertaald naar de zin, niet naar het woord',
-    lede: 'Selecteer een onbekend woord in een ondertitel, op een pagina of in een PDF. Het wordt vertaald zoals het in die zin klinkt en blijft in je bibliotheek.',
-    dict: 'Een woordenboek', ours: 'Subtitle Notes',
-    wrong: 'niemand wil een record',
-    right: 'niemand wil een strafblad',
-    note: 'De hele zin wordt gelezen, dus krijgt het woord de betekenis die het daarin heeft - niet het eerste lemma uit het woordenboek.',
-    whereTitle: 'Waar het werkt',
-    browserT: 'In de browser', browserB: 'Ondertitels in webspelers, elke tekst op een pagina en PDF\'s. Houd de toets vast, sleep over de woorden, laat los - het antwoord verschijnt ernaast.',
-    phoneT: 'Op de telefoon', phoneB: 'Jouw woorden: zoeken, herhalen volgens schema en de zin waar elk woord uit komt.',
-    pcT: 'Op de computer', pcB: 'Ondertitels in VLC terwijl de film loopt, en geselecteerde tekst in elk programma - een lezer, de mail, een PDF.',
-    doesTitle: 'Wat er met een woord gebeurt',
-    keepT: 'Bewaart de zin', keepB: 'De zin, de film en de aflevering worden bij het woord bewaard - een week later weet je nog waar het over ging.',
-    oneT: 'Eén bibliotheek', oneB: 'Eén keer inloggen met Google. Een woord dat je in de browser bewaart, staat al op je telefoon.',
-    backT: 'Brengt het terug', backB: 'Eerst na een dag, dan na drie, dan na een week. Wat je vergeet, komt vaker terug.',
-    sayT: 'Laat je het oneens zijn', sayB: 'Niet eens met het antwoord? Schrijf je eigen antwoord op de kaart. Schrijven genoeg mensen hetzelfde, dan wordt dat het antwoord voor iedereen.',
-    linkBrowser: 'Aan Chrome toevoegen',
-    linkPhone: 'Downloaden voor Android',
-    linkPc: 'Downloaden voor Windows',
-    ctaLib: 'Open je bibliotheek', ctaWin: 'Downloaden voor Windows',
-    alpha: 'De extensie staat in de Chrome Web Store. De Android-app wordt voorlopig uit een bestand geïnstalleerd en het Windows-installatieprogramma is niet ondertekend - beide vragen het één keer.',
-    fPrivacy: 'Privacy', fDelete: 'Account verwijderen', fLibrary: 'Bibliotheek', fSource: 'Broncode en releases',
-    fTag: 'Subtitle Notes - een plek voor de woorden die je opzocht.', langLabel: 'Taal',
-  },
-  tr: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - kelimeye göre değil, cümleye göre çeviri',
-    h1: 'Kelimeye göre değil, cümleye göre çeviri',
-    lede: 'Altyazıda, bir sayfada ya da PDF\'te bilmediğin bir kelimeyi seç. O cümlede nasıl geçiyorsa öyle çevrilir ve kitaplığında kalır.',
-    dict: 'Sözlük', ours: 'Subtitle Notes',
-    wrong: 'kimse rekor istemez',
-    right: 'kimse sabıka kaydı istemez',
-    note: 'Cümlenin tamamı okunur, yani kelime sözlükteki ilk karşılığı değil, o cümledeki anlamını alır.',
-    whereTitle: 'Nerede çalışır',
-    browserT: 'Tarayıcıda', browserB: 'Web oynatıcılardaki altyazılar, sayfadaki her metin ve PDF\'ler. Tuşu basılı tut, kelimelerin üzerinden sürükle, bırak - cevap yanında belirir.',
-    phoneT: 'Telefonda', phoneB: 'Kelimelerin: arama, programa göre tekrar ve her birinin geldiği cümle.',
-    pcT: 'Bilgisayarda', pcB: 'Film oynarken VLC\'deki altyazılar ve herhangi bir programdaki seçili metin - okuyucu, e-posta, PDF.',
-    doesTitle: 'Bir kelimeye ne olur',
-    keepT: 'Cümleyi saklar', keepB: 'Cümle, film ve bölüm kelimeyle birlikte saklanır - bir hafta sonra da neyin konuşulduğunu bilirsin.',
-    oneT: 'Tek kitaplık', oneB: 'Google ile bir kez giriş. Tarayıcıda kaydettiğin kelime telefonunda zaten var.',
-    backT: 'Geri getirir', backB: 'Önce bir gün sonra, sonra üç gün, sonra bir hafta. Unuttukların daha sık gösterilir.',
-    sayT: 'İtiraz etmene izin verir', sayB: 'Cevaba katılmıyor musun? Kendi karşılığını karta yaz. Yeterince kişi aynısını yazarsa herkesin gördüğü cevap o olur.',
-    linkBrowser: 'Chrome\'a ekle',
-    linkPhone: 'Android için indir',
-    linkPc: 'Windows için indir',
-    ctaLib: 'Kitaplığı aç', ctaWin: 'Windows için indir',
-    alpha: 'Eklenti Chrome Web Store\'da. Android uygulaması şimdilik dosyadan kuruluyor ve Windows kurulumu imzalı değil - ikisi de bir kez soruyor.',
-    fPrivacy: 'Gizlilik', fDelete: 'Hesabı sil', fLibrary: 'Kitaplık', fSource: 'Kaynak ve sürümler',
-    fTag: 'Subtitle Notes - baktığın kelimelerin kaldığı yer.', langLabel: 'Dil',
-  },
-  sv: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - översatt efter meningen, inte efter ordet',
-    h1: 'Översatt efter meningen, inte efter ordet',
-    lede: 'Markera ett okänt ord i en undertext, på en sida eller i en PDF. Det översätts som det låter i just den meningen och stannar i ditt bibliotek.',
-    dict: 'En ordbok', ours: 'Subtitle Notes',
-    wrong: 'ingen vill ha ett rekord',
-    right: 'ingen vill ha ett brottsregister',
-    note: 'Hela meningen läses, så ordet får den betydelse det har där - inte ordbokens första uppslag.',
-    whereTitle: 'Var det fungerar',
-    browserT: 'I webbläsaren', browserB: 'Undertexter i webbspelare, vilken text som helst på en sida och PDF-er. Håll ned tangenten, dra över orden, släpp - svaret dyker upp bredvid.',
-    phoneT: 'I telefonen', phoneB: 'Dina ord: sökning, repetition enligt schema och meningen varje ord kom ur.',
-    pcT: 'På datorn', pcB: 'Undertexter i VLC medan filmen går, och markerad text i vilket program som helst - en läsare, e-posten, en PDF.',
-    doesTitle: 'Vad som händer med ett ord',
-    keepT: 'Behåller repliken', keepB: 'Meningen, filmen och avsnittet sparas med ordet - en vecka senare vet du fortfarande vad det handlade om.',
-    oneT: 'Ett bibliotek', oneB: 'En inloggning med Google. Ett ord du sparar i webbläsaren finns redan i telefonen.',
-    backT: 'Tar tillbaka det', backB: 'Först efter en dag, sedan efter tre, sedan efter en vecka. Det du glömmer visas oftare.',
-    sayT: 'Låter dig invända', sayB: 'Håller du inte med om svaret? Skriv ditt eget på kortet. Skriver tillräckligt många samma sak blir det allas svar.',
-    linkBrowser: 'Lägg till i Chrome',
-    linkPhone: 'Ladda ner för Android',
-    linkPc: 'Ladda ner för Windows',
-    ctaLib: 'Öppna biblioteket', ctaWin: 'Ladda ner för Windows',
-    alpha: 'Tillägget finns i Chrome Web Store. Android-appen installeras tills vidare från en fil och Windows-installationen är inte signerad - båda frågar en gång.',
-    fPrivacy: 'Integritet', fDelete: 'Radera kontot', fLibrary: 'Bibliotek', fSource: 'Källkod och utgåvor',
-    fTag: 'Subtitle Notes - en plats för orden du slog upp.', langLabel: 'Språk',
-  },
-  fi: {
-    line: 'No one wants a record.', mark: 'record',
-    title: 'Subtitle Notes - käännös lauseen mukaan, ei sanan',
-    h1: 'Käännös lauseen mukaan, ei sanan',
-    lede: 'Maalaa tuntematon sana tekstityksestä, sivulta tai PDF:stä. Se käännetään niin kuin se siinä lauseessa kuuluu, ja se jää kirjastoosi.',
-    dict: 'Sanakirja', ours: 'Subtitle Notes',
-    wrong: 'kukaan ei halua ennätystä',
-    right: 'kukaan ei halua rikosrekisteriä',
-    note: 'Koko lause luetaan, joten sana saa sen merkityksen, joka sillä siinä on - ei sanakirjan ensimmäistä hakusanaa.',
-    whereTitle: 'Missä tämä toimii',
-    browserT: 'Selaimessa', browserB: 'Tekstitykset verkkosoittimissa, mikä tahansa teksti sivulla ja PDF-tiedostot. Pidä näppäintä pohjassa, vedä sanojen yli, päästä irti - vastaus ilmestyy viereen.',
-    phoneT: 'Puhelimessa', phoneB: 'Sinun sanasi: haku, kertaus aikataulun mukaan ja lause, josta kukin on peräisin.',
-    pcT: 'Tietokoneella', pcB: 'Tekstitykset VLC:ssä elokuvan pyöriessä ja valittu teksti missä tahansa ohjelmassa - lukuohjelmassa, sähköpostissa, PDF:ssä.',
-    doesTitle: 'Mitä sanalle tapahtuu',
-    keepT: 'Säilyttää repliikin', keepB: 'Lause, elokuva ja jakso tallentuvat sanan mukana - viikon päästäkin tiedät, mistä oli kyse.',
-    oneT: 'Yksi kirjasto', oneB: 'Yksi Google-kirjautuminen. Selaimessa tallennettu sana on jo puhelimessa.',
-    backT: 'Tuo sen takaisin', backB: 'Ensin päivän päästä, sitten kolmen, sitten viikon. Se mikä unohtuu, näytetään useammin.',
-    sayT: 'Antaa olla eri mieltä', sayB: 'Etkö ole samaa mieltä vastauksesta? Kirjoita kortille oma. Jos tarpeeksi moni kirjoittaa saman, siitä tulee kaikkien vastaus.',
-    linkBrowser: 'Lisää Chromeen',
-    linkPhone: 'Lataa Androidille',
-    linkPc: 'Lataa Windowsille',
-    ctaLib: 'Avaa kirjasto', ctaWin: 'Lataa Windowsille',
-    alpha: 'Laajennus on Chrome Web Storessa. Android-sovellus asennetaan toistaiseksi tiedostosta eikä Windows-asennusohjelmaa ole allekirjoitettu - kumpikin kysyy kerran.',
-    fPrivacy: 'Tietosuoja', fDelete: 'Poista tili', fLibrary: 'Kirjasto', fSource: 'Lähdekoodi ja julkaisut',
-    fTag: 'Subtitle Notes - paikka sanoille, jotka katsoit.', langLabel: 'Kieli',
-  },
-};
+import { brandFavicon, brandIcon } from './brand';
+import { DEMO_LINES, FIELD_WORDS, GALLERY_LINES, HOME_TEXT, MORE } from './home_copy';
 
 export const HOME_LANGUAGES = Object.keys(HOME_TEXT);
 
@@ -391,300 +30,1351 @@ const LANGUAGE_NAMES: Record<string, string> = {
   nl: 'Nederlands', tr: 'Türkçe', sv: 'Svenska', fi: 'Suomi',
 };
 
+const TERMS_LABEL: Record<string, string> = {
+  en: 'Terms', ru: 'Условия', et: 'Tingimused', de: 'Bedingungen',
+  fr: 'Conditions', es: 'Términos', it: 'Termini', pt: 'Termos',
+  pl: 'Warunki', uk: 'Умови', nl: 'Voorwaarden', tr: 'Koşullar',
+  sv: 'Villkor', fi: 'Ehdot',
+};
+
 const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/// A line with the picked expression wrapped, so it can be lit. `inside` is
+/// markup that travels with the pick - the cursor, the finger.
+function marked(line: string, mark: string, inside = ''): string {
+  const at = line.indexOf(mark);
+  if (at < 0) return escape(line);
+  return escape(line.slice(0, at)) + '<span class="pick">' + escape(mark) + inside + '</span>' +
+    escape(line.slice(at + mark.length));
+}
+
+/// The dark frame: the brand's one image. Lamp, blinds, a rim-lit figure,
+/// dust in the light, grain - all CSS, never a still from a real film.
+///
+/// Seven scenes in one hand - the same grain, vignette, warm practical light
+/// and rim-lit silhouettes - so every frame on the page is a different moment
+/// of the same kind of film rather than one still repeated.
+type Scene = 'window' | 'duo' | 'street' | 'car' | 'stage' | 'rain' | 'sea';
+const MOTES = '<div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+const SCENES: Record<Scene, string> = {
+  window: '<div class="blinds"></div><i class="fig" style="--x:20%;--w:30%"></i>' + MOTES,
+  duo: '<div class="pend"><i class="cord"></i><i class="shade"></i><i class="cone"></i></div><i class="tbl"></i>' +
+    '<i class="fig" style="--x:12%;--w:23%;--b:-8%;--rx:7px"></i><i class="fig" style="--x:65%;--w:23%;--b:-8%;--rx:-7px"></i>' + MOTES,
+  street: '<i class="post"></i><i class="lampcone"></i><i class="wet"></i><i class="rainfall"></i>' +
+    '<i class="fig" style="--x:56%;--w:17%;--b:4%;--rx:-5px"></i>',
+  car: '<i class="bokeh"></i><i class="glass"></i><i class="dash"></i>' +
+    '<i class="fig" style="--x:9%;--w:30%;--b:-14%;--rim:rgba(140,190,255,.55);--rx:4px"></i>' +
+    '<i class="fig" style="--x:57%;--w:30%;--b:-14%;--rim:rgba(255,170,120,.5);--rx:-4px"></i>',
+  stage: '<i class="curt l"></i><i class="curt r"></i><i class="spot"></i><i class="floor"></i>' +
+    '<i class="fig" style="--x:35%;--w:30%;--b:2%;--rx:0px;--ry:-8px"></i>' + MOTES,
+  rain: '<i class="city"></i><i class="drops"></i><i class="streaks"></i>' +
+    '<i class="fig" style="--x:2%;--w:34%;--rim:rgba(150,190,255,.5);--rx:6px"></i>',
+  sea: '<i class="sky"></i><i class="sun"></i><i class="shimmer"></i><i class="pier"></i>' +
+    '<i class="fig" style="--x:66%;--w:13%;--b:21%;--rx:-4px"></i>',
+};
+
+function film(inner: string, cls = '', scene: Scene = 'window'): string {
+  return `<div class="film sc-${scene} ${cls}"><div class="scene">${SCENES[scene]}</div>${inner}</div>`;
+}
+
+/// The headline with its key phrase picked out the way the product picks a
+/// word out of a subtitle: a marker that draws itself across it.
+function headline(h1: string, pick = ''): string {
+  const at = pick ? h1.indexOf(pick) : -1;
+  if (at < 0) return escape(h1);
+  return escape(h1.slice(0, at)) + '<span class="hl">' + escape(pick) + '</span>' + escape(h1.slice(at + pick.length));
+}
+
+const CURSOR ='<svg class="cur" viewBox="0 0 12 18" aria-hidden="true"><path d="M1 1l9.5 9.5H6.2l2.4 5.2-2 .9-2.4-5.3L1 14.6z" fill="#fff" stroke="#111" stroke-width="1"/></svg>';
+
+function answer(head: string, meaning: string, save: string, saved: string, cls: string): string {
+  return `<div class="answer ${cls}"><div class="hw">${escape(head)}</div><div class="win">${escape(meaning)}</div>` +
+    `<div class="act"><span class="save"><span class="s1">${escape(save)}</span><span class="s2">${escape(saved)} ✓</span><i class="tap"></i></span></div></div>`;
+}
+
 export function homePage(lang: string, links: Record<string, string> = {}): string {
-  const t = HOME_TEXT[lang] ?? HOME_TEXT.en;
   const code = HOME_TEXT[lang] ? lang : 'en';
-  // The subtitle with the picked word marked inside it, whatever the word is.
-  const at = t.line.indexOf(t.mark);
-  const marked = at < 0
-    ? escape(t.line)
-    : escape(t.line.slice(0, at)) + '<mark>' + escape(t.mark) + '</mark>' +
-      escape(t.line.slice(at + t.mark.length));
-  const fullLine = escape(t.line);
+  const t = { ...HOME_TEXT[code], ...MORE[code] };
+  const e = (key: string) => escape(t[key] ?? MORE.en[key] ?? HOME_TEXT.en[key] ?? '');
+  const g = (key: string) => (MORE[code] as Record<string, string>)[key] ?? (GALLERY_LINES as Record<string, string>)[key];
+
   const options = HOME_LANGUAGES.map(
     (name) => '<option value="' + name + '"' + (name === code ? ' selected' : '') + '>' +
       escape(LANGUAGE_NAMES[name] ?? name) + '</option>',
   ).join('');
+
+  const steps = (prefix: string) => [1, 2, 3, 4].map((n) =>
+    `<li class="step${n === 1 ? ' on' : ''}" data-step="${n}"><div class="si"><span class="n">${n}</span><div class="st"><h3>${e(prefix + n + 'T')}</h3><div class="sb"><p>${e(prefix + n + 'B')}</p></div></div></div></li>`,
+  ).join('');
+
+  // Never offer a line in the reader's own language: nothing would happen.
+  const lines = DEMO_LINES.filter((line) => line.lang !== code);
+  if (code === 'en') lines.sort((a, b) => Number(a.lang === 'en') - Number(b.lang === 'en'));
+
+  // Each line gets a scene that suits it: the stage for "break a leg", rain
+  // for the weather - and for an English reader's French lines, the rain for
+  // "il pleut des cordes" and the sea for "la mer à boire".
+  const galleryScenes: Scene[] = code === 'en' ? ['car', 'rain', 'sea'] : ['sea', 'stage', 'rain'];
+  const gallery = [1, 2, 3].map((n) => `
+    <figure class="gal-card">
+      ${film(`<div class="sub">${marked(g('g' + n + 'line'), g('g' + n + 'mark'))}</div>`, 'gal-film', galleryScenes[n - 1])}
+      <figcaption>
+        <span class="lbl">${e('dict')}</span><s class="lose">${e('g' + n + 'wrong')}</s>
+        <span class="lbl">${e('ours')}</span><b class="win">${e('g' + n + 'right')}</b>
+      </figcaption>
+    </figure>`).join('');
+
+  const faq = [1, 2, 3, 4, 5, 6].map((n) =>
+    `<details><summary>${e('q' + n)}</summary><p>${e('a' + n)}</p></details>`).join('');
+
+  const month = escape(t.priceMonth).replace('{p}', '<b>3 €</b>');
+
+  const data = {
+    lang: code,
+    field: FIELD_WORDS,
+    pills: [...new Set([...Object.values(HOME_TEXT).map((x) => x.right), 'No one wants a record.', "Il n'est pas dans son assiette."])],
+    lines,
+    say: {
+      hint: t.tryHint, working: t.tryWorking, limit: t.tryLimit, error: t.tryError,
+    },
+  };
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
   return `<!doctype html>
 <html lang="${code}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e7a4c'/%3E%3Crect x='7' y='11' width='18' height='3.4' rx='1.7' fill='%23faf8f4'/%3E%3Crect x='7' y='18' width='9' height='3.4' rx='1.7' fill='%23faf8f4'/%3E%3C/svg%3E">
-<title>${escape(t.title)}</title>
-<meta name="description" content="${escape(t.lede)}">
-<style>
-  :root {
-    --paper: #faf8f4; --ink: #14201c; --soft: #5d6d67; --hair: #e4dfd5;
-    --accent: #1e7a4c; --wash: #e7f2ea; --card: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #101614; --ink: #eaf1ed; --soft: #93a49c; --hair: #26332e;
-      --accent: #64c795; --wash: #17241f; --card: #151d1a;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 0; background: var(--paper); color: var(--ink);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  .page { max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
-  header { display: flex; align-items: center; gap: .7rem; margin-bottom: 4rem; }
-  .glyph { width: 26px; height: 18px; border-radius: 4px; background: var(--accent); position: relative; flex: 0 0 auto; }
-  .glyph::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--paper); opacity: .85; }
-  .wordmark { font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; }
-  h1 { margin: 0 0 1.1rem; font-size: clamp(2rem, 5.2vw, 3.1rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 700; text-wrap: balance; max-width: 20ch; }
-  .lede { margin: 0 0 2.6rem; font-size: clamp(1.05rem, 2.2vw, 1.22rem); color: var(--soft); max-width: 48ch; }
-  h2 { font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 650; margin: 4.5rem 0 1.4rem; }
-  h3 { margin: 0 0 .45rem; font-size: 1.05rem; letter-spacing: -.015em; }
-  p { margin: 0 0 1rem; }
-
-  .demo { display: grid; gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; grid-template-columns: 1fr; }
-  @media (min-width: 44rem) { .demo { grid-template-columns: 1fr 1fr; } }
-  .demo > div { background: var(--card); padding: 1.3rem 1.4rem 1.5rem; }
-  .demo .label { font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); font-weight: 700; margin-bottom: .8rem; }
-  .demo .line { font-size: 1.02rem; color: var(--soft); margin-bottom: .55rem; }
-  .demo mark { background: var(--wash); color: inherit; padding: .05em .25em; border-radius: 4px; font-weight: 600; }
-  .demo .out { font-size: 1.25rem; font-weight: 650; letter-spacing: -.02em; }
-  .demo .wrong .out { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 1px; }
-  .demo .right .out { color: var(--accent); }
-
-  /* The landing demonstration uses the same four moments as the apps. It is
-     a carousel, not an autoplay video: touch, arrows and dots always let the
-     reader set the pace. */
-  .site-tour { border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 18px 44px -34px rgba(20,32,28,.6); }
-  .site-tour-window { overflow: hidden; }
-  .site-tour-track { display: flex; transition: transform 460ms cubic-bezier(.22,.8,.28,1); touch-action: pan-y; }
-  .site-tour-slide { flex: 0 0 100%; min-width: 0; min-height: 290px; padding: clamp(1rem, 3vw, 1.7rem); display: grid; align-content: center; gap: 1.05rem; }
-  .site-tour-copy { max-width: 43rem; margin: 0 auto; text-align: center; }
-  .site-tour-copy b { display: block; font-size: 1.1rem; letter-spacing: -.02em; }
-  .site-tour-copy span { display: block; margin-top: .35rem; font-size: .92rem; color: var(--soft); }
-  .site-tour .demo { width: min(100%, 43rem); margin: 0 auto; }
-  .site-film { position: relative; width: min(100%, 43rem); min-height: 138px; margin: 0 auto; border-radius: 14px; overflow: hidden; background: linear-gradient(150deg,#27333e,#10171b 62%); }
-  .site-film::before { content: '▶'; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.18); font-size: 2rem; }
-  .site-subtitle { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: .28rem .45rem; border-radius: 5px; color: #fff; background: rgba(0,0,0,.72); font-weight: 650; white-space: nowrap; }
-  .site-tour-slide.is-active .site-subtitle { animation: site-pick 4s ease-in-out infinite; }
-  .site-pointer { position: absolute; left: 68%; bottom: 4px; color: #fff; font-size: 1.45rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-  .site-tour-slide.is-active .site-pointer { animation: site-pointer 4s ease-in-out infinite; }
-  @keyframes site-pick { 0%,14% { background: rgba(0,0,0,.72); } 38%,82% { background: rgba(66,190,127,.66); } 100% { background: rgba(0,0,0,.72); } }
-  @keyframes site-pointer { 0%,14% { transform: translateX(-7rem); opacity: 0; } 22% { opacity: 1; } 42%,80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
-  .site-devices { width: min(100%, 43rem); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; }
-  .site-device { padding: 1rem .4rem; border: 1px solid var(--hair); border-radius: 12px; text-align: center; color: var(--soft); font-size: .82rem; font-weight: 700; }
-  .site-device i { display: block; margin-bottom: .4rem; color: var(--accent); font-style: normal; font-size: 1.35rem; }
-  .site-library { grid-column: 1 / -1; border-radius: 10px; padding: .7rem; background: var(--wash); color: var(--accent); text-align: center; font-size: .88rem; font-weight: 750; }
-  .site-repeat { width: min(100%, 43rem); margin: 0 auto; padding: 1.4rem 1rem .8rem; }
-  .site-repeat-word { width: 88px; margin: 0 auto 1.5rem; padding: .42rem .5rem; border-radius: 8px; background: var(--accent); color: var(--paper); text-align: center; font-size: .82rem; font-weight: 800; }
-  .site-tour-slide.is-active .site-repeat-word { animation: site-hop 4s ease-in-out infinite; }
-  .site-days { display: flex; align-items: center; justify-content: space-between; border-top: 2px solid var(--hair); color: var(--soft); font-size: .8rem; font-weight: 700; }
-  .site-days i { width: 10px; height: 10px; margin-top: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--card); }
-  @keyframes site-hop { 0%,12% { transform: translateX(-112px); } 28% { transform: translateX(-37px) translateY(-16px); } 44% { transform: translateX(-37px); } 60% { transform: translateX(37px) translateY(-16px); } 76% { transform: translateX(37px); } 90%,100% { transform: translateX(112px); } }
-  .site-tour-controls { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 52px; border-top: 1px solid var(--hair); }
-  .site-tour-arrow { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; font-size: 1.55rem; }
-  .site-tour-arrow:hover { background: var(--wash); }
-  .site-tour-dots { display: flex; justify-content: center; gap: .45rem; }
-  .site-tour-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: var(--hair); cursor: pointer; transition: width .2s ease, background .2s ease; }
-  .site-tour-dot[aria-current="true"] { width: 22px; background: var(--accent); }
-  @media (max-width: 28rem) { .site-tour-slide { min-height: 268px; padding: 1rem; } .site-subtitle { font-size: .8rem; } }
-  @media (prefers-reduced-motion: reduce) { .site-tour-track { transition: none; } .site-tour-slide * { animation: none !important; } }
-
-  .where { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
-  @media (min-width: 50rem) { .where { grid-template-columns: repeat(3, 1fr); } }
-  .where section { background: var(--card); border: 1px solid var(--hair); border-left: 3px solid var(--accent); border-radius: 12px; padding: 1.3rem 1.4rem 1.4rem; }
-  .where p { color: var(--soft); margin: 0; font-size: .96rem; }
-  .where section { display: flex; flex-direction: column; align-items: flex-start; }
-  .where section p { flex: 1; }
-  .get {
-    margin-top: 1rem; align-self: stretch; text-align: center; text-decoration: none;
-    padding: .55rem .9rem; border-radius: 9px; border: 1px solid var(--hair);
-    background: var(--wash); color: var(--accent); font-weight: 650; font-size: .95rem;
-  }
-  .get:hover { border-color: var(--accent); }
-  .keys { display: inline-block; margin-top: .9rem; padding: .2rem .5rem; border-radius: 6px; border: 1px solid var(--hair); background: var(--wash); color: var(--accent); font-size: .82rem; font-weight: 650; }
-
-  .rows { border-top: 1px solid var(--hair); }
-  .rows div { border-bottom: 1px solid var(--hair); padding: 1.05rem 0; display: grid; gap: .15rem .9rem; }
-  @media (min-width: 44rem) { .rows div { grid-template-columns: 14rem 1fr; } }
-  .rows b { font-weight: 650; }
-  .rows span { color: var(--soft); }
-
-  .cta { margin-top: 2.4rem; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
-  .button { display: inline-block; padding: .68rem 1.15rem; border-radius: 10px; text-decoration: none; background: var(--accent); color: var(--paper); font-weight: 650; }
-  .button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--hair); }
-  .note { margin-top: 1.1rem; color: var(--soft); font-size: .92rem; max-width: 54ch; }
-
-  footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--hair); color: var(--soft); font-size: .9rem; }
-  footer a { color: inherit; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-bottom: .9rem; }
-  .picker { display: flex; align-items: center; gap: .5rem; margin-top: 1.1rem; }
-  .picker select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--hair); border-radius: 8px; padding: .3rem .5rem; }
-  a { color: var(--accent); }
-
-  /* Sections arrive as you reach them. Six pixels and a fifth of a second:
-     enough to feel deliberate, not enough to make anybody wait for it. */
-  [data-reveal] { opacity: 0; transform: translateY(14px); }
-  [data-reveal].seen {
-    opacity: 1; transform: none;
-    transition: opacity .5s cubic-bezier(.2,.7,.3,1), transform .5s cubic-bezier(.2,.7,.3,1);
-  }
-  [data-reveal].seen .where section:nth-child(2) { transition-delay: .06s; }
-  [data-reveal].seen .where section:nth-child(3) { transition-delay: .12s; }
-
-  /* The demo does what the product does: the dictionary's answer is struck
-     through and ours rises into the place it was standing in. */
-  .demo .wrong .out { position: relative; text-decoration: none; }
-  .demo .wrong .out::after {
-    content: ""; position: absolute; left: 0; top: 52%; height: 1px; width: 0;
-    background: currentColor;
-  }
-  .demo.seen .wrong .out::after { width: 100%; transition: width .5s ease .35s; }
-  .demo .right .out { opacity: 0; transform: translateY(6px); }
-  .demo.seen .right .out {
-    opacity: 1; transform: none;
-    transition: opacity .45s ease .95s, transform .45s cubic-bezier(.2,.7,.3,1) .95s;
-  }
-  .demo mark { transition: background .4s ease; }
-
-  .where section { transition: transform .18s cubic-bezier(.2,.7,.3,1), border-color .18s ease; }
-  .where section:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--hair)); }
-  .get, .button { transition: transform .14s cubic-bezier(.2,.7,.3,1), filter .14s ease, border-color .14s ease; }
-  .get:hover, .button:hover { transform: translateY(-1px); }
-  .get:active, .button:active { transform: translateY(0); }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal], [data-reveal].seen { opacity: 1; transform: none; transition: none; }
-    .demo .wrong .out::after { width: 100%; transition: none; }
-    .demo .right .out { opacity: 1; transform: none; transition: none; }
-    .where section:hover, .get:hover, .button:hover { transform: none; }
-  }
-</style></head><body>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="${brandFavicon}">
+<title>${e('title')}</title>
+<meta name="description" content="${e('lede')}">
+<meta property="og:title" content="${e('h1')}">
+<meta property="og:description" content="${e('lede')}">
+<style>${CSS}</style></head><body>
+<canvas id="field" aria-hidden="true"></canvas>
 <div class="page">
 
-<header><span class="glyph" aria-hidden="true"></span><span class="wordmark">Subtitle Notes</span></header>
+<header class="top">
+  <a class="brand" href="/?lang=${code}"><span class="glyph">${brandIcon()}</span><span class="wordmark">Subtitle Notes</span></a>
+  <nav class="nav" aria-label="Subtitle Notes">
+    <a href="#how">${e('navHow')}</a><a href="#try">${e('navTry')}</a><a href="#pro">${e('navPro')}</a><a href="#faq">${e('navFaq')}</a>
+  </nav>
+  ${links.browser ? `<a class="button small" href="${escape(links.browser)}">${e('linkBrowser')}</a>` : ''}
+</header>
 
-<h1>${escape(t.h1)}</h1>
-<p class="lede">${escape(t.lede)}</p>
-
-<section class="site-tour" id="siteTour" aria-roledescription="carousel">
-  <div class="site-tour-window"><div class="site-tour-track" id="siteTourTrack">
-    <article class="site-tour-slide is-active">
-      <div class="demo" data-reveal><div class="wrong"><div class="label">${escape(t.dict)}</div><div class="line">${marked}</div><div class="out">${escape(t.wrong)}</div></div><div class="right"><div class="label">${escape(t.ours)}</div><div class="line">${marked}</div><div class="out">${escape(t.right)}</div></div></div>
-      <div class="site-tour-copy"><b>${escape(t.ours)}</b><span>${escape(t.note)}</span></div>
-    </article>
-    <article class="site-tour-slide">
-      <div class="site-film"><div class="site-subtitle">${fullLine}</div><div class="site-pointer">☝</div></div>
-      <div class="site-tour-copy"><b>${escape(t.browserT)}</b><span>${escape(t.browserB)}</span></div>
-    </article>
-    <article class="site-tour-slide">
-      <div class="site-devices"><div class="site-device"><i>◉</i>${escape(t.browserT)}</div><div class="site-device"><i>▣</i>${escape(t.phoneT)}</div><div class="site-device"><i>▤</i>${escape(t.pcT)}</div><div class="site-library">${escape(t.oneT)}</div></div>
-      <div class="site-tour-copy"><b>${escape(t.oneT)}</b><span>${escape(t.oneB)}</span></div>
-    </article>
-    <article class="site-tour-slide">
-      <div class="site-repeat"><div class="site-repeat-word">${escape(t.mark)}</div><div class="site-days"><i></i><span>1</span><i></i><span>3</span><i></i><span>7</span><i></i><span>16</span></div></div>
-      <div class="site-tour-copy"><b>${escape(t.backT)}</b><span>${escape(t.backB)}</span></div>
-    </article>
-  </div></div>
-  <div class="site-tour-controls"><button class="site-tour-arrow" type="button" data-tour-prev aria-label="Previous slide">‹</button><div class="site-tour-dots"><button class="site-tour-dot" type="button" aria-label="Slide 1" aria-current="true"></button><button class="site-tour-dot" type="button" aria-label="Slide 2"></button><button class="site-tour-dot" type="button" aria-label="Slide 3"></button><button class="site-tour-dot" type="button" aria-label="Slide 4"></button></div><button class="site-tour-arrow" type="button" data-tour-next aria-label="Next slide">›</button></div>
+<section class="hero">
+  <div class="hero-top">
+    <h1>${headline(t.h1, t.h1pick)}</h1>
+    <div class="hero-side">
+      <p class="lede">${e('lede')}</p>
+      <div class="cta">
+        ${links.browser ? `<a class="button" href="${escape(links.browser)}">${e('linkBrowser')}</a>` : ''}
+        <a class="button quiet" href="#try">${e('navTry')}</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-shot" aria-hidden="true">
+    ${film(`<div class="sub">${marked(t.line, t.mark, CURSOR + `<span class="answer hero-card">
+        <span class="hc-word">${e('mark')}</span>
+        <span class="hc-row hc-dict"><span class="lbl">${e('dict')}</span><span class="lose">${e('wrong')}</span></span>
+        <span class="hc-row hc-ours"><span class="lbl">${e('ours')}</span><span class="win">${e('right')}</span></span>
+      </span>`)}</div>`, 'hero-film', 'duo')}
+  </div>
+  <p class="hero-note">${e('note')}</p>
 </section>
 
-<h2 data-reveal>${escape(t.whereTitle)}</h2>
-<div class="where" data-reveal>
-  <section>
-    <h3>${escape(t.browserT)}</h3><p>${escape(t.browserB)}</p>
-    <span class="keys">Ctrl + drag</span>
-    ${links.browser ? `<a class="get" href="${escape(links.browser)}">${escape(t.linkBrowser)}</a>` : ''}
-  </section>
-  <section>
-    <h3>${escape(t.phoneT)}</h3><p>${escape(t.phoneB)}</p>
-    <span class="keys">Android</span>
-    ${links.android ? `<a class="get" href="${escape(links.android)}">${escape(t.linkPhone)}</a>` : ''}
-  </section>
-  <section>
-    <h3>${escape(t.pcT)}</h3><p>${escape(t.pcB)}</p>
-    <span class="keys">Ctrl + Alt + S</span>
-    ${links.desktop ? `<a class="get" href="${escape(links.desktop)}">${escape(t.linkPc)}</a>` : ''}
-  </section>
-</div>
+<section class="how" id="how">
+  <h2>${e('howTitle')}</h2>
+  <div class="how-pin" id="howPin"><div class="how-sticky">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-browser" aria-controls="how-browser" aria-selected="true">${e('browserT')}</button>
+    <button role="tab" id="tab-phone" aria-controls="how-phone" aria-selected="false" tabindex="-1">${e('phoneT')}</button>
+  </div>
 
-<h2 data-reveal>${escape(t.doesTitle)}</h2>
-<div class="rows" data-reveal>
-  <div><b>${escape(t.keepT)}</b><span>${escape(t.keepB)}</span></div>
-  <div><b>${escape(t.oneT)}</b><span>${escape(t.oneB)}</span></div>
-  <div><b>${escape(t.backT)}</b><span>${escape(t.backB)}</span></div>
-  <div><b>${escape(t.sayT)}</b><span>${escape(t.sayB)}</span></div>
-</div>
+  <div class="how-panels">
+  <div class="how-panel" id="how-browser" role="tabpanel" aria-labelledby="tab-browser">
+    <div class="how-grid">
+      <div class="stage-wrap"><div class="stage" data-kind="browser" data-step="1" aria-hidden="true">
+        <div class="win-frame">
+          <div class="win-bar"><i></i><i></i><i></i><span></span></div>
+          <div class="win-body">
+            ${film(`<div class="sub">${marked(t.line, t.mark, CURSOR)}</div>
+              <div class="ctl"><b class="ctl-play"></b><span class="ctl-bar"><i></i></span></div>
+              ${answer(t.mark, t.right, t.save, t.saved, 'b-card')}`, 'vid', 'street')}
+            <div class="page-txt">
+              <span class="sk" style="width:84%"></span><span class="sk" style="width:96%"></span>
+              <p class="sentence">${marked(g('g3line'), g('g3mark'), '<i class="mk"></i>' + CURSOR)}</p>
+              <span class="sk" style="width:72%"></span><span class="sk" style="width:90%"></span><span class="sk" style="width:46%"></span>
+              ${answer(g('g3mark'), t.g3right, t.save, t.saved, 'p-card')}
+            </div>
+          </div>
+        </div>
+        <div class="key"><span>${e('ctrl')}</span></div>
+      </div></div>
+      <ol class="steps">${steps('b')}</ol>
+    </div>
+  </div>
 
-<div class="cta" data-reveal>
-  ${links.browser ? `<a class="button" href="${escape(links.browser)}">${escape(t.linkBrowser)}</a>` : ''}
-  <a class="button quiet" href="/library?lang=${code}">${escape(t.ctaLib)}</a>
-</div>
-<p class="note">${escape(t.alpha)}</p>
+  <div class="how-panel" id="how-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+    <div class="how-grid">
+      <div class="stage-wrap"><div class="stage" data-kind="phone" data-step="1" aria-hidden="true">
+        <div class="phone land"><i class="cam"></i>${film(`<i class="disc thumb"></i>
+          <div class="sub">${marked(t.line, t.mark, '<i class="disc finger"></i>')}</div>
+          ${answer(t.mark, t.right, t.save, t.saved, 'ph-card')}<div class="prog"><i></i></div>`, 'screen', 'car')}</div>
+        <div class="phone tall"><i class="cam"></i>${film(`<i class="disc edge"></i>
+          <div class="sub">${marked(t.line, t.mark)}</div>
+          ${answer(t.mark, t.right, t.save, t.saved, 'tall-card')}`, 'screen tall-screen', 'stage')}</div>
+      </div></div>
+      <ol class="steps">${steps('p')}</ol>
+    </div>
+  </div>
+  </div>
+  </div></div>
+</section>
+
+<section class="try" id="try">
+  <h2>${e('tryTitle')}</h2>
+  <p class="section-lede">${e('tryLede')}</p>
+  <div class="try-box">
+    <div class="try-main">
+      ${film('<div class="sub try-sub" id="trySub"></div>', 'try-film')}
+      <p class="try-hint" id="tryHint" aria-live="polite">${e('tryHint')}</p>
+      <div class="try-out" id="tryOut" hidden>
+        <div class="col"><span class="lbl">${e('dict')}</span><p class="dict" id="tryDict"></p></div>
+        <div class="col ours"><span class="lbl">${e('ours')}</span><p class="term" id="tryTerm"></p><p class="syn" id="trySyn"></p><p class="tnote" id="tryNote"></p></div>
+      </div>
+    </div>
+    <div class="try-side">
+      <div class="try-lines" id="tryLines"></div>
+      <form class="try-own" id="tryOwn">
+        <label for="tryInput">${e('tryOwn')}</label>
+        <div class="row"><input id="tryInput" maxlength="160" autocomplete="off" spellcheck="false"><button class="button small" type="submit">${e('tryGo')}</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="gallery">
+  <h2>${e('galTitle')}</h2>
+  <div class="gal-strip">${gallery}</div>
+</section>
+
+<section class="does">
+  <h2>${e('doesTitle')}</h2>
+  <div class="bento">
+    <div class="cell keep">
+      <div class="note-card" aria-hidden="true"><div class="hw">${e('mark')}</div><p class="src">“${e('line')}”</p><p class="mean">${e('right')}</p></div>
+      <div><h3>${e('keepT')}</h3><p>${e('keepB')}</p></div>
+    </div>
+    <div class="cell one">
+      <div class="devs" aria-hidden="true"><span class="dev lap"></span><span class="dev ph"></span><span class="dev pc"></span><span class="lib">${e('oneT')}</span></div>
+      <h3>${e('oneT')}</h3><p>${e('oneB')}</p>
+    </div>
+    <div class="cell back">
+      <div class="hop" aria-hidden="true"><div class="track">
+        <span class="stop" style="--x: 0%"><i></i><b>1</b></span><span class="stop" style="--x: 33.333%"><i></i><b>3</b></span>
+        <span class="stop" style="--x: 66.667%"><i></i><b>7</b></span><span class="stop" style="--x: 100%"><i></i><b>16</b></span>
+        <span class="rider"><span class="chip">${e('mark')}</span></span>
+      </div></div>
+      <h3>${e('backT')}</h3><p>${e('backB')}</p>
+    </div>
+    <div class="cell say">
+      <div class="mine" aria-hidden="true"><span class="lbl">${e('mine')}</span><div class="field"><span class="typed">${e('right')}</span><i class="caret"></i></div></div>
+      <div><h3>${e('sayT')}</h3><p>${e('sayB')}</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <h2>${e('whereTitle')}</h2>
+  <div class="rows">
+    <div class="get-row"><h3>${e('browserT')}</h3><p>${e('browserB')}</p><span class="keys">${e('ctrl')} + ${e('drag')}</span>${links.browser ? `<a class="button" href="${escape(links.browser)}">${e('linkBrowser')}</a>` : ''}</div>
+    <div class="get-row"><h3>${e('phoneT')}</h3><p>${e('phoneB')}</p><span class="keys">Android</span>${links.android ? `<a class="button quiet" href="${escape(links.android)}">${e('linkPhone')}</a>` : ''}</div>
+    <div class="get-row"><h3>${e('pcT')}</h3><p>${e('pcB')}</p><span class="keys">${e('ctrl')} + Alt + S</span>${links.desktop ? `<a class="button quiet" href="${escape(links.desktop)}">${e('linkPc')}</a>` : ''}</div>
+  </div>
+  <p class="note">${e('alpha')}</p>
+</section>
+
+<section class="price" id="pro">
+  <h2>${e('priceTitle')}</h2>
+  <div class="plans">
+    <div class="plan">
+      <h3>${e('freeT')}</h3><p class="amount"><b>0 €</b></p>
+      <ul><li>${e('free1')}</li><li>${e('free2')}</li><li>${e('free3')}</li><li>${e('free4')}</li></ul>
+    </div>
+    <div class="plan pro">
+      <h3>${e('proT')}</h3><p class="amount">${month}</p><p class="year">${e('proYear')}</p>
+      <ul><li>${e('pro1')}</li><li>${e('pro2')}</li><li>${e('pro3')}</li></ul>
+      <a class="button" href="/pro?lang=${code}">${e('proCta')}</a>
+    </div>
+  </div>
+  <p class="note">${e('keyNote')}</p>
+</section>
+
+<section class="faq-wrap" id="faq">
+  <h2>${e('faqTitle')}</h2>
+  <div class="faq">${faq}</div>
+</section>
 
 <footer>
   <nav>
-    <a href="/privacy">${escape(t.fPrivacy)}</a>
-    <a href="/delete-account">${escape(t.fDelete)}</a>
-    <a href="/library?lang=${code}">${escape(t.fLibrary)}</a>
-    <a href="https://github.com/mjandreas125/subtitle-notes">${escape(t.fSource)}</a>
+    <a href="/privacy">${e('fPrivacy')}</a>
+    <a href="/terms">${escape(TERMS_LABEL[code] ?? TERMS_LABEL.en)}</a>
+    <a href="/delete-account">${e('fDelete')}</a>
+    <a href="/library?lang=${code}">${e('fLibrary')}</a>
+    <a href="https://github.com/mjandreas125/subtitle-notes">${e('fSource')}</a>
   </nav>
-  <div>${escape(t.fTag)}</div>
+  <div>${e('fTag')}</div>
   <div class="picker">
-    <label for="lang">${escape(t.langLabel)}</label>
+    <label for="lang">${e('langLabel')}</label>
     <select id="lang">${options}</select>
   </div>
 </footer>
 
 </div>
-<script>
-  document.getElementById('lang').onchange = function () {
-    location.search = '?lang=' + this.value;
-  };
-
-  // Anything marked shows itself once, when it comes into view. One observer,
-  // no scroll handler, and nothing at all to do if the reader asked for less
-  // motion - the CSS has already put everything in its finished state.
-  (function () {
-    var marked = document.querySelectorAll('[data-reveal]');
-    if (!('IntersectionObserver' in window)) {
-      marked.forEach(function (node) { node.classList.add('seen'); });
-      return;
-    }
-    var watch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('seen');
-        watch.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-    marked.forEach(function (node) { watch.observe(node); });
-  })();
-  (function () {
-    const deck = document.getElementById('siteTour');
-    const track = document.getElementById('siteTourTrack');
-    const slides = Array.from(deck.querySelectorAll('.site-tour-slide'));
-    const dots = Array.from(deck.querySelectorAll('.site-tour-dot'));
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let at = 0, timer, start = 0;
-    const stop = () => { clearInterval(timer); timer = undefined; };
-    const restart = () => { stop(); if (!reduced) timer = setInterval(() => show(at + 1), 6000); };
-    function show(index, byPerson) {
-      at = (index + slides.length) % slides.length;
-      track.style.transform = 'translateX(-' + (at * 100) + '%)';
-      slides.forEach((slide, position) => slide.classList.toggle('is-active', position === at));
-      dots.forEach((dot, position) => dot.setAttribute('aria-current', String(position === at)));
-      if (byPerson) restart();
-    }
-    deck.querySelector('[data-tour-prev]').onclick = () => show(at - 1, true);
-    deck.querySelector('[data-tour-next]').onclick = () => show(at + 1, true);
-    dots.forEach((dot, index) => dot.onclick = () => show(index, true));
-    deck.onmouseenter = stop; deck.onmouseleave = restart;
-    deck.onfocusin = stop; deck.onfocusout = restart;
-    deck.addEventListener('touchstart', event => { start = event.changedTouches[0].clientX; }, { passive: true });
-    deck.addEventListener('touchend', event => { const delta = event.changedTouches[0].clientX - start; if (Math.abs(delta) > 34) show(at + (delta < 0 ? 1 : -1), true); }, { passive: true });
-    restart();
-  })();
-</script>
+<script id="home-data" type="application/json">${json}</script>
+<script>${JS}</script>
 </body></html>`;
 }
+
+/* ------------------------------------------------------------------ style */
+
+const CSS = String.raw`
+:root {
+  --paper: #faf8f4; --ink: #14201c; --soft: #5d6d67; --hair: #e4dfd5;
+  --accent: #1e7a4c; --wash: #e7f2ea; --card: #ffffff;
+  --glow: #46d68f; --shade: 20 32 28;
+  --r-frame: 18px; --r-card: 14px;
+  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --ease: cubic-bezier(.22, .8, .28, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101614; --ink: #eaf1ed; --soft: #93a49c; --hair: #26332e;
+    --accent: #64c795; --wash: #17241f; --card: #151d1a; --shade: 0 0 0;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+h1, h2, h3 { text-wrap: balance; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+
+/* Text on the paper carries a halo of the paper itself, so a word drifting
+   behind a sentence never shows through the letters. Not inside the film. */
+.page :is(h1, h2, h3, p, li, summary, label, .lbl) { text-shadow: 0 0 .35em var(--paper), 0 0 .12em var(--paper); }
+.page .film *, .page .answer * { text-shadow: none; }
+
+/* Layers: the drifting words, then the page. */
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.page { position: relative; z-index: 1; max-width: 74rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 4rem; }
+section { padding: clamp(4.5rem, 10vw, 8rem) 0 0; scroll-margin-top: 1rem; }
+h2 { margin: 0 0 1.6rem; font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.12; letter-spacing: -.03em; font-weight: 700; max-width: 22ch; }
+h3 { margin: 0 0 .4rem; font-size: 1.08rem; letter-spacing: -.015em; line-height: 1.3; }
+.section-lede { color: var(--soft); font-size: 1.1rem; max-width: 52ch; margin: -.6rem 0 2rem; }
+.lbl { display: block; font-size: .74rem; font-weight: 700; letter-spacing: .04em; color: var(--soft); }
+
+/* Buttons: one shape - full pill - for everything you press. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  padding: .74rem 1.3rem; border-radius: 999px; border: 1px solid transparent;
+  background: var(--accent); color: var(--paper); font: 650 .98rem/1 var(--font); text-decoration: none; cursor: pointer;
+  transition: transform .16s var(--ease), background-color .16s ease, border-color .16s ease;
+}
+.button:hover { transform: translateY(-1px); }
+.button:active { transform: translateY(1px) scale(.99); }
+.button.quiet { background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--ink); border-color: var(--hair); }
+.button.quiet:hover { border-color: var(--accent); }
+.button.small { padding: .55rem 1rem; font-size: .9rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* ---- header */
+.top { display: flex; align-items: center; gap: 1.5rem; padding: 1.2rem 0; }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; margin-right: auto; }
+.glyph { width: 30px; height: 30px; }
+.glyph svg { display: block; width: 100%; height: 100%; }
+.wordmark { font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; }
+.nav { display: flex; gap: 1.4rem; }
+.nav a { color: var(--soft); text-decoration: none; font-size: .95rem; font-weight: 550; }
+.nav a:hover { color: var(--ink); }
+@media (max-width: 860px) { .nav { display: none; } }
+@media (max-width: 420px) { .top .button { display: none; } }
+
+/* ---- hero */
+/* The opening: a big headline whose key phrase is marked the way the product
+   marks a word, the pitch and the buttons beside it, and under them one wide
+   frame of film - a conversation at a table - that the camera slowly pushes
+   into while the line is read. */
+.hero { padding-top: clamp(1.2rem, 4vw, 3.2rem); }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.hero h1 { margin: 0; font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1.01; letter-spacing: -.04em; font-weight: 800; max-width: 12ch; animation: enter .9s var(--ease) both; }
+.hl {
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .04em;
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 30%, transparent) 58%, color-mix(in srgb, var(--accent) 30%, transparent) 92%, transparent 92%) no-repeat 0 0 / 0% 100%;
+  animation: marker 1.2s var(--ease) .7s forwards;
+}
+@keyframes marker { to { background-size: 100% 100%; } }
+@keyframes enter { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.hero-side { padding-bottom: .5rem; animation: enter .9s var(--ease) .15s both; }
+.hero .lede { font-size: clamp(1.05rem, 1.6vw, 1.22rem); color: var(--soft); max-width: 42ch; margin-bottom: 1.6rem; }
+.cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+.hero-shot { position: relative; margin-top: clamp(2rem, 4.5vw, 3.6rem); animation: enter 1.1s var(--ease) .3s both; }
+.hero-film { aspect-ratio: 21 / 9; border-radius: 26px; }
+.hero-film .scene { transform-origin: 46% 64%; animation: push 18s ease-in-out infinite alternate; }
+@keyframes push { from { transform: scale(1); } to { transform: scale(1.07) translate(-1%, 1%); } }
+.hero-note { margin: 1.4rem 0 0; max-width: 62ch; color: var(--soft); font-size: .98rem; }
+@media (max-width: 860px) {
+  .hero-top { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .hero h1 { max-width: 13ch; }
+  .hero-film { aspect-ratio: 4 / 3.2; border-radius: 20px; }
+}
+
+/* ---- the film frame */
+.film {
+  position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+  border-radius: var(--r-frame); color: #fff;
+  background:
+    radial-gradient(60% 72% at 80% 26%, rgba(255, 184, 112, .27), transparent 62%),
+    radial-gradient(42% 52% at 10% 8%, rgba(110, 160, 255, .14), transparent 62%),
+    linear-gradient(165deg, #1d2830 0%, #10171b 58%, #0a0f12 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 40px 80px -40px rgb(var(--shade) / .6);
+}
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.scene > i, .scene > div { position: absolute; display: block; pointer-events: none; }
+.scene > .motes { inset: 0; }
+
+/* A silhouette: head and shoulders, lit from one side. --x/--w place it,
+   --b lifts it, --rim/--rx/--ry say where the light comes from. */
+.fig { left: var(--x, 20%); bottom: var(--b, -3%); width: var(--w, 30%); aspect-ratio: 1 / 1.08; }
+.fig::before { content: ""; position: absolute; left: 31%; top: 0; width: 38%; aspect-ratio: .84; border-radius: 50%; background: #05080a; box-shadow: var(--rx, 5px) var(--ry, -3px) 12px -5px var(--rim, rgba(255, 190, 125, .6)); }
+.fig::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; border-radius: 48% 48% 0 0 / 62% 62% 0 0; background: #05080a; box-shadow: calc(var(--rx, 5px) * 1.7) calc(var(--ry, -3px) * 2) 16px -9px var(--rim, rgba(255, 190, 125, .55)); }
+
+/* Window: a lamp behind venetian blinds. */
+.sc-window .blinds {
+  inset: -10%; transform: skewY(-7deg);
+  background: repeating-linear-gradient(180deg, rgba(255, 212, 156, .13) 0 6px, transparent 6px 15px);
+  -webkit-mask: radial-gradient(30% 40% at 78% 34%, #000 18%, transparent 72%);
+          mask: radial-gradient(30% 40% at 78% 34%, #000 18%, transparent 72%);
+}
+
+/* Two people at a table under one pendant lamp that sways a little. */
+.sc-duo .scene { background: radial-gradient(42% 70% at 50% 0%, rgba(255, 196, 128, .3), transparent 72%), linear-gradient(180deg, #1c1d1f 0%, #111415 60%, #0a0c0d 100%); }
+.sc-duo .pend { left: 50%; top: 0; width: 64%; height: 100%; margin-left: -32%; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
+.sc-duo .cord { position: absolute; left: 50%; top: 0; width: 1px; height: 13%; background: rgba(255, 255, 255, .18); }
+.sc-duo .shade { position: absolute; left: 50%; top: 13%; width: 13%; height: 7%; margin-left: -6.5%; background: #0c0d0e; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); box-shadow: 0 6px 20px rgba(255, 200, 130, .5); }
+.sc-duo .shade::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: -12%; height: 40%; border-radius: 50%; background: rgba(255, 226, 170, .95); filter: blur(2px); }
+.sc-duo .cone { position: absolute; left: 0; right: 0; top: 19%; bottom: 0; background: linear-gradient(rgba(255, 210, 150, .2), rgba(255, 210, 150, .02) 80%); clip-path: polygon(45% 0, 55% 0, 82% 100%, 18% 100%); }
+.sc-duo .tbl { left: 16%; right: 16%; top: 71%; height: 4%; border-radius: 3px; background: #15100c; box-shadow: 0 -1px 0 rgba(255, 200, 140, .45), 0 10px 26px rgba(0, 0, 0, .6); }
+.sc-duo .motes i { left: 47% !important; top: 40% !important; }
+.sc-duo .motes i:nth-child(odd) { left: 53% !important; top: 30% !important; }
+@keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+
+/* A street at night: one lamp, rain, the wet road giving the light back. */
+.sc-street .scene { background: radial-gradient(28% 40% at 76% 20%, rgba(255, 190, 120, .26), transparent 70%), linear-gradient(180deg, #0d1520 0%, #0b1119 62%, #090c10 100%); }
+.sc-street .post { left: 76%; top: 16%; width: 1%; height: 90%; background: #05080a; }
+.sc-street .post::before { content: ""; position: absolute; left: -260%; top: -2%; width: 600%; aspect-ratio: 2.4; border-radius: 40% 40% 10% 10%; background: #05080a; box-shadow: 0 6px 18px rgba(255, 196, 128, .7); }
+.sc-street .lampcone { left: 56%; right: 4%; top: 20%; bottom: 0; background: linear-gradient(rgba(255, 200, 140, .16), rgba(255, 200, 140, .03)); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
+.sc-street .wet { left: 0; right: 0; bottom: 0; height: 24%; background: radial-gradient(14% 100% at 77% 100%, rgba(255, 196, 128, .22), transparent 70%), linear-gradient(to top, rgba(120, 150, 190, .08), transparent); }
+.sc-street .rainfall { inset: -20% 0 0; background: repeating-linear-gradient(105deg, rgba(200, 220, 255, .09) 0 1px, transparent 1px 11px); animation: fall 1.1s linear infinite; }
+@keyframes fall { from { transform: translateY(-8%); } to { transform: translateY(8%); } }
+
+/* A car at night: city lights sliding past the windscreen, two heads. */
+.sc-car .scene { background: linear-gradient(180deg, #0b0f15 0%, #0e131a 56%, #050608 57%, #040506 100%); }
+.sc-car .bokeh {
+  left: -20%; right: -20%; top: 0; height: 57%; filter: blur(3px);
+  background:
+    radial-gradient(4% 9% at 12% 40%, rgba(255, 176, 96, .55), transparent 70%),
+    radial-gradient(3% 7% at 26% 62%, rgba(255, 90, 80, .45), transparent 70%),
+    radial-gradient(5% 11% at 41% 34%, rgba(120, 200, 220, .35), transparent 70%),
+    radial-gradient(3% 7% at 55% 58%, rgba(255, 210, 150, .5), transparent 70%),
+    radial-gradient(4% 9% at 69% 44%, rgba(255, 120, 90, .4), transparent 70%),
+    radial-gradient(3% 6% at 83% 66%, rgba(160, 210, 255, .45), transparent 70%),
+    radial-gradient(5% 10% at 94% 38%, rgba(255, 190, 110, .45), transparent 70%);
+  animation: pass 9s linear infinite;
+}
+.sc-car .glass { left: 0; right: 0; top: 0; height: 57%; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .05) 42%, transparent 52%); }
+.sc-car .dash { left: 0; right: 0; top: 56.6%; height: 1px; background: linear-gradient(90deg, transparent, rgba(120, 220, 200, .4), transparent); box-shadow: 0 0 12px rgba(120, 220, 200, .35); }
+@keyframes pass { from { transform: translateX(8%); } to { transform: translateX(-8%); } }
+
+/* A stage: curtains, one spotlight, one figure in it. */
+.sc-stage .scene { background: radial-gradient(26% 80% at 50% 0%, rgba(255, 236, 200, .22), transparent 72%), linear-gradient(180deg, #160c0e 0%, #0d0809 100%); }
+.sc-stage .curt { top: 0; bottom: 0; width: 24%; background: repeating-linear-gradient(90deg, #3d1219 0 7%, #220a0e 7% 14%); box-shadow: inset 0 -40px 60px rgba(0, 0, 0, .6); transform-origin: 50% 0; animation: drape 6s ease-in-out infinite alternate; }
+.sc-stage .curt.l { left: 0; }
+.sc-stage .curt.r { right: 0; animation-delay: -3s; }
+.sc-stage .spot { left: 20%; right: 20%; top: 0; bottom: 0; background: linear-gradient(rgba(255, 240, 210, .2), rgba(255, 240, 210, .05)); clip-path: polygon(43% 0, 57% 0, 78% 100%, 22% 100%); }
+.sc-stage .floor { left: 25%; right: 25%; bottom: -6%; height: 20%; border-radius: 50%; background: radial-gradient(rgba(255, 236, 200, .2), transparent 70%); }
+.sc-stage .motes i { left: 50% !important; }
+@keyframes drape { from { transform: skewX(-1deg); } to { transform: skewX(1.2deg); } }
+
+/* Rain on a window, the city out of focus behind it. */
+.sc-rain .scene { background: linear-gradient(170deg, #111b25 0%, #0b1118 100%); }
+.sc-rain .city {
+  inset: 0; filter: blur(4px);
+  background:
+    radial-gradient(3% 5% at 50% 30%, rgba(255, 190, 110, .5), transparent 70%),
+    radial-gradient(4% 6% at 64% 52%, rgba(140, 190, 255, .4), transparent 70%),
+    radial-gradient(3% 5% at 78% 26%, rgba(255, 160, 110, .45), transparent 70%),
+    radial-gradient(5% 7% at 88% 58%, rgba(255, 210, 150, .4), transparent 70%),
+    radial-gradient(3% 4% at 58% 72%, rgba(170, 220, 255, .35), transparent 70%);
+}
+.sc-rain .drops {
+  inset: 0;
+  background:
+    radial-gradient(circle at 37% 21%, rgba(255, 255, 255, .26) 0 .7px, rgba(255, 255, 255, .05) 1.4px, transparent 2.4px) 0 0 / 47px 61px,
+    radial-gradient(circle at 71% 64%, rgba(255, 255, 255, .22) 0 1px, rgba(255, 255, 255, .05) 2px, transparent 3px) 13px 29px / 73px 53px,
+    radial-gradient(circle at 18% 83%, rgba(255, 255, 255, .2) 0 1.4px, rgba(255, 255, 255, .05) 2.6px, transparent 3.6px) 31px 7px / 101px 89px,
+    radial-gradient(circle at 52% 47%, rgba(255, 255, 255, .18) 0 .6px, transparent 1.6px) 5px 17px / 29px 37px;
+}
+.sc-rain .streaks { inset: -30% 0 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, .06) 46px 47px, transparent 47px 83px); -webkit-mask: linear-gradient(transparent, #000 30%, transparent 60%, #000 85%, transparent); mask: linear-gradient(transparent, #000 30%, transparent 60%, #000 85%, transparent); animation: slide 5s linear infinite; }
+@keyframes slide { from { transform: translateY(-12%); } to { transform: translateY(12%); } }
+
+/* Dusk by the sea: a low sun, light on the water, someone at the end of a pier. */
+.sc-sea .sky { inset: 0; background: linear-gradient(180deg, #141a2b 0%, #2a2537 34%, #5b3d3f 51%, #1a1f29 52%, #0c1015 100%); }
+.sc-sea .sun { left: 26%; top: 41%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(rgba(255, 210, 160, .95), rgba(255, 170, 120, .5) 45%, transparent 70%); clip-path: inset(0 0 46% 0); box-shadow: 0 0 60px 20px rgba(255, 160, 110, .18); }
+.sc-sea .shimmer { left: 0; right: 0; top: 52%; bottom: 0; background: repeating-linear-gradient(180deg, rgba(255, 196, 150, .2) 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(22% 70% at 31% 0%, #000, transparent 75%); mask: radial-gradient(22% 70% at 31% 0%, #000, transparent 75%); animation: glint 4s ease-in-out infinite alternate; }
+.sc-sea .pier { left: 52%; right: -2%; bottom: 20%; height: 2.4%; background: #05080a; }
+@keyframes glint { from { opacity: .55; transform: translateX(-1%); } to { opacity: 1; transform: translateX(1%); } }
+.film::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, .07) .55px, transparent .8px); background-size: 3px 3px;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, .62);
+}
+.motes i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: rgba(255, 222, 176, .8); opacity: 0; animation: mote 8s linear infinite; }
+.motes i:nth-child(1) { left: 70%; top: 40%; animation-delay: -1s; }
+.motes i:nth-child(2) { left: 78%; top: 55%; animation-delay: -3.4s; }
+.motes i:nth-child(3) { left: 84%; top: 30%; animation-delay: -5.1s; }
+.motes i:nth-child(4) { left: 66%; top: 62%; animation-delay: -2.2s; width: 3px; height: 3px; }
+.motes i:nth-child(5) { left: 88%; top: 48%; animation-delay: -6.6s; }
+.motes i:nth-child(6) { left: 74%; top: 24%; animation-delay: -4.4s; }
+.motes i:nth-child(7) { left: 81%; top: 66%; animation-delay: -7.3s; width: 3px; height: 3px; }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .6; } 100% { transform: translate(-26px, -54px); opacity: 0; } }
+
+.sub {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 4;
+  max-width: 90%; padding: .28em .6em; border-radius: 8px; background: rgba(0, 0, 0, .62);
+  font-size: clamp(11px, 4.1cqw, 26px); font-weight: 600; line-height: 1.32; text-align: center; white-space: nowrap;
+}
+.pick {
+  position: relative; border-radius: 4px; padding: 0 .06em;
+  background: linear-gradient(rgba(70, 214, 143, .44), rgba(70, 214, 143, .44)) no-repeat 0 0 / 0% 100%;
+}
+.cur { position: absolute; width: .8em; height: 1.15em; right: -.45em; bottom: -.75em; opacity: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+
+.answer {
+  position: absolute; z-index: 5; font-size: clamp(10px, 2.9cqw, 16px);
+  min-width: 13em; max-width: 60%; padding: .8em 1em .85em; border-radius: var(--r-card);
+  background: rgba(16, 22, 20, .95); border: 1px solid rgba(255, 255, 255, .1); color: #eaf3f0;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .85); opacity: 0;
+}
+.answer .hw { font-weight: 650; font-size: 1.08em; letter-spacing: -.01em; }
+.answer .lbl { color: #92a7ad; font-size: .72em; margin-top: .6em; letter-spacing: .03em; }
+.answer .lose { position: relative; display: inline-block; color: #92a7ad; }
+.answer .lose::after { content: ""; position: absolute; left: 0; top: 54%; height: 1.5px; width: 0; background: currentColor; }
+.answer .win { color: var(--glow); font-weight: 650; margin-top: .2em; }
+.answer .act { margin-top: .7em; }
+.save { position: relative; display: inline-grid; padding: .32em .9em; border-radius: 999px; background: rgba(70, 214, 143, .16); color: var(--glow); font-weight: 650; font-size: .86em; }
+.save > span { grid-area: 1 / 1; text-align: center; }
+.save .s2 { opacity: 0; }
+.tap, .disc { position: absolute; z-index: 7; border-radius: 50%; background: rgba(255, 255, 255, .34); border: 2px solid rgba(255, 255, 255, .75); box-shadow: 0 0 0 6px rgba(255, 255, 255, .1); opacity: 0; pointer-events: none; }
+.tap { width: 2.1em; height: 2.1em; left: 50%; top: 50%; margin: -1.05em 0 0 -1.05em; }
+
+/* Hero: the line, the word lit left to right, the card, the dictionary's
+   answer ruled through and the right one rising into its place. */
+/* The card stands on the word it explains, the way the real one does: a
+   tail points down at the pick, the dictionary's answer is ruled through,
+   and the right one arrives large, in the accent, with a little light. */
+.hero-card {
+  left: 50%; bottom: calc(100% + 1.1em); top: auto; right: auto; transform: translateX(-50%);
+  font-size: clamp(11px, 2.2cqw, 17px); font-weight: 400; white-space: normal; text-align: left;
+  width: max-content; min-width: 14em; max-width: min(26em, 70cqw); padding: 1em 1.15em 1.05em;
+  background: linear-gradient(180deg, rgba(22, 32, 28, .96), rgba(12, 18, 16, .96));
+  border: 1px solid rgba(70, 214, 143, .32); border-radius: 16px;
+  box-shadow: 0 26px 60px -18px rgba(0, 0, 0, .85), 0 0 46px -12px rgba(70, 214, 143, .45);
+}
+.hero-card::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; margin: -7px 0 0 -7px; transform: rotate(45deg); background: rgb(12, 18, 16); border-right: 1px solid rgba(70, 214, 143, .32); border-bottom: 1px solid rgba(70, 214, 143, .32); }
+.hero-card > span { display: block; }
+.hc-word { font-weight: 700; font-size: 1.05em; letter-spacing: -.01em; color: #fff; padding-bottom: .55em; margin-bottom: .55em; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.hc-row .lbl { margin: 0 0 .15em; font-size: .7em; letter-spacing: .05em; text-transform: uppercase; color: #8fa49e; }
+.hc-dict .lose { font-size: .95em; color: #9aaba6; }
+.hc-ours { margin-top: .75em; }
+.hc-ours .lbl { color: var(--glow); }
+.hero-card .win { display: block; font-size: 1.45em; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; color: var(--glow); text-shadow: 0 0 18px rgba(70, 214, 143, .45); }
+.hero-shot.play .pick { animation: h-pick 7.6s var(--ease) infinite; }
+.hero-shot.play .cur { animation: h-cur 7.6s var(--ease) infinite; }
+.hero-shot.play .hero-card { animation: h-card 7.6s var(--ease) infinite; }
+.hero-shot.play .lose::after { animation: h-strike 7.6s var(--ease) infinite; }
+.hero-shot.play .hero-card .win { animation: h-win 7.6s var(--ease) infinite; }
+@keyframes h-pick { 0%, 9% { background-size: 0% 100%; } 24%, 93% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+@keyframes h-cur { 0%, 5% { opacity: 0; transform: translateX(-4em); } 9% { opacity: 1; transform: translateX(-4em); } 24% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: none; } }
+@keyframes h-card { 0%, 25% { opacity: 0; transform: translate(-50%, 12px) scale(.96); } 32%, 93% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes h-strike { 0%, 36% { width: 0; } 44%, 100% { width: 100%; } }
+@keyframes h-win { 0%, 46% { opacity: 0; transform: translateY(8px); filter: blur(4px); } 56%, 100% { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-card { opacity: 1; } .hero-card .lose::after { width: 100%; } }
+
+/* ---- tutorial */
+.tabs { display: inline-flex; gap: .25rem; padding: .3rem; border-radius: 999px; background: var(--card); border: 1px solid var(--hair); margin-bottom: 1rem; }
+.tabs button { border: 0; background: transparent; color: var(--soft); font: 650 .95rem/1 var(--font); padding: .65rem 1.15rem; border-radius: 999px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--paper); }
+/* The whole tutorial is one pinned screen: the tabs, the stage and all four
+   steps stay in view while the section scrolls past underneath, and the
+   scroll only decides which step is playing. No empty stretches between
+   steps; a line beside them fills as you go. */
+.how-pin { position: relative; height: 340vh; }
+.how-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: clamp(.8rem, 2.4vh, 1.6rem); padding: 1rem 0; }
+.how-sticky .tabs { align-self: flex-start; margin: 0; }
+/* Both panels share one cell, so the screen is always as tall as the taller
+   of the two and switching tabs never moves anything. */
+.how-panels { display: grid; }
+.how-panel { grid-area: 1 / 1; display: grid; }
+.how-panel > .how-grid { height: 100%; }
+.how-panel[hidden] { display: block; visibility: hidden; pointer-events: none; }
+.how-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.how-grid .steps { grid-column: 1; grid-row: 1; }
+.stage-wrap { grid-column: 2; grid-row: 1; }
+.steps { list-style: none; margin: 0; padding: 0; position: relative; --p: 0; }
+.steps::before, .steps::after { content: ""; position: absolute; left: calc(1.05rem - 1px); top: var(--top, 1.8rem); width: 2px; border-radius: 2px; }
+.steps::before { height: var(--len, 0px); background: var(--hair); }
+.steps::after { height: var(--fill, 0px); background: var(--accent); transition: height .25s linear; }
+.step { position: relative; z-index: 1; padding: .75rem 0; opacity: .45; transition: opacity .45s var(--ease); cursor: pointer; }
+.step.on { opacity: 1; }
+.step .si { display: flex; gap: 1rem; align-items: flex-start; }
+.step .n { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--hair); color: var(--soft); font-weight: 750; font-size: .9rem; transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
+.step.done .n { border-color: var(--accent); color: var(--accent); }
+.step.on .n { background: var(--accent); border-color: var(--accent); color: var(--paper); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+.step h3 { font-size: clamp(1.1rem, 1.9vw, 1.4rem); letter-spacing: -.025em; margin: .3rem 0 0; }
+.sb { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--ease); }
+.sb > p { overflow: hidden; min-height: 0; color: var(--soft); font-size: 1rem; max-width: 40ch; margin: 0; padding-top: .4rem; }
+@media (max-width: 860px) {
+  .how-pin { height: 320vh; }
+  .how-sticky { justify-content: flex-start; gap: .6rem; padding-top: .8rem; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .how-grid .steps, .stage-wrap { grid-column: 1; grid-row: auto; }
+  .step { padding: .4rem 0; }
+  .step h3 { font-size: 1.02rem; }
+  .step:not(.on) .sb { grid-template-rows: 0fr; }
+  .sb > p { font-size: .95rem; }
+}
+
+.stage { position: relative; width: 100%; aspect-ratio: 4 / 3; container-type: inline-size; }
+.stage { max-width: calc((100dvh - 9rem) * 4 / 3); margin-left: auto; }
+@media (max-width: 860px) { .stage { aspect-ratio: 16 / 10.5; width: min(100%, calc(36dvh * 1.52)); margin: 0 auto; } }
+
+/* Browser stage: a window playing a film, the key under it. */
+.win-frame { position: absolute; left: 3%; right: 3%; top: 4%; bottom: 15%; border-radius: 2.4cqw; overflow: hidden; background: var(--card); border: 1px solid var(--hair); box-shadow: 0 30px 60px -36px rgb(var(--shade) / .55); display: flex; flex-direction: column; }
+.win-bar { flex: 0 0 auto; display: flex; align-items: center; gap: .9cqw; padding: 1.4cqw 1.8cqw; border-bottom: 1px solid var(--hair); }
+.win-bar i { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: var(--hair); }
+.win-bar span { margin-left: 2cqw; height: 2.6cqw; flex: 1; max-width: 46%; border-radius: 999px; background: var(--wash); }
+.win-body { position: relative; flex: 1; }
+.vid { position: absolute; inset: 0; border-radius: 0; box-shadow: none; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+.vid .sub { bottom: 15%; }
+.ctl { position: absolute; z-index: 5; left: 3%; right: 3%; bottom: 4%; display: flex; align-items: center; gap: 2cqw; }
+.ctl-play { width: 0; height: 0; border-left: 1.8cqw solid #fff; border-top: 1.1cqw solid transparent; border-bottom: 1.1cqw solid transparent; opacity: .85; }
+.ctl-bar { flex: 1; height: .5cqw; border-radius: 9px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+.ctl-bar i { display: block; height: 100%; width: 36%; background: var(--glow); animation: prog 22s linear infinite; }
+@keyframes prog { from { width: 28%; } to { width: 72%; } }
+.b-card { right: 4%; bottom: 31%; }
+.key { position: absolute; left: 5%; bottom: 1%; font-size: 3.1cqw; }
+.key span { display: inline-block; min-width: 3.4em; padding: .45em .8em .4em; border-radius: .5em; text-align: center; background: #fbfaf6; color: #13201b; font-weight: 700; border: 1px solid #d8d2c6; border-bottom-width: 4px; box-shadow: 0 6px 14px -8px rgb(var(--shade) / .5); transition: transform .14s ease, border-bottom-width .14s ease; }
+.page-txt { position: absolute; inset: 0; padding: 5cqw 6cqw; display: flex; flex-direction: column; gap: 1.6cqw; opacity: 0; transform: translateY(4%); transition: opacity .5s var(--ease), transform .6s var(--ease); background: var(--card); color: var(--ink); font-size: 2.7cqw; }
+.sk { display: block; height: 1.4cqw; border-radius: 9px; background: var(--hair); }
+.sentence { margin: .4cqw 0; font-weight: 600; font-size: 1.15em; }
+.sentence .pick { background-image: linear-gradient(color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)); }
+.mk { position: absolute; right: -1.4em; top: 50%; width: 1.1em; height: 1.1em; margin-top: -.55em; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 .25em color-mix(in srgb, var(--accent) 22%, transparent); opacity: 0; transform: scale(.4); }
+.p-card { position: relative; align-self: flex-end; margin-top: 1cqw; font-size: 2.5cqw; }
+
+.stage[data-kind="browser"][data-step="1"] .key span,
+.stage[data-kind="browser"][data-step="2"] .key span,
+.stage[data-kind="browser"][data-step="3"] .key span { transform: translateY(3px); border-bottom-width: 1px; }
+.stage[data-kind="browser"][data-step="1"] .vid .sub { text-decoration: underline dashed rgba(255, 255, 255, .45); text-underline-offset: .28em; }
+.stage[data-kind="browser"][data-step="1"] .vid .cur { animation: b1-cur 2.4s var(--ease) infinite; }
+@keyframes b1-cur { 0% { opacity: 0; transform: translate(-5em, .6em); } 30%, 80% { opacity: 1; transform: translate(-4em, 0); } 100% { opacity: 0; transform: translate(-4em, 0); } }
+.stage[data-kind="browser"][data-step="2"] .vid .pick { animation: b2-pick 3s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="2"] .vid .cur { animation: b2-cur 3s var(--ease) infinite; }
+@keyframes b2-pick { 0%, 12% { background-size: 0% 100%; } 52%, 100% { background-size: 100% 100%; } }
+@keyframes b2-cur { 0%, 6% { opacity: 0; transform: translateX(-4em); } 12% { opacity: 1; transform: translateX(-4em); } 52%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.stage[data-kind="browser"]:is([data-step="2"], [data-step="3"]) .ctl-play { width: 1.9cqw; height: 2.2cqw; border: 0; border-left: .65cqw solid #fff; border-right: .65cqw solid #fff; }
+.stage[data-kind="browser"]:is([data-step="2"], [data-step="3"]) .vid .motes i,
+.stage[data-kind="browser"]:is([data-step="2"], [data-step="3"]) .ctl-bar i { animation-play-state: paused; }
+.stage[data-kind="browser"][data-step="3"] .vid .pick { background-size: 100% 100%; }
+.stage[data-kind="browser"][data-step="3"] .b-card { animation: card-in .5s var(--ease) both; }
+.stage[data-kind="browser"][data-step="3"] .b-card .tap { animation: tap 3.6s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="3"] .b-card .s1 { animation: s1 3.6s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="3"] .b-card .s2 { animation: s2 3.6s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="4"] .vid { opacity: 0; transform: translateY(-6%) scale(.97); }
+.stage[data-kind="browser"][data-step="4"] .page-txt { opacity: 1; transform: none; }
+.stage[data-kind="browser"][data-step="4"] .sentence .pick { animation: b4-pick 4.4s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="4"] .sentence .mk { animation: b4-mk 4.4s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="4"] .sentence .cur { right: -1.6em; animation: b4-cur 4.4s var(--ease) infinite; }
+.stage[data-kind="browser"][data-step="4"] .p-card { animation: b4-card 4.4s var(--ease) infinite; }
+@keyframes b4-pick { 0%, 8% { background-size: 0% 100%; } 26%, 94% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+@keyframes b4-mk { 0%, 26% { opacity: 0; transform: scale(.4); } 32%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes b4-cur { 0%, 30% { opacity: 0; transform: translate(2em, 1em); } 40%, 46% { opacity: 1; transform: none; } 50% { transform: scale(.9); } 56% { opacity: 1; transform: none; } 66%, 100% { opacity: 0; } }
+@keyframes b4-card { 0%, 50% { opacity: 0; transform: translateY(8px); } 58%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes tap { 0%, 22% { opacity: 0; transform: scale(1.4); } 30% { opacity: 1; transform: scale(1); } 38% { opacity: 1; transform: scale(.82); } 50%, 100% { opacity: 0; transform: scale(.82); } }
+@keyframes s1 { 0%, 37% { opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes s2 { 0%, 37% { opacity: 0; } 41%, 100% { opacity: 1; } }
+
+/* Phone stage: the app's own film, touch shown as Android shows it. */
+.phone { position: absolute; border-radius: 6cqw; padding: 1.6cqw; background: #0b0f10; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 40px 70px -40px rgb(var(--shade) / .7); transition: opacity .55s var(--ease), transform .75s var(--ease); }
+.phone .screen { width: 100%; height: 100%; border-radius: 4.6cqw; box-shadow: none; }
+.phone .cam { position: absolute; z-index: 8; width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #1d2427; }
+.phone.land { left: 3%; right: 3%; top: 18%; aspect-ratio: 2.08; }
+.phone.land .cam { left: .55cqw; top: 50%; margin-top: -.65cqw; }
+.phone.tall { left: 50%; top: 2%; height: 96%; aspect-ratio: 1 / 2.08; border-radius: 4.5cqw; padding: 1.3cqw; opacity: 0; transform: translateX(-50%) rotate(14deg) scale(.92); }
+.phone.tall .screen { border-radius: 3.4cqw; }
+.phone.tall .cam { left: 50%; top: .25cqw; margin-left: -.65cqw; }
+.tall-screen .fig { --x: 22% !important; --w: 56% !important; }
+.tall-screen .sub { white-space: normal; width: 82%; bottom: 30%; font-size: 7.2cqw; }
+.ph-card { left: 50%; bottom: 30%; transform: translateX(-50%); min-width: 12em; }
+.tall-card { left: 8%; right: 8%; bottom: 46%; min-width: 0; max-width: none; font-size: 6.4cqw; }
+.disc { width: 6cqw; height: 6cqw; }
+.thumb { left: -1.6cqw; top: 50%; margin-top: -3cqw; transform: scale(.6); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.finger { width: 1.9em; height: 1.9em; left: 0; top: 50%; margin: -.95em 0 0 -.95em; }
+.edge { width: 16cqw; height: 16cqw; left: 50%; top: -3cqw; margin-left: -8cqw; }
+.prog { position: absolute; left: 4%; right: 4%; bottom: 3.5%; height: .45cqw; border-radius: 9px; background: rgba(255, 255, 255, .18); z-index: 5; overflow: hidden; }
+.prog i { display: block; height: 100%; background: rgba(255, 255, 255, .7); animation: prog 22s linear infinite; }
+
+.stage[data-kind="phone"]:is([data-step="1"], [data-step="2"]) .land .motes i,
+.stage[data-kind="phone"]:is([data-step="1"], [data-step="2"]) .prog i { animation-play-state: paused; }
+.stage[data-kind="phone"]:is([data-step="1"], [data-step="2"], [data-step="3"]) .thumb { opacity: 1; transform: none; }
+.stage[data-kind="phone"][data-step="1"] .thumb { animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .35); } 100% { box-shadow: 0 0 0 4cqw rgba(255, 255, 255, 0); } }
+.stage[data-kind="phone"][data-step="2"] .land .pick { animation: p2-pick 3.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="2"] .finger { animation: p2-finger 3.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="2"] .ph-card { animation: p2-card 3.4s var(--ease) infinite; }
+@keyframes p2-pick { 0%, 10% { background-size: 0% 100%; } 50%, 100% { background-size: 100% 100%; } }
+@keyframes p2-finger { 0% { left: -12%; opacity: 0; } 10% { opacity: 1; left: 0%; } 50% { left: 100%; opacity: 1; } 60%, 100% { left: 100%; opacity: 0; } }
+@keyframes p2-card { 0%, 52% { opacity: 0; transform: translate(-50%, 10px); } 62%, 94% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 4px); } }
+.stage[data-kind="phone"][data-step="3"] .land .pick { background-size: 100% 100%; }
+.stage[data-kind="phone"][data-step="3"] .ph-card { animation: p3-card 4.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="3"] .ph-card .tap { animation: tap 4.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="3"] .ph-card .s1 { animation: s1 4.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="3"] .ph-card .s2 { animation: s2 4.4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="3"] .thumb { animation: p3-thumb 4.4s var(--ease) infinite; }
+@keyframes p3-card { 0% { opacity: 0; transform: translate(-50%, 6px); } 8%, 70% { opacity: 1; transform: translate(-50%, 0); } 80%, 100% { opacity: 0; transform: translate(-50%, 0); } }
+@keyframes p3-thumb { 0%, 62% { opacity: 1; transform: none; } 70%, 92% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
+.stage[data-kind="phone"][data-step="4"] .land { opacity: 0; transform: rotate(-14deg) scale(.9); }
+.stage[data-kind="phone"][data-step="4"] .tall { opacity: 1; transform: translateX(-50%); }
+.stage[data-kind="phone"][data-step="4"] .edge { animation: p4-top 4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="4"] .tall .pick { animation: p4-pick 4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="4"] .tall-card { animation: p4-card 4s var(--ease) infinite; }
+.stage[data-kind="phone"][data-step="4"] .tall .motes i { animation-play-state: paused; }
+@keyframes p4-top { 0% { opacity: 0; transform: scale(1.3); } 12%, 80% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+@keyframes p4-pick { 0%, 22% { background-size: 0% 100%; } 42%, 86% { background-size: 100% 100%; } 96%, 100% { background-size: 0% 100%; } }
+@keyframes p4-card { 0%, 40% { opacity: 0; transform: translateY(8px); } 50%, 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+
+/* ---- try it */
+.try-box { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.2rem); padding: clamp(1rem, 2.4vw, 1.6rem); border-radius: 22px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--hair); box-shadow: 0 40px 80px -60px rgb(var(--shade) / .55); }
+.try-film { aspect-ratio: 16 / 8.6; }
+.try-sub { white-space: normal; width: max-content; max-width: 88%; font-size: clamp(14px, 4.6cqw, 28px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.try-sub .w { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 .04em; margin: 0; border-radius: 4px; cursor: pointer; text-decoration: underline dotted rgba(255, 255, 255, .35); text-underline-offset: .25em; transition: background-color .15s ease; }
+@media (hover: hover) { .try-sub .w:not(.on):hover { background: rgba(255, 255, 255, .1); } }
+.try-sub .w { -webkit-tap-highlight-color: transparent; }
+.try-sub .w:focus { outline: none; }
+.try-sub .w:focus-visible { outline: 2px solid var(--glow); outline-offset: 1px; }
+.try-sub .w.on { background: rgba(70, 214, 143, .44); text-decoration: none; }
+.try-hint { margin: .9rem 0 0; color: var(--soft); font-size: .95rem; min-height: 1.5em; }
+.try-hint.warn { color: var(--ink); }
+.try-out[hidden] { display: none; }
+.try-out { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1px; margin-top: .9rem; border-radius: var(--r-card); overflow: hidden; background: var(--hair); border: 1px solid var(--hair); }
+.try-out .col { background: var(--card); padding: 1rem 1.1rem 1.1rem; }
+.try-out p { margin: .35rem 0 0; }
+.try-out .dict { color: var(--soft); font-size: 1.05rem; }
+.try-out .term { color: var(--accent); font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.try-out .syn { color: var(--soft); font-size: .92rem; }
+.try-out .tnote { color: var(--soft); font-style: italic; font-size: .92rem; }
+.try-out.busy p { color: transparent !important; border-radius: 6px; background: linear-gradient(90deg, var(--hair), var(--wash), var(--hair)) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; min-height: 1.1em; }
+.try-out.busy .syn, .try-out.busy .tnote { display: none; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.try-lines { display: flex; flex-direction: column; gap: .45rem; }
+.try-lines button { text-align: left; font: 550 .98rem/1.35 var(--font); color: var(--ink); background: transparent; border: 1px solid var(--hair); border-radius: 12px; padding: .7rem .9rem; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.try-lines button:hover { border-color: var(--accent); }
+.try-lines button[aria-pressed="true"] { border-color: var(--accent); background: var(--wash); }
+.try-lines button span { display: block; color: var(--soft); font-size: .72rem; font-weight: 700; letter-spacing: .06em; margin-bottom: .1rem; }
+.try-own { margin-top: 1.1rem; }
+.try-own label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .4rem; }
+.try-own .row { display: flex; gap: .5rem; }
+.try-own input { flex: 1; min-width: 0; font: 1rem var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--hair); border-radius: 999px; padding: .55rem .9rem; }
+.try-own input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 860px) {
+  .try-box { grid-template-columns: minmax(0, 1fr); }
+  .try-out { grid-template-columns: minmax(0, 1fr); }
+  .try-lines { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .3rem; }
+  .try-lines button { flex: 0 0 auto; max-width: 78%; scroll-snap-align: start; }
+}
+
+/* ---- gallery */
+.gal-strip { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: clamp(1rem, 2.4vw, 1.6rem); align-items: start; }
+.gal-card { margin: 0; }
+.gal-card:nth-child(2) { margin-top: 3.5rem; }
+.gal-card:nth-child(3) { margin-top: 1.5rem; }
+.gal-film { aspect-ratio: 16 / 10; }
+.gal-film .pick { background-size: 100% 100%; }
+.gal-card figcaption { padding: 1rem .2rem 0; }
+.gal-card .lbl { margin-top: .5rem; }
+.gal-card .lose { position: relative; display: inline-block; text-decoration: none; color: var(--soft); font-size: 1.02rem; }
+.gal-card .lose::after { content: ""; position: absolute; left: 0; right: 0; top: 54%; height: 1.5px; background: currentColor; }
+.gal-card .win { display: block; color: var(--accent); font-size: 1.2rem; letter-spacing: -.015em; }
+@media (max-width: 860px) {
+  .gal-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * clamp(1rem, 4vw, 2.5rem)); padding: 0 clamp(1rem, 4vw, 2.5rem) .5rem; }
+  .gal-card { flex: 0 0 82%; scroll-snap-align: center; margin-top: 0 !important; }
+}
+
+/* ---- what it does with a word: a bento with something to look at in each cell */
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.cell { border-radius: 20px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--card) 90%, transparent); padding: clamp(1.2rem, 2.6vw, 1.8rem); overflow: hidden; }
+.cell p { color: var(--soft); margin: 0; }
+.cell.keep, .cell.say { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; }
+.note-card { border-radius: var(--r-card); padding: 1.1rem 1.2rem; background: var(--paper); border: 1px solid var(--hair); box-shadow: 0 24px 40px -30px rgb(var(--shade) / .5); transform: rotate(-1.5deg); }
+.note-card .hw { font-weight: 700; font-size: 1.2rem; letter-spacing: -.02em; }
+.note-card .src { color: var(--soft); font-size: .95rem; margin: .4rem 0; }
+.note-card .mean { color: var(--accent); font-weight: 650; margin: 0; }
+.devs { position: relative; height: 7.5rem; margin-bottom: 1rem; }
+.dev { position: absolute; top: .4rem; border: 2px solid var(--soft); border-radius: 6px; opacity: .8; }
+.dev.lap { left: 4%; width: 30%; height: 2.6rem; border-bottom-width: 5px; }
+.dev.ph { left: 44%; width: 12%; height: 3.2rem; border-radius: 8px; }
+.dev.pc { right: 4%; width: 30%; height: 2.6rem; }
+.lib { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding: .4rem .9rem; border-radius: 999px; background: var(--accent); color: var(--paper); font-size: .85rem; font-weight: 700; }
+.devs::before { content: ""; position: absolute; left: 19%; right: 19%; top: 3.6rem; height: 1.4rem; border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-top: 0; border-radius: 0 0 16px 16px; }
+/* The word travels the revision schedule: it lands exactly on each day,
+   in an arc, the day answers as it lands, and at the end it fades rather
+   than jumping back across the line. The rider spans the track, so a
+   percentage of its own width is a position on the schedule. */
+.hop { padding: 1.4rem 2.6rem 1.2rem; margin-bottom: .4rem; }
+.track { position: relative; height: 4.6rem; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: calc(2.9rem + 5px); height: 2px; border-radius: 2px; background: var(--hair); }
+.stop { position: absolute; left: var(--x); top: 2.9rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.stop i { width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); animation: land 7.5s var(--ease) infinite; }
+.stop b { margin-top: .4rem; color: var(--soft); font-size: .8rem; font-weight: 700; }
+.stop:nth-child(2) i { animation-delay: 1.95s; }
+.stop:nth-child(3) i { animation-delay: 4.05s; }
+.stop:nth-child(4) i { animation-delay: 6.15s; }
+/* Two layers, two curves: the rider carries the word along the line with an
+   ease-in-out per hop, the chip rises and falls on its own ease-out/ease-in,
+   so each hop is a clean arc instead of a jerk where the curves fought. */
+.rider { position: absolute; left: 0; top: .2rem; width: 100%; height: 0; animation: ride-x 7.5s cubic-bezier(.65, 0, .35, 1) infinite; }
+.chip { position: absolute; left: 0; top: 0; transform: translateX(-50%); white-space: nowrap; padding: .32rem .8rem; border-radius: 999px; background: var(--accent); color: var(--paper); font-size: .85rem; font-weight: 750; box-shadow: 0 8px 18px -10px rgb(var(--shade) / .6); animation: ride-y 7.5s infinite; }
+@keyframes ride-x { 0%, 10% { transform: translateX(0); } 26%, 38% { transform: translateX(33.333%); } 54%, 66% { transform: translateX(66.667%); } 82%, 100% { transform: translateX(100%); } }
+@keyframes ride-y {
+  0% { transform: translate(-50%, 0); opacity: 0; }
+  4% { transform: translate(-50%, 0); opacity: 1; }
+  10% { transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.33, .66, .5, 1); }
+  18% { transform: translate(-50%, -20px); animation-timing-function: cubic-bezier(.5, 0, .67, .33); }
+  26%, 38% { transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.33, .66, .5, 1); }
+  46% { transform: translate(-50%, -20px); animation-timing-function: cubic-bezier(.5, 0, .67, .33); }
+  54%, 66% { transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.33, .66, .5, 1); }
+  74% { transform: translate(-50%, -20px); animation-timing-function: cubic-bezier(.5, 0, .67, .33); }
+  82% { transform: translate(-50%, 0); opacity: 1; }
+  94% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, 0); opacity: 0; }
+}
+@keyframes land { 0% { transform: scale(1); background: var(--card); } 3% { transform: scale(1.45); background: var(--accent); } 9% { transform: scale(1); background: var(--accent); } 20%, 100% { transform: scale(1); background: var(--card); } }
+.mine .field { margin-top: .4rem; padding: .7rem .9rem; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--paper); font-weight: 600; display: flex; align-items: center; }
+.typed { display: inline-block; overflow: hidden; white-space: nowrap; max-width: 100%; animation: type 6s steps(28, end) infinite; }
+.caret { width: 2px; height: 1.2em; background: var(--accent); margin-left: 2px; animation: blink 1s step-end infinite; }
+@keyframes type { 0%, 8% { max-width: 0; } 55%, 100% { max-width: 100%; } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 860px) {
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .cell.keep, .cell.say { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- where to get it */
+.rows { border-top: 1px solid var(--hair); }
+/* Fixed columns for the key chips and the buttons, so all three rows line
+   up on the same verticals whatever the label lengths. */
+.get-row { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 9.5rem 15rem; gap: .6rem 1.6rem; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--hair); }
+.get-row h3 { margin: 0; font-size: 1.25rem; }
+.get-row p { margin: 0; color: var(--soft); }
+.keys { justify-self: start; padding: .25rem .6rem; border-radius: 8px; border: 1px solid var(--hair); background: var(--wash); color: var(--accent); font-size: .82rem; font-weight: 650; white-space: nowrap; }
+.note { margin-top: 1.2rem; color: var(--soft); font-size: .92rem; max-width: 62ch; }
+.get-row .button { justify-self: stretch; }
+@media (max-width: 1100px) and (min-width: 861px) { .get-row { grid-template-columns: 9rem minmax(0, 1fr) 8.5rem 13rem; } }
+@media (max-width: 860px) { .get-row { grid-template-columns: 1fr; } .get-row .button { justify-self: start; } }
+
+/* ---- prices */
+.plans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; max-width: 52rem; }
+.plan { border-radius: 22px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--card) 90%, transparent); padding: 1.6rem 1.7rem 1.8rem; }
+.plan.pro { border: 1.5px solid var(--accent); box-shadow: 0 40px 70px -50px rgb(var(--shade) / .6); }
+.plan h3 { font-size: 1.1rem; color: var(--soft); }
+.amount { margin: .3rem 0 0; font-size: 1.05rem; color: var(--soft); }
+.amount b { font-size: 2.6rem; letter-spacing: -.04em; color: var(--ink); font-weight: 750; margin-right: .2rem; }
+.year { margin: 0; color: var(--soft); font-size: .92rem; }
+.plan ul { list-style: none; padding: 0; margin: 1.2rem 0 1.4rem; }
+.plan li { padding: .45rem 0 .45rem 1.6rem; position: relative; }
+.plan li::before { content: ""; position: absolute; left: .1rem; top: .95rem; width: .7rem; height: .38rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+@media (max-width: 700px) { .plans { grid-template-columns: 1fr; } }
+
+/* ---- questions */
+.faq { max-width: 48rem; border-top: 1px solid var(--hair); }
+.faq details { border-bottom: 1px solid var(--hair); }
+.faq summary { list-style: none; cursor: pointer; padding: 1.15rem 2.4rem 1.15rem 0; position: relative; font-weight: 650; font-size: 1.08rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: .4rem; top: 50%; width: .6rem; height: .6rem; margin-top: -.45rem; border-right: 2px solid var(--soft); border-bottom: 2px solid var(--soft); transform: rotate(45deg); transition: transform .25s var(--ease); }
+.faq details[open] summary::after { transform: rotate(225deg); margin-top: -.1rem; }
+.faq details p { color: var(--soft); max-width: 62ch; margin: -.3rem 0 1.2rem; }
+
+footer { margin-top: clamp(5rem, 10vw, 8rem); padding-top: 1.5rem; border-top: 1px solid var(--hair); color: var(--soft); font-size: .9rem; }
+footer a { color: inherit; }
+footer nav { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-bottom: .9rem; }
+.picker { display: flex; align-items: center; gap: .5rem; margin-top: 1.1rem; }
+.picker select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--hair); border-radius: 8px; padding: .3rem .5rem; }
+
+/* Sections arrive as they scroll in, where the browser can tie it to the
+   scroll itself. Nowhere else is anything hidden waiting for a script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    section > h2, .try-box, .gal-card, .cell, .get-row, .plan, .faq {
+      animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 38%;
+    }
+    .gal-card .lose::after { animation: strike linear both; animation-timeline: view(); animation-range: entry 70% entry 100%; }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes strike { from { right: 100%; } to { right: 0; } }
+
+/* Reduced motion: every stage shows its conclusion, never an empty frame. */
+/* Reduced motion: no flight, no drift, no parallax, nothing that travels
+   across the page. The tutorial's small demonstrations stay - they are the
+   explanation, and without them a step only flips between stills - and
+   changes between steps become plain fades instead of slides and turns. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .motes i, .ctl-bar i, .prog i, .rider, .stop i, .typed, .caret, .thumb,
+  .hero-film .scene, .rainfall, .bokeh, .streaks, .pend, .curt, .hero h1, .hero-side, .hero-shot { animation: none !important; }
+  .hl { animation: none; background-size: 100% 100%; }
+  .typed { max-width: 100%; }
+  .stage .phone, .stage .vid, .stage .page-txt { transition-property: opacity; transition-duration: .4s; }
+}
+`;
+
+/* ----------------------------------------------------------------- script */
+
+const JS = String.raw`
+(function () {
+  var data = JSON.parse(document.getElementById('home-data').textContent);
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.getElementById('lang').onchange = function () { location.search = '?lang=' + this.value; };
+
+  /* ---- the field: words in fourteen languages, in depth --------------- */
+  (function field() {
+    var canvas = document.getElementById('field');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    var langs = Object.keys(data.field[0]);
+    var font = getComputedStyle(document.body).fontFamily;
+    var W = 0, H = 0, dpr = 1, items = [], colors = {}, cache = {};
+    var camX = 0, camY = 0, aimX = 0, aimY = 0, light = null, nextLight = 2.2, running = false;
+    var NEAR = 0.42, FAR = 6.4, SPAN = FAR - NEAR, FOCUS = 1.9;
+    var seed = 11;
+    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+    function readColors() {
+      var css = getComputedStyle(document.documentElement);
+      colors.ink = css.getPropertyValue('--ink').trim() || '#14201c';
+      colors.accent = css.getPropertyValue('--accent').trim() || '#1e7a4c';
+      colors.dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      cache = {};
+    }
+
+    // Each word is drawn once, sharp and out of focus, and the frame only
+    // scales and fades the two. Out of focus is a shadow cast from a copy
+    // drawn off the canvas: the one blur every browser's canvas has.
+    // Whole lines (the pill items) are set lighter and italic, the way a
+    // subtitle reads in a script: they sit far back, behind the words.
+    function sprite(text, pill, color) {
+      var key = (pill ? 'p|' : 'w|') + color + '|' + text;
+      if (cache[key]) return cache[key];
+      var size = pill ? 40 : 56;
+      var face = (pill ? 'italic 500 ' : '600 ') + size + 'px ' + font;
+      var probe = document.createElement('canvas').getContext('2d');
+      probe.font = face;
+      var w = Math.ceil(probe.measureText(text).width) + 36, h = Math.round(size * 1.5);
+      function draw(blur) {
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d');
+        g.font = face; g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (blur) { g.shadowColor = color; g.shadowBlur = blur; g.shadowOffsetX = w * 3; g.translate(-w * 3, 0); }
+        g.fillStyle = color;
+        g.fillText(text, w / 2, h / 2 + 2);
+        return c;
+      }
+      return (cache[key] = { sharp: draw(0), soft: draw(20), w: w, h: h, size: size });
+    }
+
+    function build() {
+      items = []; seed = 11;
+      var small = W < 720;
+      var count = small ? 72 : 150, pills = small ? 4 : 9;
+      for (var i = 0; i < count; i++) {
+        var concept = i % data.field.length, lang = langs[Math.floor(rand() * langs.length)];
+        items.push({ concept: concept, lang: lang, text: data.field[concept][lang], pill: false,
+          x: (rand() * 2 - 1) * 1.9, y: (rand() * 2 - 1) * 1.1, z: NEAR + rand() * SPAN, s: 0.75 + rand() * 0.6,
+          f1: 0.15 + rand() * 0.25, f2: 0.12 + rand() * 0.2, ph: rand() * 6.3 });
+      }
+      for (var p = 0; p < pills; p++) {
+        items.push({ text: data.pills[Math.floor(rand() * data.pills.length)], pill: true,
+          x: (rand() * 2 - 1) * 1.6, y: 0.15 + rand() * 0.85, z: 2.5 + rand() * (FAR - 2.8), s: 1,
+          f1: 0.1 + rand() * 0.1, f2: 0.08 + rand() * 0.1, ph: rand() * 6.3 });
+      }
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      build();
+      if (!running) frame(performance.now());
+    }
+
+    function wrap(z) { return ((z - NEAR) % SPAN + SPAN) % SPAN + NEAR; }
+
+    // The camera never jumps with the scroll wheel: it eases towards where the
+    // scroll says it should be, by time rather than by frame, so a 100 px
+    // notch becomes a short glide and a fast fling becomes a rush forward.
+    var lastT = 0, glide = null, drift = 0;
+    function frame(now) {
+      var t = now / 1000;
+      var dt = lastT ? Math.min(0.05, Math.max(0, t - lastT)) : 0.016; lastT = t;
+      var scroll = window.scrollY || 0;
+      // With reduced motion the field still answers the scroll - more slowly,
+      // and it never moves on its own.
+      var aim = scroll / H * (reduce ? 0.7 : 1.2);
+      if (glide === null) glide = aim;
+      var lead = aim - glide;
+      glide += lead * (1 - Math.exp(-dt * 4.5));
+      if (!reduce) drift += dt * (0.075 + Math.min(0.5, Math.abs(lead)) * 0.4);
+      var travel = glide + drift;
+      var ease = 1 - Math.exp(-dt * 3);
+      camX += (aimX - camX) * ease; camY += (aimY - camY) * ease;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      var f = Math.min(H, W * 0.9) * 0.95;
+      var base = (colors.dark ? 0.2 : 0.17) * (1 - Math.min(1, scroll / (H * 1.4)) * 0.25);
+      var column = Math.min(W, 1184);
+      var drawn = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var z = wrap(it.z - travel);
+        // Each word also drifts on its own small orbit, so the field breathes
+        // even when nobody scrolls.
+        var wob = reduce ? 0 : 1;
+        var ox = wob * Math.sin(t * it.f1 + it.ph) * 0.05, oy = wob * Math.cos(t * it.f2 + it.ph) * 0.035;
+        var sx = W / 2 + (it.x + ox - camX) * f / z, sy = H / 2 + (it.y + oy - camY) * f / z;
+        var px = (it.pill ? 0.034 : 0.054) * f / z * it.s;
+        var sp = sprite(it.text, it.pill, colors.ink);
+        var scale = px / sp.size, dw = sp.w * scale, dh = sp.h * scale;
+        if (sx + dw / 2 < 0 || sx - dw / 2 > W || sy + dh / 2 < 0 || sy - dh / 2 > H) { it.on = false; continue; }
+        // Behind the column the page is read in, the words step back; they
+        // are at full strength only in the margins.
+        var quiet = Math.max(0, Math.min(1, (Math.abs(sx - W / 2) - column * 0.25) / (column * 0.35)));
+        var a = base * (0.28 + 0.72 * quiet) * Math.min(1, (FAR - z) / 1.6) * Math.min(1, (z - NEAR) / 0.55);
+        // Whole lines stay in the distance: up close they would be paragraphs.
+        if (it.pill) a *= Math.max(0, Math.min(1, (z - 2.1) / 0.9));
+        if (a <= 0.002) { it.on = false; continue; }
+        it.on = true; it.sx = sx; it.sy = sy; it.dw = dw; it.dh = dh; it.zz = z; it.px = px;
+        drawn.push([z, it, sp, a, quiet]);
+      }
+      drawn.sort(function (p, q) { return q[0] - p[0]; });
+      for (var d = 0; d < drawn.length; d++) {
+        var z2 = drawn[d][0], it2 = drawn[d][1], sp2 = drawn[d][2], a2 = drawn[d][3];
+        // A narrow band in focus; behind the reading column everything is
+        // out of focus, so no letter there competes with the page's own.
+        var blur = Math.max(0, Math.min(1, (Math.abs(z2 - FOCUS) - 0.25) / 1.3));
+        blur = Math.max(blur, (1 - drawn[d][4]) * 0.9);
+        if (light && light.item === it2) continue;
+        var x0 = it2.sx - it2.dw / 2, y0 = it2.sy - it2.dh / 2;
+        if (blur < 1) { ctx.globalAlpha = a2 * (1 - blur); ctx.drawImage(sp2.sharp, x0, y0, it2.dw, it2.dh); }
+        if (blur > 0) { ctx.globalAlpha = Math.min(1, a2 * blur * 1.3); ctx.drawImage(sp2.soft, x0, y0, it2.dw, it2.dh); }
+      }
+      ctx.globalAlpha = 1;
+      lightUp(t);
+      if (running) requestAnimationFrame(frame);
+    }
+
+    // Now and then one word in focus is picked out the way the product picks
+    // one out of a subtitle - lit left to right - and answered underneath in
+    // the reader's own language.
+    function lightUp(t) {
+      if (!light && t > nextLight) {
+        var pool = items.filter(function (it) {
+          // Only in the margins, below the header: a lit word must never sit
+          // on top of something the reader is trying to read.
+          var margin = W > 1000 && Math.abs(it.sx - W / 2) > Math.min(W, 1184) * 0.47 + it.dw * 0.3;
+          return it.on && !it.pill && it.lang !== data.lang && it.zz > 1.25 && it.zz < 2.9 && margin &&
+            it.sx - it.dw / 2 > 8 && it.sx + it.dw / 2 < W - 8 && it.sy > 110 && it.sy < H - 60;
+        });
+        if (pool.length) light = { item: pool[Math.floor(Math.random() * pool.length)], start: t };
+        nextLight = t + 4.2;
+      }
+      if (!light) return;
+      var it = light.item, age = t - light.start, life = 3.6;
+      if (age > life || !it.on) { light = null; return; }
+      var inA = Math.min(1, age / 0.5), outA = Math.min(1, (life - age) / 0.6), alpha = Math.min(inA, outA);
+      var fill = Math.min(1, age / 0.7);
+      var sp = sprite(it.text, false, colors.accent);
+      var pad = it.dh * 0.06, x0 = it.sx - it.dw / 2 + it.dw * 0.06, w = (it.dw * 0.88) * fill, top = it.sy - it.px * 0.62;
+      ctx.globalAlpha = alpha * (colors.dark ? 0.2 : 0.14);
+      ctx.fillStyle = colors.accent;
+      roundRect(x0, top, w, it.px * 1.24, it.px * 0.18); ctx.fill();
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.drawImage(sp.sharp, it.sx - it.dw / 2, it.sy - it.dh / 2, it.dw, it.dh);
+      var gloss = data.field[it.concept][data.lang];
+      if (gloss) {
+        var gs = Math.max(11, it.px * 0.42);
+        ctx.font = '600 ' + gs + 'px ' + font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.globalAlpha = alpha * Math.max(0, Math.min(1, (age - 0.6) / 0.4)) * 0.9;
+        ctx.fillText(gloss, it.sx, it.sy + it.px * 0.78);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function roundRect(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    // Canvas text only uses a web font once it has loaded; until then the
+    // words are drawn in the fallback and redrawn when it arrives.
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('600 56px Manrope'), document.fonts.load('500 40px Manrope')]).then(function () {
+        font = getComputedStyle(document.body).fontFamily; cache = {};
+        if (!running) frame(performance.now());
+      }, function () {});
+    }
+    function start() { if (running || document.hidden) return; running = true; requestAnimationFrame(frame); }
+    function stop() { running = false; }
+    readColors();
+    resize();
+    window.addEventListener('resize', function () { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { readColors(); if (!running) frame(performance.now()); });
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    if (!reduce && matchMedia('(pointer: fine)').matches) {
+      window.addEventListener('pointermove', function (ev) { aimX = (ev.clientX / W - 0.5) * 0.22; aimY = (ev.clientY / H - 0.5) * 0.14; }, { passive: true });
+    }
+    start();
+  })();
+
+  /* ---- the hero plays only while it is on screen -------------------------- */
+  (function () {
+    var shot = document.querySelector('.hero-shot');
+    if (!shot) return;
+    if (!('IntersectionObserver' in window)) { shot.classList.add('play'); return; }
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { shot.classList.toggle('play', entry.isIntersecting); });
+    }).observe(shot);
+  })();
+
+  /* ---- tutorial: two tabs, each a stage driven by the step in view -------- */
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (other) {
+        var on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        select(tabs[(index + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      });
+    });
+    // How far the pinned screen has been scrolled through decides the step:
+    // four equal quarters. Both panels follow the same progress, so switching
+    // tabs lands on the same step of the other gesture.
+    var pin = document.getElementById('howPin');
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.how-panel'));
+    var current = 0, queued = false;
+    function progress() {
+      var box = pin.getBoundingClientRect();
+      var room = box.height - window.innerHeight;
+      return room > 0 ? Math.max(0, Math.min(1, -box.top / room)) : 0;
+    }
+    // The line is measured from the circles themselves, not from equal
+    // quarters of the list: steps have different heights, and the line must
+    // reach a circle exactly when that step lights up.
+    function line(list, n, f) {
+      var top = list.getBoundingClientRect().top;
+      var centers = Array.prototype.map.call(list.querySelectorAll('.n'), function (dot) {
+        var r = dot.getBoundingClientRect(); return r.top + r.height / 2 - top;
+      });
+      if (!centers.length) return;
+      var from = centers[n - 1], to = n < centers.length ? centers[n] : from;
+      list.style.setProperty('--top', centers[0] + 'px');
+      list.style.setProperty('--len', (centers[centers.length - 1] - centers[0]) + 'px');
+      list.style.setProperty('--fill', (from + (to - from) * f - centers[0]) + 'px');
+    }
+    var lastN = 1, lastF = 0;
+    function show(n, p) {
+      lastN = n; lastF = Math.max(0, Math.min(1, p * 4 - (n - 1)));
+      panels.forEach(function (panel) {
+        var list = panel.querySelector('.steps');
+        line(list, n, lastF);
+        if (n === current) return;
+        panel.querySelector('.stage').setAttribute('data-step', String(n));
+        Array.prototype.forEach.call(list.querySelectorAll('.step'), function (step) {
+          var k = +step.getAttribute('data-step');
+          step.classList.toggle('on', k === n);
+          step.classList.toggle('done', k < n);
+        });
+      });
+      if (n !== current) {
+        // On a phone the step bodies open and close; measure again once
+        // they have settled.
+        setTimeout(function () { panels.forEach(function (panel) { line(panel.querySelector('.steps'), lastN, lastF); }); }, 500);
+      }
+      current = n;
+    }
+    function update() {
+      queued = false;
+      var p = progress();
+      show(Math.min(4, Math.floor(p * 4) + 1), p);
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    panels.forEach(function (panel) {
+      Array.prototype.forEach.call(panel.querySelectorAll('.step'), function (step) {
+        step.addEventListener('click', function () {
+          var n = +step.getAttribute('data-step');
+          var room = pin.offsetHeight - window.innerHeight;
+          var top = pin.getBoundingClientRect().top + window.scrollY + room * ((n - 1) / 4 + 0.125);
+          window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+        });
+      });
+    });
+  })();
+
+  /* ---- try it: a real reading, no account -------------------------------- */
+  (function () {
+    var sub = document.getElementById('trySub');
+    var listBox = document.getElementById('tryLines');
+    var hint = document.getElementById('tryHint');
+    var out = document.getElementById('tryOut');
+    var lines = data.lines.slice(), at = 0, words = [], sel = null, drag = null, dragged = 0, asked = 0;
+
+    function chips() {
+      listBox.innerHTML = '';
+      lines.forEach(function (line, index) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(index === at));
+        if (line.lang) { var s = document.createElement('span'); s.textContent = line.lang.toUpperCase(); b.appendChild(s); }
+        b.appendChild(document.createTextNode(line.text));
+        b.onclick = function () { at = index; sel = null; render(); chips(); };
+        listBox.appendChild(b);
+      });
+    }
+
+    function render() {
+      words = lines[at].text.split(/\s+/).filter(Boolean);
+      sub.innerHTML = '';
+      words.forEach(function (word, i) {
+        var w = document.createElement('button');
+        w.type = 'button'; w.className = 'w'; w.textContent = word; w.setAttribute('data-i', i);
+        sub.appendChild(w);
+        if (i < words.length - 1) sub.appendChild(document.createTextNode(' '));
+      });
+      out.hidden = true;
+      say(data.say.hint);
+      paint();
+    }
+
+    function paint() {
+      Array.prototype.forEach.call(sub.querySelectorAll('.w'), function (w) {
+        var i = +w.getAttribute('data-i');
+        w.classList.toggle('on', !!sel && i >= sel[0] && i <= sel[1]);
+      });
+    }
+    function say(text, warn) { hint.textContent = text; hint.classList.toggle('warn', !!warn); }
+    function wordAt(ev) {
+      var el = document.elementFromPoint(ev.clientX, ev.clientY);
+      return el && el.closest && el.closest('.w') && sub.contains(el) ? el.closest('.w') : null;
+    }
+
+    sub.addEventListener('pointerdown', function (ev) {
+      var w = ev.target.closest && ev.target.closest('.w');
+      if (!w) return;
+      var i = +w.getAttribute('data-i');
+      drag = i; sel = [i, i]; paint();
+      try { sub.setPointerCapture(ev.pointerId); } catch (err) {}
+    });
+    sub.addEventListener('pointermove', function (ev) {
+      if (drag === null) return;
+      var w = wordAt(ev);
+      if (!w) return;
+      var i = +w.getAttribute('data-i');
+      sel = [Math.min(drag, i), Math.max(drag, i)]; paint();
+    });
+    sub.addEventListener('pointerup', function () {
+      if (drag === null) return;
+      drag = null; dragged = Date.now(); ask();
+    });
+    sub.addEventListener('click', function (ev) {
+      var w = ev.target.closest && ev.target.closest('.w');
+      if (!w || Date.now() - dragged < 400) return;
+      var i = +w.getAttribute('data-i'); sel = [i, i]; paint(); ask();
+    });
+
+    function ask() {
+      if (!sel) return;
+      var text = words.slice(sel[0], sel[1] + 1).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      if (!text) return;
+      var mine = ++asked;
+      // Nothing of the last answer may show through while this one loads.
+      ['tryDict', 'tryTerm', 'trySyn', 'tryNote'].forEach(function (id) { document.getElementById(id).textContent = ''; });
+      document.getElementById('tryDict').textContent = ' ';
+      document.getElementById('tryTerm').textContent = ' ';
+      out.hidden = false; out.classList.add('busy');
+      say(data.say.working);
+      fetch('/v1/demo/reading', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: text, context: lines[at].text, language: data.lang, source: lines[at].lang || 'auto' }),
+      }).then(function (response) {
+        return response.json().then(function (body) { return { status: response.status, body: body }; });
+      }).then(function (reply) {
+        if (mine !== asked) return;
+        out.classList.remove('busy');
+        if (reply.status === 429) { out.hidden = true; say(data.say.limit, true); return; }
+        if (reply.status !== 200 || !(reply.body.term || reply.body.line || reply.body.dictionary)) { out.hidden = true; say(data.say.error, true); return; }
+        var b = reply.body;
+        document.getElementById('tryDict').textContent = b.dictionary || '-';
+        document.getElementById('tryTerm').textContent = b.term || b.line || b.dictionary;
+        document.getElementById('trySyn').textContent = (b.synonyms || []).join(', ');
+        document.getElementById('tryNote').textContent = b.note || '';
+        say(text);
+      }).catch(function () {
+        if (mine !== asked) return;
+        out.classList.remove('busy'); out.hidden = true; say(data.say.error, true);
+      });
+    }
+
+    document.getElementById('tryOwn').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('tryInput');
+      var line = input.value.replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!line) return;
+      lines.push({ lang: '', text: line }); at = lines.length - 1; sel = null; input.value = '';
+      chips(); render();
+      sub.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
+
+    chips(); render();
+  })();
+})();
+`;

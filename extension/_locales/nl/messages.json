@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Selecteer iets en er verschijnt een klein teken ernaast. Klik erop en de zin wordt gelezen - zonder toetsen ingedrukt te houden."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Gratis"
+  },
+  "optPlanGet": {
+    "message": "Bekijk Pro"
+  },
+  "optPlanHelp": {
+    "message": "Twintig lezingen per dag zijn gratis. Woorden blijven daarna ook bewaard - de betekenis komt dan uit het woordenboek in plaats van uit een lezing van de hele regel."
+  },
+  "optPlanOnHelp": {
+    "message": "Geen daglimiet. Elk woord krijgt de zorgvuldige lezing, hoeveel je er op een dag ook opslaat."
+  },
+  "optKeyHelp": {
+    "message": "Een eigen sleutel haalt de limiet weg. Hij wordt op de server versleuteld zodra hij binnenkomt en wordt nooit meer getoond - hier niet en nergens anders."
+  },
+  "optKeySave": {
+    "message": "Sleutel opslaan"
+  },
+  "optKeyReplace": {
+    "message": "Sleutel vervangen"
+  },
+  "optKeyDrop": {
+    "message": "Sleutel verwijderen"
+  },
+  "optWorking": {
+    "message": "Een moment…"
+  },
+  "optTranslationTitle": { "message": "Snelle en zorgvuldige vertaling" },
+  "optTranslationHelp": { "message": "Houd Alt ingedrukt tijdens het selecteren voor een snelle vertaling. Ctrl start altijd een zorgvuldige vertaling met context." },
+  "optSelectionTitle": { "message": "Na het selecteren van tekst" }, "optSelectionHelp": { "message": "Kies wat een gewone muisselectie doet. Ctrl is altijd zorgvuldig; Alt is altijd snel." },
+  "optSelectionButton": { "message": "Knop tonen" }, "optSelectionQuick": { "message": "Snel" }, "optSelectionCareful": { "message": "Zorgvuldig" },
+  "optSelectionAutoSave": { "message": "Gewone selecties automatisch opslaan" }, "optSelectionAutoSaveHelp": { "message": "Als dit aan staat, wordt de geselecteerde tekst ook in je bibliotheek opgeslagen." },
+  "optSelectionSideTitle": { "message": "Bij de selectie" }, "optSelectionSideHelp": { "message": "Kies of de kaart boven of onder de geselecteerde tekst verschijnt. Automatisch vermijdt de schermrand." },
+  "optSelectionSideAuto": { "message": "Automatisch" }, "optSelectionSideAbove": { "message": "Boven" }, "optSelectionSideBelow": { "message": "Onder" },
+  "optLinkTitle": {
+    "message": "Telefoon koppelen"
+  },
+  "optLinkHelp": {
+    "message": "Tik op de telefoon op „Al elders ingelogd? Gebruik een code” en typ hier de code die hij toont."
+  },
+  "optLinkButton": {
+    "message": "Koppelen"
+  },
+  "optLinkShort": {
+    "message": "Typ de hele code van de telefoon."
+  },
+  "optLinkDone": {
+    "message": "Klaar. De telefoon is ingelogd op je account."
+  },
+  "optLinkExpired": {
+    "message": "Deze code is verlopen of al gebruikt. Vraag op de telefoon een nieuwe."
+  },
+  "optLinkFailed": {
+    "message": "Koppelen mislukt. Controleer de code en probeer het opnieuw."
+  },
+  "optLangAsk": {
+    "message": "Moeten nieuwe kaarten in deze taal worden uitgelegd? Kies hierboven een andere of bevestig deze."
+  },
+  "optLangConfirm": {
+    "message": "Bevestigen"
+  },
+  "optDevicesNote": {
+    "message": "Een gratis account kan op twee apparaten tegelijk ingelogd zijn; Pro op zoveel als je wilt."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Dit account is al op twee apparaten ingelogd, het maximum voor een gratis account. Het langst niet gebruikte loskoppelen en dit koppelen?"
+  },
+  "optButtonModeTitle": { "message": "Bij klikken op de selectieknop" },
+  "optButtonModeHelp": { "message": "Zorgvuldig wacht op een vertaling met context; Snel toont een snelle betekenis. Automatisch opslaan gebruikt nog steeds een Smart-lezing." }
 }

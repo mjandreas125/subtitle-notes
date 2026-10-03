@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: vertalen in elke speler</string>
+    <string name="tap_service_description">Houd tijdens een liggende video de linkerrand van het scherm vast: het beeld staat stil. Veeg met een andere vinger over de ondertitel om de vertaling te zien. Laat los en de video gaat verder.\n\nAls je de linkerrand boven een video vasthoudt, of rechtop de bovenrand bij de camera, gebruikt Subtitle Notes de toegankelijkheidsdienst om zichtbare tekst te lezen of een schermafbeelding te maken en de woorden op je telefoon te herkennen. Ook controleert het, alleen op de telefoon, welke app open is, zodat de rand alleen werkt waar dat hoort. Voor vertaling gaan de woorden die je selecteert vanaf je telefoon naar Google Translate en naar de server van Subtitle Notes. De nauwkeurige modus stuurt ook de omringende ondertitelregel als context naar de server. Daar kunnen andere vertaaldiensten deze tekst verwerken. De schermafbeelding blijft op je telefoon. Als je een selectie opslaat, worden de tekst, ondertitelcontext, vertaling en naam van de bron-app in je account bewaard. Je kunt eerst controleren of automatisch opslaan. Deze schermtoegang wordt niet gebruikt voor advertenties of analyses. Je kunt weigeren en je bibliotheek blijven gebruiken. Rechtop houd je het midden van de bovenrand bij de camera vast om tekst in elke app te vertalen. Je kunt dit uitzetten in de instellingen. Om sommige spelers te pauzeren zonder hun knoppen te tonen, kan Subtitle Notes één keer op de gepauzeerde video tikken – zoals jij zelf zou doen. Op niets anders wordt getikt.</string>
+    <string name="tap_secure">Deze app staat niet toe dat haar scherm wordt gelezen.</string>
+    <string name="tap_no_text">Hier staat geen tekst.</string>
+    <string name="tap_sign_in">Log eerst in bij Subtitle Notes.</string>
+    <string name="tap_offline">Geen verbinding.</string>
+    <string name="tap_failed">Vertalen is niet gelukt.</string>
+    <string name="tap_save">Bewaren</string>
+    <string name="tap_saved">Bewaard ✓</string>
+    <string name="tap_save_again">Opnieuw</string>
+    <string name="media_access_label">Subtitle Notes: terugspoelen in spelers</string>
+    <string name="tap_rewind_access">Sta Subtitle Notes toegang tot meldingen toe om te pauzeren zonder bedieningselementen te tonen.</string>
+    <string name="tap_resume">Verder</string>
+</resources>

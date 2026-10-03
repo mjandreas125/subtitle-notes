@@ -118,8 +118,7 @@
       /* Undoing is still possible - the word is one swipe away in the app -
          so the card itself stays a single line. */
       /* Nothing here appears between two frames. The card rises into place,
-         and when the considered answer replaces the dictionary's it rises in
-         the same way rather than being swapped underneath the reader's eye. */
+         and when the requested answer arrives it rises into the card. */
       @keyframes sn-arrive { from { opacity: 0; transform: translateY(4px) scale(.99); } }
       @keyframes sn-settle { from { opacity: 0; transform: translateY(3px); } }
       .card { animation: sn-arrive .17s cubic-bezier(.2,.7,.3,1) both; }
@@ -263,7 +262,15 @@
 
     if (settings.position === 'selection' && rect) {
       const below = rect.bottom + gap;
-      const top = below + height > window.innerHeight - gap ? Math.max(gap, rect.top - height - gap) : below;
+      const above = Math.max(gap, rect.top - height - gap);
+      const side = settings.selectionSide ?? 'auto';
+      // Auto still protects the panel from the edge, while an explicit choice
+      // gives the reader a stable above/below position beside subtitles.
+      const top = side === 'above'
+        ? above
+        : side === 'below'
+          ? Math.min(below, Math.max(gap, window.innerHeight - height - gap))
+          : below + height > window.innerHeight - gap ? above : below;
       node.style.left = `${Math.round(clamp(rect.left, window.innerWidth - width))}px`;
       node.style.top = `${Math.round(top)}px`;
       return;
@@ -340,13 +347,8 @@
   const escape = (value) =>
     String(value).replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]));
 
-  // A fast dictionary request may be rate-limited while the contextual
-  // reading is still on its way. Never turn that temporary failure into a
-  // visible card.
-  /// One word is a lookup; more than one is a reading. They deserve different
-  /// answers and, as it turns out, different numbers of requests.
-  const oneWord = (value) => String(value ?? '').trim().split(/\s+/).length === 1;
-
+  // A fast dictionary request may be rate-limited. Keep its error separate
+  // from the careful contextual reading.
   function hasTranslation(value) {
     const text = String(value ?? '').trim();
     return Boolean(text) && text.toLowerCase() !== 'translation unavailable';
@@ -428,8 +430,7 @@
       ${line ? `<div class="sentence">${escape(line)}</div>` : ''}`;
   }
 
-  /// The dictionary's answer, in the same shape, so that what appears first is
-  /// replaced in place rather than by a differently built card.
+  /// The dictionary's answer uses the same card shape as the careful reading.
   const quickHtml = (translation) => meaningHtml({ focus_translation: translation }, '');
 
   /// The shape of an answer that has not arrived yet.
@@ -484,24 +485,11 @@
     place(panel, rect);
     makeDraggable(panel);
 
-    // The dictionary answers in a moment and the reading of the whole line
-    // takes a beat longer. For one word the first answer is usually the same
-    // as the second, so it goes up rather than a row of dots. For a phrase it
-    // usually is not - the dictionary reads it word by word - and a card that
-    // changes its mind in front of the reader is worse than a card that takes
-    // another half second. So it is not even asked.
+    // A careful request shows only its final answer. Showing a quick lookup
+    // first made even a one-word selection visibly change its meaning.
     const mine = panel;
-    if (oneWord(text)) {
-      ask({ type: 'quick', text }).then((quick) => {
-        if (panel !== mine || mine.dataset.read || !quick.ok) return;
-        if (!hasTranslation(quick.data?.translation)) return;
-        paint(mine, quickHtml(quick.data.translation));
-      });
-    }
-
     const reply = await ask({ type: 'reading', text, context });
     if (!panel || panel !== mine) return;
-    mine.dataset.read = '1';
 
     if (!reply.ok) {
       paint(panel, reply.error === 'not-paired'
@@ -529,6 +517,32 @@
       if (saved.ok) setTimeout(close, 900);
       else save.disabled = false;
     });
+  }
+
+  /// The quick route is deliberately dictionary-only: it appears as soon as
+  /// the network can answer and does not consume one of the daily contextual
+  /// readings. A careful reading remains one Ctrl-selection away.
+  async function showQuickCard(rect, text, context = '', media = null, timecodeMs = null) {
+    close();
+    reparent();
+    dress(window.getSelection()?.anchorNode ?? document.body);
+    panel = element(`card${compact() ? ' small' : ''}`, waitingHtml());
+    layer.appendChild(panel);
+    place(panel, rect);
+    makeDraggable(panel);
+    const mine = panel;
+    const reply = await ask({ type: 'quick', text });
+    if (!panel || panel !== mine) return;
+    if (!reply.ok || !hasTranslation(reply.data?.translation)) {
+      paint(mine, `<div class="muted">${escape(reply.error || t('failed'))}</div><div class="row"><button class="ghost" id="close">${t('close')}</button></div>`);
+      mine.querySelector('#close')?.addEventListener('click', close);
+      place(mine, rect);
+      return;
+    }
+    paint(mine, `${quickHtml(reply.data.translation)}<div class="row"><button id="careful">${t('optSelectionCareful')}</button><button class="ghost" id="close">${t('close')}</button></div>`);
+    mine.querySelector('#close')?.addEventListener('click', close);
+    mine.querySelector('#careful')?.addEventListener('click', () => showCard(rect, text, context, media, timecodeMs));
+    place(mine, rect);
   }
 
   /// Where a selection came from, in the shape the worker wants it. Callers
@@ -559,22 +573,10 @@
     place(panel, rect);
     makeDraggable(panel);
 
-    // Two requests at most, and for a phrase only one. Saving answers with the
-    // reading as well, so there is nothing left for a separate request to do
-    // except fill the wait - which is worth doing for a word, where the
-    // dictionary agrees with the reading, and not for a phrase, where it does
-    // not and the reader watches the card change its mind.
+    // Saving returns its own contextual answer. Wait for it instead of showing
+    // a quick dictionary meaning that may be wrong for this subtitle.
     const mine = panel;
     const saving = ask({ type: 'capture', text, context, ...where(media), timecodeMs });
-    if (oneWord(text)) {
-      ask({ type: 'quick', text }).then((answer) => {
-        // Only until something better arrives, and never over the top of it.
-        if (panel !== mine || mine.dataset.settled || !answer.ok) return;
-        if (!hasTranslation(answer.data?.translation)) return;
-        paint(mine, quickHtml(answer.data.translation));
-      });
-    }
-
     const saved = await saving;
     if (panel !== mine) return;
     // A refused save carries no data - the session expiring is the usual
@@ -597,17 +599,9 @@
     }
 
     const reused = Boolean(saved.data.reused);
-    // The saved card is the better answer, so it replaces the dictionary's.
-    // When every provider was down it has nothing to say: the server has
-    // marked the card as still owing a translation and will finish it later,
-    // so whatever the dictionary managed stays on screen instead.
+    // When every provider was down the server marks the card as still owing a
+    // translation and finishes it later; never substitute a guessed meaning.
     const settled = hasTranslation(stored) && !saved.data.pending_translation;
-    if (settled) mine.dataset.settled = '1';
-    // Nothing from the dictionary either: every provider was unreachable in
-    // that one moment. The card is kept and flagged on the server, which comes
-    // back to it later, so this says what will happen rather than showing the
-    // English back as though it were an answer.
-    const drawn = [...mine.children].filter((node) => !node.classList.contains('wait'));
     const body = settled
       ? meaningHtml(
           {
@@ -618,9 +612,7 @@
           },
           text,
         )
-      : drawn.length
-        ? drawn.map((node) => node.outerHTML).join('')
-        : `<div class="muted">${t('pendingLater')}</div>`;
+      : `<div class="muted">${t('pendingLater')}</div>`;
     paint(panel, `
       ${compact() ? '' : `<div class="flag${reused ? ' grey' : ''}">${reused ? t('inLibrary') : t('saved')}</div>`}
       ${body}
@@ -712,11 +704,42 @@
   /// up to the containing block.
   function sentenceAround(selection, text) {
     const node = selection.anchorNode;
-    const block = node?.nodeType === 1 ? node : node?.parentElement;
-    const whole = (block?.closest('p, li, td, h1, h2, h3, blockquote, div') || block)?.innerText || '';
-    if (!whole || whole.length > 600) return '';
-    const flat = whole.replace(/\s+/g, ' ').trim();
-    return flat.toLowerCase().includes(text.toLowerCase()) ? flat : '';
+    const start = node?.nodeType === 1 ? node : node?.parentElement;
+    if (!start) return '';
+    const selected = text.toLowerCase();
+    const flatten = (value) => String(value || '').replace(/\s+/g, ' ').trim();
+    const useful = (value) => {
+      const flat = flatten(value);
+      // A one-word span is often nested inside a perfectly good paragraph.
+      // It is not context; keep walking until there is actually surrounding
+      // language, while still refusing a whole page or comment thread.
+      return flat.length > text.length && flat.length <= 600 && flat.toLowerCase().includes(selected)
+        ? flat
+        : '';
+    };
+
+    // YouTube deliberately wraps individual linked/flagged words in spans.
+    // `closest('div')` can therefore resolve to that tiny wrapper instead of
+    // the comment body. Ask the comment component for its content text first.
+    const youtubeComment = start.closest('ytd-comment-thread-renderer, ytd-comment-view-model, ytd-comment-renderer');
+    const youtubeText = youtubeComment?.querySelector('#content-text, [id="content-text"]');
+    const fromYoutube = useful(youtubeText?.innerText);
+    if (fromYoutube) return fromYoutube;
+
+    // Normal pages have the same shape in miniature: an emphasis/link/span
+    // around one word inside a paragraph. The first *meaningful* ancestor is
+    // the nearest context, so a selection in an article never turns into the
+    // entire article just to get a sentence.
+    for (let element = start; element && element !== document.body; element = element.parentElement) {
+      const fromAncestor = useful(element.innerText);
+      if (!fromAncestor) continue;
+      if (element.matches('p, li, td, h1, h2, h3, blockquote, [role="article"], [role="comment"], yt-attributed-string')) {
+        return fromAncestor;
+      }
+      // A small standalone block is often the complete comment or caption.
+      if (element.matches('div') && fromAncestor.split(/\s+/).length <= 80) return fromAncestor;
+    }
+    return '';
   }
 
   function currentSelection() {
@@ -724,9 +747,24 @@
     if (!selection || selection.isCollapsed) return null;
     const text = selection.toString().replace(/\s+/g, ' ').trim();
     if (!text || text.length > MAX_SELECTION || !/[\p{L}]/u.test(text)) return null;
-    const rect = selection.getRangeAt(0).getBoundingClientRect();
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
     if (!rect.width && !rect.height) return null;
-    return { text, rect, context: sentenceAround(selection, text) };
+    // The bounding box covers every line. The action belongs at the exact
+    // point where the reader released the mouse, including a backwards drag.
+    const rangeRects = [...range.getClientRects()].filter((item) => item.width || item.height);
+    let endRect = rangeRects.at(-1) || rect;
+    try {
+      const caret = document.createRange();
+      caret.setStart(selection.focusNode, selection.focusOffset);
+      caret.collapse(true);
+      const caretRect = caret.getBoundingClientRect();
+      if (caretRect.width || caretRect.height) endRect = caretRect;
+    } catch (_) {
+      // A selection crossing a shadow boundary can reject a caret range; its
+      // final visible rectangle is still a better anchor than the cursor.
+    }
+    return { text, rect, endRect, context: sentenceAround(selection, text) };
   }
 
   /* ---- the button by the selection ------------------------------------ */
@@ -756,11 +794,12 @@
     pending = found;
     const gap = 8;
     const size = 30;
-    // After the end of the selection, and inside the window: a button that
-    // hangs off the edge of the screen is a button nobody can press.
-    let left = Math.min(found.rect.right + gap, window.innerWidth - size - 6);
-    let top = found.rect.bottom + gap;
-    if (top + size > window.innerHeight - 6) top = found.rect.top - size - gap;
+    const end = found.endRect || found.rect;
+    // At the real end of the words, not under the mouse or at the far edge of
+    // a paragraph. At a screen edge it stays reachable and moves above text.
+    let left = Math.min(end.right + gap, window.innerWidth - size - 6);
+    let top = end.bottom + gap;
+    if (top + size > window.innerHeight - 6) top = end.top - size - gap;
     pick.style.left = Math.max(6, left) + 'px';
     pick.style.top = Math.max(6, top) + 'px';
     pick.dataset.on = '1';
@@ -776,8 +815,38 @@
     event.stopPropagation();
     const found = pending;
     hidePick();
-    if (found) saveNow(found.rect, found.text, found.context, snMediaInfo());
+    if (!found) return;
+    const media = found.media ?? snMediaInfo();
+    if (settings.buttonMode === 'quick') {
+      showQuickCard(found.rect, found.text, found.context, media, found.timecodeMs);
+      if (found.autoSave) ask({ type: 'capture', text: found.text, context: found.context, ...where(media), timecodeMs: found.timecodeMs }).catch(() => {});
+    } else if (found.autoSave) saveNow(found.rect, found.text, found.context, media, found.timecodeMs);
+    else showCard(found.rect, found.text, found.context, media, found.timecodeMs);
   });
+
+  function showSelectionButton(rect, text, context, media = null, timecodeMs = null, endRect = rect, autoSave = false) {
+    showPick({ rect, endRect, text, context, media, timecodeMs, autoSave });
+  }
+
+  /// Ctrl and Alt always mean careful and fast. This setting only decides what
+  /// an ordinary mouse selection does when neither shortcut is held.
+  function translateSelection(rect, text, context, media = null, timecodeMs = null, endRect = rect) {
+    const mode = settings.selectionMode || 'button';
+    const autoSave = settings.selectionAutoSave === true;
+    if (mode === 'quick') {
+      hidePick();
+      showQuickCard(rect, text, context, media, timecodeMs);
+      if (autoSave) ask({ type: 'capture', text, context, ...where(media), timecodeMs }).catch(() => {});
+      return;
+    }
+    if (mode === 'careful') {
+      hidePick();
+      if (autoSave) saveNow(rect, text, context, media, timecodeMs);
+      else showCard(rect, text, context, media, timecodeMs);
+      return;
+    }
+    showSelectionButton(rect, text, context, media, timecodeMs, endRect, autoSave);
+  }
 
   // It follows nothing: a selection that scrolls away takes its button with it.
   addEventListener('scroll', hidePick, { passive: true, capture: true });
@@ -793,16 +862,24 @@
         if (panel?.classList.contains('chip')) close();
         return;
       }
-      const instant = snMatchesHotkey(event, settings.hotkey);
+      const quick = snMatchesHotkey(event, settings.quickHotkey);
+      const careful = snMatchesHotkey(event, settings.hotkey);
       // A plain browser selection belongs to the page. Reading, saving and
       // network requests begin only with the shortcut - or with a deliberate
       // click on the button, for people who would rather not hold keys.
-      if (instant) {
+      if (quick) {
         hidePick();
-        saveNow(found.rect, found.text, found.context, snMediaInfo());
+        showQuickCard(found.rect, found.text, found.context, snMediaInfo());
         return;
       }
-      if (settings.selectionButton && !snInField(event.target)) showPick(found);
+      if (careful) {
+        hidePick();
+        showCard(found.rect, found.text, found.context, snMediaInfo());
+        return;
+      }
+      if (!snInField(event.target)) {
+        translateSelection(found.rect, found.text, found.context, snMediaInfo(), null, found.endRect);
+      }
     }, 10);
   });
 
@@ -823,12 +900,15 @@
     // somebody writes is in the way, whatever it offers.
     if (event.key.length === 1 || event.key === 'Backspace') hidePick();
     if (asleep || !armed) return;
-    if (!snMatchesHotkey(event, settings.hotkey)) return;
+    const quick = snMatchesHotkey(event, settings.quickHotkey);
+    const careful = snMatchesHotkey(event, settings.hotkey);
+    if (!quick && !careful) return;
     const found = currentSelection();
     if (!found) return;
     armed = false;
     event.preventDefault();
-    saveNow(found.rect, found.text, found.context, snMediaInfo());
+    if (quick) showQuickCard(found.rect, found.text, found.context, snMediaInfo());
+    else showCard(found.rect, found.text, found.context, snMediaInfo());
   });
   document.addEventListener('keyup', () => {
     armed = true;
@@ -857,6 +937,9 @@
   // Shared with the subtitle layer, which runs in the same isolated world.
   window.__subtitleNotes = {
     showCard,
+    showQuickCard,
+    showSelectionButton,
+    translateSelection,
     saveNow,
     close,
     ask,

@@ -27,6 +27,29 @@ async function post(path, payload) {
   return body;
 }
 
+/// The same call as `post`, with the account's token on it. Everything about
+/// a plan or a key needs one; nothing about them is readable without.
+async function authed(path, method = 'GET', payload) {
+  const { token } = await chrome.storage.local.get('token');
+  if (!token) throw new Error('not-paired');
+  const response = await fetch(API_BASE + path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(payload ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: payload ? JSON.stringify(payload) : undefined,
+  });
+  if (response.status === 204) return {};
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.detail || `Server error ${response.status}`);
+    error.code = body.code || '';
+    throw error;
+  }
+  return body;
+}
+
 // ---- connecting -------------------------------------------------------------
 
 async function paintAccount() {
@@ -39,7 +62,56 @@ async function paintAccount() {
   view('email').textContent = email || '';
   view('initial').textContent = (email || '?').trim().charAt(0) || '?';
   loadLanguage(token);
+  loadPlan();
 }
+
+// A phone signing in with "Use a code" shows a code and waits; this browser,
+// already signed in, vouches for it. The phone then receives its own session.
+async function approveDevice() {
+  const state = view('linkState');
+  const code = view('linkCode').value.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  state.hidden = false;
+  if (code.length < 6) {
+    state.className = 'state fail';
+    state.textContent = t('optLinkShort');
+    return;
+  }
+  view('linkApprove').disabled = true;
+  state.className = 'state';
+  state.textContent = t('optWaiting');
+  try {
+    try {
+      await authed('/pairings/approve', 'POST', { code });
+    } catch (error) {
+      // A free account already on two devices: free the one used longest ago
+      // if the person agrees, rather than leave the phone waiting for nothing.
+      if (error.code !== 'device_limit' || !confirm(t('optDeviceLimitAsk'))) throw error;
+      await authed('/pairings/approve', 'POST', { code, replace_oldest: true });
+    }
+    state.className = 'state ok';
+    state.textContent = t('optLinkDone');
+    view('linkCode').value = '';
+  } catch (error) {
+    state.className = 'state fail';
+    state.textContent = error.code === 'device_limit' ? t('optDevicesNote')
+      : error.code === 'code_expired' || /expired/i.test(error.message) ? t('optLinkExpired') : t('optLinkFailed');
+  } finally {
+    view('linkApprove').disabled = false;
+  }
+}
+
+view('linkApprove').addEventListener('click', approveDevice);
+view('linkCode').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') approveDevice();
+});
+
+// The first useful next step after connecting is the library.  The token is
+// passed only in the fragment, so it never reaches a web-server access log.
+view('openLibrary').addEventListener('click', async () => {
+  const { token } = await chrome.storage.local.get('token');
+  const base = LINK_PAGE.replace('/link', '');
+  chrome.tabs.create({ url: `${base}/library${token ? `#t=${encodeURIComponent(token)}` : ''}` });
+});
 
 // Without an account there is nowhere to save a language to.
 chrome.storage.local.get('token').then(({ token }) => paintLanguages(Boolean(token)));
@@ -141,6 +213,9 @@ view('cancel').addEventListener('click', () => {
 });
 
 view('forget').addEventListener('click', async () => {
+  // Gives this browser's place back: a free account has two, and one left
+  // behind by a disconnected browser would keep the next device out.
+  await authed('/devices/leave', 'POST', {}).catch(() => {});
   await chrome.storage.local.remove(['token', 'email']);
   paintAccount();
 });
@@ -158,6 +233,9 @@ function browserName() {
 // ---- the language cards are written in --------------------------------------
 
 let language = 'ru';
+
+/// Set while the language on screen has not been confirmed on this browser.
+let confirmKey = null;
 
 function paintLanguages(connected) {
   const box = view('language');
@@ -189,6 +267,16 @@ async function loadLanguage(token) {
       view('initial').textContent = profile.email.charAt(0);
     }
     paintLanguages(true);
+    // A language belongs to the Google account on the server.  The small
+    // nudge appears once on this browser so a new extension install does not
+    // leave people wondering why their first card arrived in a default one.
+    const askedKey = `language_choice_${profile.id || profile.email || 'account'}`;
+    const asked = await chrome.storage.local.get(askedKey);
+    if (!asked[askedKey]) {
+      confirmKey = askedKey;
+      paintConfirm();
+      setTimeout(() => view('language').scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+    }
   } catch (_) {
     // Offline: the settings still work, the language just cannot be shown.
   }
@@ -207,8 +295,102 @@ view('language').addEventListener('click', async (event) => {
   });
   if (!response.ok) return flash(t('failed'));
   language = chosen;
+  const profile = await authed('/me');
+  if (profile.id) await chrome.storage.local.set({ [`language_choice_${profile.id}`]: true });
+  confirmKey = null;
   paintLanguages(true);
+  paintConfirm();
   flash();
+});
+
+function paintConfirm() {
+  const row = view('languageConfirmRow');
+  row.hidden = !confirmKey;
+  if (!confirmKey) return;
+  const name = (LANGUAGES.find(([code]) => code === language) || [language, language])[1];
+  view('languageConfirm').textContent = `${t('optLangConfirm')}: ${name}`;
+}
+
+// Keeping the language already marked is a choice too; it takes one tap on
+// the button, not a second tap on the chip that is already lit.
+view('languageConfirm').addEventListener('click', async () => {
+  if (!confirmKey) return;
+  await chrome.storage.local.set({ [confirmKey]: true });
+  confirmKey = null;
+  paintConfirm();
+  flash();
+});
+
+// ---- the plan, and the one lever over it ------------------------------------
+
+const PROVIDERS = {
+  openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Google Gemini', openrouter: 'OpenRouter',
+};
+
+/// Quiet on failure, like the language above it: a browser with no network
+/// should show the settings it has, not an error where a number belongs.
+async function loadPlan() {
+  try {
+    const [profile, usage] = await Promise.all([authed('/me'), authed('/usage')]);
+    const own = profile.own_key;
+    const pro = usage.plan === 'pro';
+    view('planName').textContent = pro ? 'Pro' : t('optPlanFree');
+    view('planLeft').textContent = pro || own ? ''
+      : `${usage.smart} / ${usage.smart_per_day}`;
+    view('planNote').textContent = pro ? t('optPlanOnHelp') : t('optPlanHelp');
+    view('getPro').hidden = pro;
+    view('keyHelp').textContent = own
+      ? `${PROVIDERS[own.provider] || own.provider} · ${own.hint || ''}`
+      : t('optKeyHelp');
+    view('keyWho').value = own ? own.provider : 'openai';
+    view('keySave').textContent = own ? t('optKeyReplace') : t('optKeySave');
+    view('keyDrop').hidden = !own;
+  } catch (_) {
+    // Not paired, or offline. Either way there is no plan to show.
+  }
+}
+
+async function keyState(message) {
+  const node = view('keyState');
+  node.textContent = message || '';
+  node.hidden = !message;
+}
+
+view('keySave').addEventListener('click', async () => {
+  const key = view('keyValue').value.trim();
+  if (!key) return;
+  view('keySave').disabled = true;
+  keyState(t('optWorking'));
+  try {
+    await authed('/ai-key', 'PUT', { provider: view('keyWho').value, key });
+    view('keyValue').value = '';
+    await loadPlan();
+    keyState('');
+    flash();
+  } catch (error) {
+    keyState(String(error.message || error));
+  } finally {
+    view('keySave').disabled = false;
+  }
+});
+
+view('keyDrop').addEventListener('click', async () => {
+  view('keyDrop').disabled = true;
+  keyState(t('optWorking'));
+  try {
+    await authed('/ai-key', 'DELETE');
+    await loadPlan();
+    keyState('');
+    flash();
+  } catch (error) {
+    keyState(String(error.message || error));
+  } finally {
+    view('keyDrop').disabled = false;
+  }
+});
+
+view('getPro').addEventListener('click', () => {
+  chrome.tabs.create({ url: `${LINK_PAGE.replace('/link', '')}/pro` });
 });
 
 // The other two parts of Subtitle Notes are offered here because this is where
@@ -266,7 +448,7 @@ function translatePage() {
 function paintSettings() {
   view('capture').textContent = snHotkeyLabel(settings.hotkey);
   view('subtitles').checked = settings.subtitles !== false;
-  view('selectionButton').checked = settings.selectionButton !== false;
+  view('selectionAutoSave').checked = settings.selectionAutoSave === true;
   view('pauseVideo').checked = settings.pauseVideo !== false;
   view('speak').checked = Boolean(settings.speak);
   view('compactCard').checked = settings.compactCard !== false;
@@ -279,6 +461,16 @@ function paintSettings() {
   view('blocked').value = (settings.blocked ?? []).join('\n');
   for (const button of view('positions').querySelectorAll('button')) {
     button.classList.toggle('on', button.dataset.value === settings.position);
+  }
+  for (const button of view('selectionSide').querySelectorAll('button')) {
+    button.classList.toggle('on', button.dataset.value === (settings.selectionSide ?? 'auto'));
+  }
+  for (const button of view('selectionMode').querySelectorAll('button')) {
+    button.classList.toggle('on', button.dataset.value === (settings.selectionMode || 'button'));
+  }
+  view('buttonModeRow').hidden = (settings.selectionMode || 'button') !== 'button';
+  for (const button of view('buttonMode').querySelectorAll('button')) {
+    button.classList.toggle('on', button.dataset.value === (settings.buttonMode || 'careful'));
   }
   const keys = snSubtitleKeys(settings);
   const none = !keys.ctrl && !keys.alt && !keys.shift;
@@ -333,7 +525,7 @@ view('resetKey').addEventListener('click', async () => {
 });
 
 view('subtitles').addEventListener('change', (event) => store({ subtitles: event.target.checked }));
-view('selectionButton').addEventListener('change', (event) => store({ selectionButton: event.target.checked }));
+view('selectionAutoSave').addEventListener('change', (event) => store({ selectionAutoSave: event.target.checked }));
 view('pauseVideo').addEventListener('change', (event) => store({ pauseVideo: event.target.checked }));
 view('speak').addEventListener('change', (event) => store({ speak: event.target.checked }));
 view('compactCard').addEventListener('change', (event) => store({ compactCard: event.target.checked }));
@@ -386,6 +578,27 @@ view('positions').addEventListener('click', async (event) => {
   paintSettings();
 });
 
+view('selectionSide').addEventListener('click', async (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  await store({ selectionSide: button.dataset.value });
+  paintSettings();
+});
+
+view('selectionMode').addEventListener('click', async (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  await store({ selectionMode: button.dataset.value });
+  paintSettings();
+});
+
+view('buttonMode').addEventListener('click', async (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  await store({ buttonMode: button.dataset.value });
+  paintSettings();
+});
+
 // Anki reads plain tab-separated text, so the server hands back a file the
 // browser can download without anything in between.
 view('export').addEventListener('click', async (event) => {
@@ -407,4 +620,5 @@ view('export').addEventListener('click', async (event) => {
   settings = await snLoadSettings();
   paintSettings();
   paintAccount();
+  document.documentElement.classList.remove('loading');
 })();

@@ -55,6 +55,7 @@ class _TourPageState extends State<TourPage> {
   Widget build(BuildContext context) {
     final c = context.c;
     final last = _at == 3;
+    final phone = Theme.of(context).platform == TargetPlatform.android;
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
@@ -80,26 +81,42 @@ class _TourPageState extends State<TourPage> {
               child: PageView(
                 controller: _pages,
                 onPageChanged: (index) => setState(() => _at = index),
-                children: const [
-                  _Slide(
-                    show: _SenseScene(),
-                    title: 'Not the word - what it means here',
-                    body:
-                        'A dictionary translates the word by itself. Here the whole sentence is read, so the word gets the meaning it has in it.',
-                  ),
-                  _Slide(
-                    show: _PickScene(),
-                    title: 'Saving a word is one movement',
-                    body:
-                        'In the browser and on the computer: hold the key and drag across a word in the subtitles. On the phone: select any text and pick Subtitle Notes from the menu.',
-                  ),
-                  _Slide(
+                children: [
+                  if (phone)
+                    const _Slide(
+                      show: _PickScene(phoneGesture: true),
+                      title: 'Translate in any player',
+                      body:
+                          'While a video plays in landscape, hold the left edge of the screen: the frame stops. Run another finger over the subtitle to see its translation. Let go and the video carries on.',
+                    )
+                  else
+                    const _Slide(
+                      show: _SenseScene(),
+                      title: 'Not the word - what it means here',
+                      body:
+                          'A dictionary translates the word by itself. Here the whole sentence is read, so the word gets the meaning it has in it.',
+                    ),
+                  if (phone)
+                    const _Slide(
+                      show: _SenseScene(),
+                      title: 'Not the word - what it means here',
+                      body:
+                          'A dictionary translates the word by itself. Here the whole sentence is read, so the word gets the meaning it has in it.',
+                    )
+                  else
+                    const _Slide(
+                      show: _PickScene(),
+                      title: 'Saving a word is one movement',
+                      body:
+                          'In the browser, hold Ctrl for a careful contextual reading or Alt for a quick translation, then drag across a subtitle. On the phone, select any text and pick Subtitle Notes from the menu.',
+                    ),
+                  const _Slide(
                     show: _DevicesScene(),
                     title: 'One library on every device',
                     body:
                         'One Google sign-in. A word saved in the browser is here on the phone straight away.',
                   ),
-                  _Slide(
+                  const _Slide(
                     show: _ReturnScene(),
                     title: 'Words come back until they stay',
                     body:
@@ -243,13 +260,15 @@ class _TourCarouselState extends State<TourCarousel> {
             Row(
               children: [
                 IconButton(
-                  tooltip: 'Previous slide',
+                  tooltip: context.t('Previous slide'),
                   onPressed: () => _go((_at + _count - 1) % _count),
                   icon: Icon(Icons.arrow_back_rounded, color: c.ink2),
                 ),
-                Expanded(child: _Dots(count: _count, at: _at)),
+                Expanded(
+                  child: _Dots(count: _count, at: _at),
+                ),
                 IconButton(
-                  tooltip: 'Next slide',
+                  tooltip: context.t('Next slide'),
                   onPressed: () => _go((_at + 1) % _count),
                   icon: Icon(Icons.arrow_forward_rounded, color: c.ink2),
                 ),
@@ -398,7 +417,9 @@ abstract class _SceneState<T extends StatefulWidget> extends State<T>
 // ---- 1. picking a word ------------------------------------------------------
 
 class _PickScene extends StatefulWidget {
-  const _PickScene();
+  const _PickScene({this.phoneGesture = false});
+
+  final bool phoneGesture;
 
   @override
   State<_PickScene> createState() => _PickSceneState();
@@ -436,22 +457,53 @@ class _PickSceneState extends _SceneState<_PickScene> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
+                      if (widget.phoneGesture) ...[
+                        Positioned(
+                          left: 0,
+                          top: 20,
+                          bottom: 20,
+                          child: Container(
+                            width: 7,
+                            decoration: BoxDecoration(
+                              color: c.green,
+                              borderRadius: const BorderRadius.horizontal(
+                                right: Radius.circular(8),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 2,
+                          top: 48,
+                          child: Opacity(
+                            opacity: phase(.04, .17) * (1 - phase(.76, .94)),
+                            child: Icon(
+                              Icons.touch_app_rounded,
+                              color: c.greenBright,
+                              size: 33,
+                            ),
+                          ),
+                        ),
+                      ],
                       Positioned(
                         top: 24,
                         child: Icon(
-                          Icons.play_circle_outline_rounded,
+                          widget.phoneGesture &&
+                                  beat.value > .14 &&
+                                  beat.value < .82
+                              ? Icons.pause_circle_outline_rounded
+                              : Icons.play_circle_outline_rounded,
                           size: 40,
-                          color: Colors.white.withValues(alpha: .10),
+                          color: Colors.white.withValues(
+                            alpha: widget.phoneGesture ? .42 : .10,
+                          ),
                         ),
                       ),
                       Positioned(
                         bottom: 22,
                         left: 16,
                         right: 16,
-                        child: _Subtitle(
-                          progress: sweep,
-                          showFinger: dragging,
-                        ),
+                        child: _Subtitle(progress: sweep, showFinger: dragging),
                       ),
                     ],
                   ),
@@ -470,7 +522,9 @@ class _PickSceneState extends _SceneState<_PickScene> {
                     decoration: BoxDecoration(
                       color: c.surface,
                       borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border(left: BorderSide(color: c.green, width: 3)),
+                      border: Border(
+                        left: BorderSide(color: c.green, width: 3),
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: c.scrim.withValues(alpha: .2),
@@ -860,8 +914,7 @@ class _ReturnSceneState extends _SceneState<_ReturnScene> {
 
   /// The centre of each marker on the inset track, with space for the card.
   double _centre(int index) =>
-      _trackInset +
-      index * (_width - _trackInset * 2) / (_steps.length - 1);
+      _trackInset + index * (_width - _trackInset * 2) / (_steps.length - 1);
 
   @override
   Widget build(BuildContext context) {
@@ -870,9 +923,11 @@ class _ReturnSceneState extends _SceneState<_ReturnScene> {
       animation: beat,
       builder: (context, _) {
         // The card hops from one interval to the next and waits on the last.
-        final walk = (phase(.06, .80, curve: Curves.linear) *
-                (_steps.length - 1))
-            .clamp(0.0, (_steps.length - 1).toDouble());
+        final walk =
+            (phase(.06, .80, curve: Curves.linear) * (_steps.length - 1)).clamp(
+              0.0,
+              (_steps.length - 1).toDouble(),
+            );
         final index = walk.floor().clamp(0, _steps.length - 2);
         final within = (walk - index).clamp(0.0, 1.0);
         final hop = math.sin(within * math.pi);

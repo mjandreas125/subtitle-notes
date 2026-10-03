@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: tõlge igas pleieris</string>
+    <string name="tap_service_description">Kui video mängib rõhtsalt, hoia ekraani vasakut serva – kaader peatub. Libista teise sõrmega üle subtiitri ja näed tõlget. Lase lahti ja video jätkub.\n\nKui hoiad video kohal vasakut serva või püstasendis ülaserva kaamera juures, kasutab Subtitle Notes juurdepääsetavusteenust nähtava teksti lugemiseks või ekraanipildi tegemiseks ja sõnade tuvastamiseks telefonis. Samuti kontrollib see ainult telefonis, milline rakendus on avatud, et serv töötaks ainult seal, kus peab. Tõlkimiseks saadetakse valitud sõnad sinu telefonist Google’i tõlkesse ja Subtitle Notesi serverisse. Täpne režiim saadab serverisse konteksti jaoks ka ümbritseva subtiitrirea. Serveris võivad seda teksti töödelda ka teised tõlketeenuse pakkujad. Ekraanipilt ise jääb sinu telefoni. Kui salvestad valiku, talletatakse selle tekst, subtiitri kontekst, tõlge ja lähterakenduse nimi sinu kontol. Saad valiku enne salvestamist üle vaadata või selle automaatselt salvestada. Ekraanijuurdepääsu ei kasutata reklaamideks ega analüütikaks. Võid keelduda ja oma kogu edasi kasutada. Püstasendis hoia ülaserva keskosa kaamera juures, et tõlkida teksti igas rakenduses. Seadetes saab selle välja lülitada. Mõne mängija peatamiseks ilma selle nuppudeta võib Subtitle Notes puudutada korra peatatud videot – samamoodi, nagu puudutaksid ise. Muud see ei puuduta.</string>
+    <string name="tap_secure">See rakendus ei luba oma ekraani lugeda.</string>
+    <string name="tap_no_text">Siin pole teksti.</string>
+    <string name="tap_sign_in">Logi esmalt Subtitle Notesi sisse.</string>
+    <string name="tap_offline">Ühendus puudub.</string>
+    <string name="tap_failed">Tõlkimine ei õnnestunud.</string>
+    <string name="tap_save">Salvesta</string>
+    <string name="tap_saved">Salvestatud ✓</string>
+    <string name="tap_save_again">Proovi uuesti</string>
+    <string name="media_access_label">Subtitle Notes: tagasikerimine pleierites</string>
+    <string name="tap_rewind_access">Video peatamiseks ilma pleieri juhtnuppudeta luba Subtitle Notesi seadetes juurdepääs märguannetele.</string>
+    <string name="tap_resume">Jätka</string>
+</resources>

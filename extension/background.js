@@ -105,7 +105,7 @@ async function cached(key, produce) {
 const flatKey = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 async function reading({ text, context }) {
-  return cached(`r|${flatKey(text)}|${flatKey(context)}`, () =>
+  return cached(`r2|${flatKey(text)}|${flatKey(context)}`, () =>
     call('/reading', { text, context: context || '' }));
 }
 
@@ -156,7 +156,7 @@ async function capture({ text, context, title, season, episode, timecodeMs }) {
     context: context || null,
   });
   await badge('ok');
-  remember(`r|${flatKey(text)}|${flatKey(context)}`, {
+  remember(`r2|${flatKey(text)}|${flatKey(context)}`, {
     translation: saved.translation,
     focus_translation: saved.focus_translation,
     focus_word: saved.focus_word,
@@ -268,8 +268,8 @@ function titleFor(tab, info) {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const handlers = {
     reading: () => reading(message),
-    // The dictionary alone: back in a moment, and good enough to read while
-    // the better answer is still being worked out.
+    // A standalone fast lookup. Careful readings never display this result
+    // while their contextual answer is still being worked out.
     quick: () => cached(`q|${flatKey(message.text)}`, () => call('/quick', { text: message.text })),
     capture: () => capture({ ...message, title: message.title || titleFor(sender.tab) }),
     status: async () => ({ paired: Boolean(await session()) }),

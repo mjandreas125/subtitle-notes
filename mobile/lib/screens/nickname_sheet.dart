@@ -54,7 +54,9 @@ class _NicknameSheetState extends State<NicknameSheet>
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9_.]'), '')
         .replaceAll(RegExp(r'^[._]+|[._]+$'), '');
-    return cleaned.length >= 3 ? cleaned.substring(0, cleaned.length.clamp(0, 20)) : '';
+    return cleaned.length >= 3
+        ? cleaned.substring(0, cleaned.length.clamp(0, 20))
+        : '';
   }
 
   @override
@@ -89,7 +91,9 @@ class _NicknameSheetState extends State<NicknameSheet>
       _error = null;
     });
     try {
-      final profile = await widget.api.updateProfile(nickname: _field.text.trim());
+      final profile = await widget.api.updateProfile(
+        nickname: _field.text.trim(),
+      );
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       widget.onSaved(profile);
@@ -185,7 +189,9 @@ class _NicknameSheetState extends State<NicknameSheet>
                 ),
                 const SizedBox(height: AppSpace.sm),
                 Text(
-                  context.t('This is how friends find you. Your e-mail is never shown to anyone.'),
+                  context.t(
+                    'This is how friends find you. Your e-mail is never shown to anyone.',
+                  ),
                   textAlign: TextAlign.center,
                   style: AppText.bodySoft(c.ink2),
                 ),

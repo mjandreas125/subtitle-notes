@@ -15,6 +15,7 @@ class LearnedTab extends StatelessWidget {
     required this.error,
     required this.onReload,
     required this.onRestore,
+    required this.onRestoreCollapsed,
     super.key,
   });
 
@@ -23,6 +24,7 @@ class LearnedTab extends StatelessWidget {
   final Object? error;
   final Future<void> Function() onReload;
   final Future<bool> Function(StudyCard) onRestore;
+  final Future<void> Function(StudyCard) onRestoreCollapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,10 @@ class LearnedTab extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(
-                child: Text(context.t('Learned'), style: AppText.heading(c.ink)),
+                child: Text(
+                  context.t('Learned'),
+                  style: AppText.heading(c.ink),
+                ),
               ),
               if (cards.isNotEmpty)
                 Pill(
@@ -90,11 +95,13 @@ class LearnedTab extends StatelessWidget {
                     EmptyState(
                       icon: Icons.workspace_premium_rounded,
                       title: context.t('Nothing retired yet'),
-                      message: context.t('Swipe a card right when a word feels familiar. It moves here and stops crowding your library.'),
+                      message: context.t(
+                        'Swipe a card right when a word feels familiar. It moves here and stops crowding your library.',
+                      ),
                       tone: c.amber,
                     ),
                   )
-                : ListView.separated(
+                : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpace.gutter,
                       AppSpace.lg,
@@ -102,36 +109,13 @@ class LearnedTab extends StatelessWidget {
                       AppSpace.h1,
                     ),
                     itemCount: cards.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpace.md),
                     itemBuilder: (context, index) {
                       final card = cards[index];
-                      return StudyCardTile(
+                      return _LearnedRow(
                         key: ValueKey('learned-${card.id}'),
                         card: card,
-                        accent: c.accentFor(card.mediaTitle),
-                        compact: true,
-                        showContext: false,
-                        trailing: Squish(
-                          onTap: () => onRestore(card),
-                          semanticLabel:
-                              'Return ${card.learningLabel} to the library',
-                          child: Container(
-                            height: 34,
-                            width: 34,
-                            decoration: BoxDecoration(
-                              color: c.blueWash,
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.small,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.undo_rounded,
-                              size: 18,
-                              color: c.blue,
-                            ),
-                          ),
-                        ),
+                        onRestore: () => onRestore(card),
+                        onRestoreCollapsed: () => onRestoreCollapsed(card),
                       );
                     },
                   ),
@@ -150,4 +134,64 @@ class LearnedTab extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A learned card on its way back. The button and a swipe to the left leave
+/// the same way a deleted card does, so the word visibly goes somewhere
+/// instead of blinking out of the list.
+class _LearnedRow extends StatefulWidget {
+  const _LearnedRow({
+    required this.card,
+    required this.onRestore,
+    required this.onRestoreCollapsed,
+    super.key,
+  });
+
+  final StudyCard card;
+  final Future<bool> Function() onRestore;
+  final Future<void> Function() onRestoreCollapsed;
+
+  @override
+  State<_LearnedRow> createState() => _LearnedRowState();
+}
+
+class _LearnedRowState extends State<_LearnedRow> {
+  final _swipe = GlobalKey<SwipeRowState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final card = widget.card;
+    return SwipeRow(
+      key: _swipe,
+      radius: AppRadius.card,
+      gap: AppSpace.md,
+      endAction: SwipeAction(
+        icon: Icons.undo_rounded,
+        label: context.t('Back to the library'),
+        color: c.blue,
+        onTriggered: widget.onRestore,
+        onCollapsed: widget.onRestoreCollapsed,
+      ),
+      child: StudyCardTile(
+        card: card,
+        accent: c.accentFor(card.mediaTitle),
+        compact: true,
+        showContext: false,
+        trailing: Squish(
+          onTap: () => _swipe.currentState?.trigger(end: true),
+          semanticLabel: 'Return ${card.learningLabel} to the library',
+          child: Container(
+            height: 34,
+            width: 34,
+            decoration: BoxDecoration(
+              color: c.blueWash,
+              borderRadius: BorderRadius.circular(AppRadius.small),
+            ),
+            child: Icon(Icons.undo_rounded, size: 18, color: c.blue),
+          ),
+        ),
+      ),
+    );
+  }
 }

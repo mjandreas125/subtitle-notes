@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: traducir en cualquier reproductor</string>
+    <string name="tap_service_description">Mientras un vídeo se reproduce en horizontal, mantén pulsado el borde izquierdo de la pantalla: la imagen se detiene. Pasa otro dedo por el subtítulo para ver la traducción. Suelta y el vídeo continúa.\n\nAl mantener pulsado el borde izquierdo sobre un vídeo, o en vertical el borde superior junto a la cámara, Subtitle Notes usa el acceso de accesibilidad para leer el texto visible o hacer una captura y reconocer las palabras en tu teléfono. También comprueba qué app está abierta, solo en el teléfono, para que el borde funcione únicamente donde debe. Para traducir, las palabras que seleccionas se envían desde tu teléfono a Google Traductor y al servidor de Subtitle Notes. El modo preciso también envía al servidor la línea de subtítulos circundante como contexto. Allí, otros proveedores de traducción pueden procesar este texto. La captura permanece en tu teléfono. Si guardas una selección, su texto, el contexto del subtítulo, la traducción y el nombre de la aplicación de origen se almacenan en tu cuenta. Puedes revisarla antes de guardarla o guardarla automáticamente. El acceso a la pantalla no se usa para anuncios ni análisis. Puedes rechazarlo y seguir usando tu biblioteca. En vertical, mantén pulsado el centro del borde superior, junto a la cámara, para traducir texto en cualquier app. Puedes desactivarlo en Ajustes. Para pausar algunos reproductores sin que aparezcan sus botones, Subtitle Notes puede tocar una vez el vídeo pausado, como lo harías tú. No toca nada más.</string>
+    <string name="tap_secure">Esta app no permite leer su pantalla.</string>
+    <string name="tap_no_text">Aquí no hay texto.</string>
+    <string name="tap_sign_in">Inicia sesión en Subtitle Notes primero.</string>
+    <string name="tap_offline">Sin conexión.</string>
+    <string name="tap_failed">No se pudo traducir.</string>
+    <string name="tap_save">Guardar</string>
+    <string name="tap_saved">Guardado ✓</string>
+    <string name="tap_save_again">Reintentar</string>
+    <string name="media_access_label">Subtitle Notes: retroceder en reproductores</string>
+    <string name="tap_rewind_access">Para pausar sin mostrar los controles del reproductor, permite el acceso a las notificaciones en Subtitle Notes.</string>
+    <string name="tap_resume">Continuar</string>
+</resources>

@@ -1860,7 +1860,8 @@ class VlcSubtitleOverlay:
                 return True
             title = ctypes.create_unicode_buffer(length + 1)
             user32.GetWindowTextW(hwnd, title, length + 1)
-            if "VLC media player" not in title.value and " - VLC" not in title.value:
+            # VLC localizes its window title (for example, "Медиапроигрыватель VLC").
+            if "vlc" not in title.value.casefold():
                 return True
             rect = RECT()
             if user32.GetWindowRect(hwnd, ctypes.byref(rect)):

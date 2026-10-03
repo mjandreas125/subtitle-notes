@@ -151,9 +151,7 @@ def answer_for(data: dict, selected: str) -> str:
     expression the server narrowed a long selection down to, which for a
     sentence is one word out of it. A phrase asked about is a phrase answered.
     """
-    words = len(str(selected or "").split())
-    order = ("translation", "focus_translation") if words > 1 else ("focus_translation", "translation")
-    for field in order:
+    for field in ("translation", "focus_translation"):
         value = str(data.get(field) or "").strip()
         if value:
             return value

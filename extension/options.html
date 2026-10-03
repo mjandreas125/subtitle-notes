@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
   <head>
     <meta charset="utf-8" />
     <title>Subtitle Notes</title>
@@ -17,7 +17,10 @@
       @media (prefers-color-scheme: dark) {
         :root {
           --paper: #121816; --raised: #182020; --ink: #eaf1ed; --soft: #93a49c;
-          --hair: #2a3733; --accent: #64c795; --accent-deep: #7ad6a8; --wash: #1d2a25; --shade: 0 0 0;
+          /* The old mint was a light-theme accent pasted onto black.  It
+             glared at night; this is deliberately quieter while still clear
+             enough for controls and keyboard focus. */
+          --hair: #2a3733; --accent: #45986f; --accent-deep: #59ad80; --wash: #1a2821; --shade: 0 0 0;
           --warn: #e2827c;
         }
       }
@@ -27,6 +30,7 @@
         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
+      html.loading body { opacity: 0; }
       main { max-width: 34rem; margin: 0 auto; }
 
       header { padding: 54px 0 30px; }
@@ -34,15 +38,20 @@
         display: flex; align-items: center; gap: 9px; margin-bottom: 22px;
         font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
       }
-      .mark i { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); position: relative; }
-      .mark i::after {
-        content: ""; position: absolute; inset: 4px 4px auto 4px; height: 2px;
-        background: var(--paper); box-shadow: 0 5px 0 var(--paper);
-      }
+      .mark img { width: 24px; height: 24px; display:block; flex:0 0 auto; }
       h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.14; letter-spacing: -.028em; font-weight: 640; text-wrap: balance; }
       .lede { margin: 0; max-width: 30rem; color: var(--soft); font-size: 15px; text-wrap: pretty; }
 
       section { padding: 26px 0; border-top: 1px solid var(--hair); }
+      .plan-section { padding: 22px 0; border-top: 1px solid var(--hair); }
+      .plan-section summary {
+        cursor: pointer; color: var(--soft); font-size: 11.5px; font-weight: 700;
+        letter-spacing: .13em; text-transform: uppercase; list-style: none;
+      }
+      .plan-section summary::-webkit-details-marker { display: none; }
+      .plan-section summary::after { content: '+'; float: right; font-size: 18px; font-weight: 500; line-height: .7; }
+      .plan-section[open] summary::after { content: '-'; }
+      .plan-content { padding-top: 18px; }
       h2 {
         margin: 0 0 18px; font-size: 11.5px; font-weight: 700; letter-spacing: .13em;
         text-transform: uppercase; color: var(--soft);
@@ -115,6 +124,26 @@
       select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
       select { flex: 0 0 auto; min-width: 11rem; }
       input[type="number"] { flex: 0 0 5rem; width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
+      /* The key is typed once and never read back, so the field is wide, plain
+         and masked - it is a paste target, not something to edit in place. */
+      input[type="password"] {
+        flex: 1 1 auto; min-width: 0; border: 1px solid var(--hair); border-radius: 10px;
+        background: var(--raised); color: var(--ink); font: 14px/1.4 inherit; padding: 9px 11px;
+      }
+      .plan { display: flex; align-items: baseline; gap: 8px; }
+      .plan b { font-size: 15px; }
+      .plan span { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+      .keyrow { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+      .link-device { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+      .link-device b { font-size: 14.5px; }
+      .link-device .keyrow { margin-bottom: 0; }
+      #linkCode {
+        flex: 1 1 auto; min-width: 0; border: 1px solid var(--hair); border-radius: 10px;
+        background: var(--raised); color: var(--ink); padding: 9px 11px;
+        font: 600 16px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+        letter-spacing: .14em; text-transform: uppercase;
+      }
+      @media (max-width: 520px) { .keyrow { flex-wrap: wrap; } }
       textarea {
         width: 100%; min-height: 78px; margin-top: 10px; resize: vertical;
         font: 13.5px/1.6 ui-monospace, Consolas, monospace;
@@ -159,6 +188,7 @@
         font: 600 12.5px ui-sans-serif, system-ui, sans-serif;
       }
       .keys .combo b { color: var(--accent); font: 700 13px ui-monospace, Consolas, monospace; }
+      .selection-modes { grid-template-columns: repeat(3, 1fr); }
 
       /* Languages, each written in itself and chosen by tapping. A dropdown
          would hide thirteen of them behind a click. */
@@ -230,7 +260,7 @@
   <body>
     <main>
       <header>
-        <div class="mark"><i></i><span data-i18n="appName">Subtitle Notes</span></div>
+        <div class="mark"><img src="icons/icon-48.png" width="24" height="24" alt=""><span data-i18n="appName">Subtitle Notes</span></div>
         <h1 data-i18n="optTitle">Subtitle Notes in the browser</h1>
         <p class="lede" data-i18n="optSub">Highlight words anywhere.</p>
       </header>
@@ -246,6 +276,25 @@
               <span data-i18n="optConnected">Connected</span>
             </div>
             <button class="quiet" id="forget" data-i18n="optForget">Disconnect</button>
+          </div>
+          <button class="wide" id="openLibrary" style="margin-top:14px" data-i18n="popupLibrary">Open your library</button>
+
+          <!-- The other half of "Use a code" on the phone: the phone shows a
+               code, and a device that is already signed in vouches for it. -->
+          <div class="link-device">
+            <b data-i18n="optLinkTitle">Connect a phone</b>
+            <p class="hint" style="margin:4px 0 12px" data-i18n="optLinkHelp">
+              On the phone, choose "Already signed in elsewhere? Use a code" and type the code it shows here.
+            </p>
+            <div class="keyrow">
+              <input type="text" id="linkCode" autocomplete="off" spellcheck="false"
+                     maxlength="14" placeholder="ABCD1234" aria-labelledby="linkApprove" />
+              <button id="linkApprove" data-i18n="optLinkButton">Connect</button>
+            </div>
+            <div class="state" id="linkState" hidden></div>
+            <p class="hint" style="margin:12px 0 0" data-i18n="optDevicesNote">
+              A free account can be signed in on two devices at once; Pro, on any number.
+            </p>
           </div>
         </div>
 
@@ -277,6 +326,43 @@
         </div>
       </section>
 
+      <details id="planSection" class="plan-section">
+        <summary data-i18n="optPlanTitle">Subtitle Notes Pro</summary>
+        <div class="plan-content">
+        <p class="hint" style="margin: 0 0 14px" id="planNote" data-i18n="optPlanHelp">
+          Twenty readings a day are free. Words still save after that - the
+          meaning comes from the dictionary rather than a reading of the whole line.
+        </p>
+        <div class="panel">
+          <div class="row" style="align-items: center; padding-top: 0">
+            <div class="text plan" style="flex: 1">
+              <b id="planName">-</b><span id="planLeft"></span>
+            </div>
+            <button class="plain" id="getPro" data-i18n="optPlanGet">See Pro</button>
+          </div>
+          <div class="row" style="display: block">
+            <p class="hint" style="margin: 0 0 12px" id="keyHelp" data-i18n="optKeyHelp">
+              A key of your own lifts the ceiling. It is encrypted on the server the
+              moment it arrives and is never shown again - here or anywhere else.
+            </p>
+            <div class="keyrow">
+              <select id="keyWho">
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openrouter">OpenRouter</option>
+              </select>
+              <input type="password" id="keyValue" autocomplete="off" spellcheck="false" />
+            </div>
+            <button class="wide" id="keySave" data-i18n="optKeySave">Save the key</button>
+            <button class="quiet wide" id="keyDrop" style="margin-top: 8px" hidden
+                    data-i18n="optKeyDrop">Remove the key</button>
+            <div class="state" id="keyState" hidden></div>
+          </div>
+        </div>
+        </div>
+      </details>
+
       <section>
         <h2 data-i18n="optDesktopTitle">On your computer</h2>
         <p class="hint" style="margin:0 0 14px" data-i18n="optDesktopHelp">
@@ -299,17 +385,50 @@
           New cards are explained in this language.
         </p>
         <div class="langs" id="language"></div>
+        <!-- First time on this browser: the language already marked is a
+             guess until it is confirmed, and a button says so plainly instead
+             of asking for a second tap on the chip that is already lit. -->
+        <div id="languageConfirmRow" style="margin-top:14px" hidden>
+          <p class="hint" style="margin:0 0 10px" data-i18n="optLangAsk">
+            Is this the language new cards should be explained in?
+          </p>
+          <button class="wide" id="languageConfirm"></button>
+        </div>
         <p class="hint" id="languageLocked" style="margin:10px 0 0" hidden data-i18n="optLangLocked">
           Connect an account first.
         </p>
       </section>
 
       <section>
-        <h2 data-i18n="optHotkeyTitle">Saving without a button</h2>
-        <p class="hint" data-i18n="optHotkeyHelp">Hold this while you highlight.</p>
+        <h2 data-i18n="optTranslationTitle">Fast and careful translation</h2>
+        <p class="hint" data-i18n="optTranslationHelp">Hold Alt while selecting for a fast translation. Hold Ctrl for a careful translation that uses context.</p>
         <div class="row" style="align-items:center">
           <div class="text"><button id="capture" type="button">Ctrl + Alt</button></div>
           <button class="plain" id="resetKey" type="button" data-i18n="optReset">Reset</button>
+        </div>
+        <div style="margin-top:14px">
+          <b style="font-size:14.5px; font-weight:620" data-i18n="optSelectionTitle">After selecting text</b>
+          <p class="hint" style="margin-top:2px" data-i18n="optSelectionHelp">Choose what an ordinary mouse selection does. Ctrl is always careful; Alt is always fast.</p>
+          <div class="keys selection-modes" id="selectionMode">
+            <button data-value="button" type="button" data-i18n="optSelectionButton">Show button</button>
+            <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
+            <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
+          </div>
+        </div>
+        <div style="margin-top:14px" id="buttonModeRow">
+          <b style="font-size:14.5px; font-weight:620" data-i18n="optButtonModeTitle">When pressing the selection button</b>
+          <p class="hint" style="margin-top:2px" data-i18n="optButtonModeHelp">Careful waits for the contextual answer; Fast shows a quick dictionary answer. Neither changes the answer afterward.</p>
+          <div class="keys" id="buttonMode">
+            <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
+            <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div class="text">
+            <b data-i18n="optSelectionAutoSave">Save ordinary selections automatically</b>
+            <span data-i18n="optSelectionAutoSaveHelp">When enabled, selected text is saved to your library as well as translated.</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="selectionAutoSave" /><i></i></label>
         </div>
       </section>
 
@@ -323,6 +442,15 @@
           <button data-value="top-right" type="button"><span class="box"></span><span data-i18n="optTopRight">Top right</span></button>
           <button data-value="bottom-left" type="button"><span class="box"></span><span data-i18n="optBottomLeft">Bottom left</span></button>
           <button data-value="bottom-right" type="button"><span class="box"></span><span data-i18n="optBottomRight">Bottom right</span></button>
+        </div>
+        <div style="margin-top:14px">
+          <b style="font-size:14.5px; font-weight:620" data-i18n="optSelectionSideTitle">By the selection</b>
+          <p class="hint" style="margin-top:2px" data-i18n="optSelectionSideHelp">Choose whether a card appears above or below the highlighted text. Auto avoids the edge of the screen.</p>
+          <div class="keys" id="selectionSide">
+            <button data-value="auto" type="button" data-i18n="optSelectionSideAuto">Auto</button>
+            <button data-value="above" type="button" data-i18n="optSelectionSideAbove">Above</button>
+            <button data-value="below" type="button" data-i18n="optSelectionSideBelow">Below</button>
+          </div>
         </div>
         <p class="hint" style="margin-top:14px" data-i18n="optDragHint">A pinned window can be dragged.</p>
         <div class="row" style="align-items:center">
@@ -355,13 +483,6 @@
           </div>
         </div>
 
-        <div class="row" style="margin-top:14px">
-          <div class="text">
-            <b data-i18n="optPick">A button by the selection</b>
-            <span data-i18n="optPickHelp">Highlight anything and a small mark appears beside it. Click it and the line is read - no keys held.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="selectionButton" /><i></i></label>
-        </div>
         <div class="row">
           <div class="text">
             <b data-i18n="optPause">Pause the video</b>
@@ -405,7 +526,7 @@
         <div style="margin-top:18px">
           <b style="font-size:14.5px; font-weight:620" data-i18n="optBlocked">Stay off these sites</b>
           <p class="hint" style="margin-top:2px" data-i18n="optBlockedHelp">One address per line.</p>
-          <textarea id="blocked" spellcheck="false" placeholder="bank.ee&#10;mail.google.com"></textarea>
+          <textarea id="blocked" spellcheck="false" placeholder="paypal.com&#10;mail.google.com"></textarea>
         </div>
       </section>
 

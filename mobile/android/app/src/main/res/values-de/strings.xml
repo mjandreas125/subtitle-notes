@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: Übersetzen in jedem Player</string>
+    <string name="tap_service_description">Während ein Video im Querformat läuft, halte den linken Bildschirmrand: Das Bild bleibt stehen. Fahre mit einem anderen Finger über den Untertitel, um die Übersetzung zu sehen. Loslassen – und das Video läuft weiter.\n\nWenn du den linken Rand über einem Video oder im Hochformat den oberen Rand bei der Kamera gedrückt hältst, nutzt Subtitle Notes den Bedienungshilfen-Zugriff, um sichtbaren Text zu lesen oder einen Screenshot aufzunehmen und die Wörter auf dem Handy zu erkennen. Außerdem prüft es nur auf dem Handy, welche App geöffnet ist, damit der Rand nur dort funktioniert, wo er soll. Für die Übersetzung werden die ausgewählten Wörter von deinem Handy an Google Übersetzer und an den Subtitle-Notes-Server gesendet. Im sorgfältigen Modus geht auch die umgebende Untertitelzeile als Kontext an den Server. Dort können weitere Übersetzungsanbieter diesen Text verarbeiten. Der Screenshot selbst bleibt auf deinem Handy. Wenn du eine Auswahl speicherst, werden ihr Text, der Untertitelkontext, die Übersetzung und der Name der Quell-App in deinem Konto gespeichert. Du kannst vor dem Speichern prüfen oder automatisch speichern. Dieser Bildschirmzugriff wird nicht für Werbung oder Analysen verwendet. Du kannst ablehnen und deine Bibliothek weiter nutzen. Im Hochformat hältst du die Mitte des oberen Rands bei der Kamera, um Text in jeder App zu übersetzen. Das lässt sich in den Einstellungen abschalten. Um manche Player ohne eingeblendete Steuerung zu pausieren, tippt Subtitle Notes eventuell einmal auf das pausierte Video – so wie du selbst tippen würdest. Auf nichts anderes wird getippt.</string>
+    <string name="tap_secure">Diese App erlaubt nicht, ihren Bildschirm zu lesen.</string>
+    <string name="tap_no_text">Hier ist kein Text zu sehen.</string>
+    <string name="tap_sign_in">Melde dich zuerst bei Subtitle Notes an.</string>
+    <string name="tap_offline">Keine Verbindung.</string>
+    <string name="tap_failed">Übersetzen hat nicht geklappt.</string>
+    <string name="tap_save">Speichern</string>
+    <string name="tap_saved">Gespeichert ✓</string>
+    <string name="tap_save_again">Noch einmal</string>
+    <string name="media_access_label">Subtitle Notes: Zurückspulen in Playern</string>
+    <string name="tap_rewind_access">Um Videos ohne Player-Steuerung anzuhalten, erlaube Subtitle Notes den Zugriff auf Benachrichtigungen.</string>
+    <string name="tap_resume">Weiter</string>
+</resources>

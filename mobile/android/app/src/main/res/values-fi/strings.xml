@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: käännös missä tahansa soittimessa</string>
+    <string name="tap_service_description">Kun video toistuu vaakatilassa, pidä näytön vasenta reunaa: kuva pysähtyy. Liu’uta toisella sormella tekstityksen yli nähdäksesi käännöksen. Päästä irti, niin video jatkuu.\n\nKun pidät videon päällä vasenta reunaa tai pystyasennossa yläreunaa kameran kohdalla painettuna, Subtitle Notes käyttää esteettömyyspalvelua näkyvän tekstin lukemiseen tai kuvakaappauksen ottamiseen ja sanojen tunnistamiseen puhelimessa. Lisäksi se tarkistaa vain puhelimessa, mikä sovellus on auki, jotta reuna toimii vain siellä, missä pitää. Kääntämistä varten valitut sanat lähetetään puhelimestasi Google Kääntäjään ja Subtitle Notesin palvelimelle. Tarkka tila lähettää palvelimelle myös ympäröivän tekstitysrivin asiayhteydeksi. Palvelimella muut käännöspalvelut voivat käsitellä tätä tekstiä. Kuvakaappaus pysyy puhelimessasi. Jos tallennat valinnan, sen teksti, tekstityksen asiayhteys, käännös ja lähdesovelluksen nimi tallennetaan tilillesi. Voit tarkistaa valinnan ennen tallennusta tai tallentaa automaattisesti. Näytön käyttöoikeutta ei käytetä mainontaan tai analytiikkaan. Voit kieltäytyä ja käyttää kirjastoasi edelleen. Pystyasennossa pidä yläreunan keskikohtaa kameran kohdalla kääntääksesi tekstiä missä tahansa sovelluksessa. Voit poistaa tämän käytöstä asetuksista. Pysäyttääkseen joitakin soittimia ilman niiden painikkeita Subtitle Notes voi napauttaa pysäytettyä videota kerran – kuten itse napauttaisit. Se ei napauta mitään muuta.</string>
+    <string name="tap_secure">Tämä sovellus ei salli näyttönsä lukemista.</string>
+    <string name="tap_no_text">Tässä ei ole tekstiä.</string>
+    <string name="tap_sign_in">Kirjaudu ensin Subtitle Notesiin.</string>
+    <string name="tap_offline">Ei yhteyttä.</string>
+    <string name="tap_failed">Kääntäminen ei onnistunut.</string>
+    <string name="tap_save">Tallenna</string>
+    <string name="tap_saved">Tallennettu ✓</string>
+    <string name="tap_save_again">Yritä uudelleen</string>
+    <string name="media_access_label">Subtitle Notes: taaksepäin kelaus soittimissa</string>
+    <string name="tap_rewind_access">Salli Subtitle Notesille ilmoitusten käyttö, jotta video voidaan pysäyttää näyttämättä soittimen säätimiä.</string>
+    <string name="tap_resume">Jatka</string>
+</resources>

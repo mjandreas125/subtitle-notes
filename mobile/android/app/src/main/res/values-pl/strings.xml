@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: tłumaczenie w każdym odtwarzaczu</string>
+    <string name="tap_service_description">Gdy wideo odtwarza się poziomo, przytrzymaj lewą krawędź ekranu: obraz się zatrzyma. Przesuń innym palcem po napisie, aby zobaczyć tłumaczenie. Puść, a wideo będzie odtwarzane dalej.\n\nGdy przytrzymujesz lewą krawędź podczas oglądania filmu albo w pionie górną krawędź przy aparacie, Subtitle Notes używa usługi ułatwień dostępu, aby odczytać widoczny tekst lub zrobić zrzut ekranu i rozpoznać słowa na telefonie. Sprawdza też, tylko na telefonie, która aplikacja jest otwarta, aby krawędź działała tylko tam, gdzie powinna. Do tłumaczenia wybrane słowa są wysyłane z telefonu do Tłumacza Google i na serwer Subtitle Notes. Tryb dokładny wysyła też na serwer otaczający wiersz napisów jako kontekst. Na serwerze ten tekst mogą przetwarzać inni dostawcy tłumaczeń. Sam zrzut ekranu pozostaje na telefonie. Jeśli zapiszesz zaznaczenie, jego tekst, kontekst napisów, tłumaczenie i nazwa aplikacji źródłowej zostaną zapisane na Twoim koncie. Możesz sprawdzić przed zapisaniem albo zapisywać automatycznie. Dostęp do ekranu nie służy reklamom ani analityce. Możesz odmówić i nadal korzystać z biblioteki. W pionie przytrzymaj środek górnej krawędzi przy aparacie, aby przetłumaczyć tekst w dowolnej aplikacji. Możesz to wyłączyć w ustawieniach. Aby zatrzymać niektóre odtwarzacze bez pokazywania ich przycisków, Subtitle Notes może raz dotknąć zatrzymanego filmu – tak samo, jak dotyka się go palcem. Niczego innego nie dotyka.</string>
+    <string name="tap_secure">Ta aplikacja nie pozwala odczytać swojego ekranu.</string>
+    <string name="tap_no_text">Tu nie ma tekstu.</string>
+    <string name="tap_sign_in">Najpierw zaloguj się do Subtitle Notes.</string>
+    <string name="tap_offline">Brak połączenia.</string>
+    <string name="tap_failed">Nie udało się przetłumaczyć.</string>
+    <string name="tap_save">Zapisz</string>
+    <string name="tap_saved">Zapisano ✓</string>
+    <string name="tap_save_again">Spróbuj ponownie</string>
+    <string name="media_access_label">Subtitle Notes: cofanie w odtwarzaczach</string>
+    <string name="tap_rewind_access">Aby wstrzymać film bez pokazywania elementów sterowania, zezwól Subtitle Notes na dostęp do powiadomień.</string>
+    <string name="tap_resume">Dalej</string>
+</resources>

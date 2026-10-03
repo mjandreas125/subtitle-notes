@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Sélectionne un passage et une petite marque apparaît à côté. Clique dessus et la phrase est lue, sans maintenir de touches."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Gratuit"
+  },
+  "optPlanGet": {
+    "message": "Voir Pro"
+  },
+  "optPlanHelp": {
+    "message": "Vingt lectures par jour sont gratuites. Les mots continuent d'être enregistrés ensuite - le sens vient alors du dictionnaire plutôt que d'une lecture de toute la ligne."
+  },
+  "optPlanOnHelp": {
+    "message": "Aucune limite quotidienne. Chaque mot reçoit la lecture attentive, quel qu'en soit le nombre dans la journée."
+  },
+  "optKeyHelp": {
+    "message": "Une clé à vous lève le plafond. Elle est chiffrée sur le serveur dès son arrivée et n'est plus jamais affichée - ni ici, ni ailleurs."
+  },
+  "optKeySave": {
+    "message": "Enregistrer la clé"
+  },
+  "optKeyReplace": {
+    "message": "Remplacer la clé"
+  },
+  "optKeyDrop": {
+    "message": "Retirer la clé"
+  },
+  "optWorking": {
+    "message": "Un instant…"
+  },
+  "optTranslationTitle": { "message": "Traduction rapide et précise" },
+  "optTranslationHelp": { "message": "Maintenez Alt pendant la sélection pour une traduction rapide. Ctrl lance toujours une traduction précise avec le contexte." },
+  "optSelectionTitle": { "message": "Après la sélection du texte" }, "optSelectionHelp": { "message": "Choisissez ce qu'une sélection normale à la souris fait. Ctrl est toujours précis ; Alt est toujours rapide." },
+  "optSelectionButton": { "message": "Afficher le bouton" }, "optSelectionQuick": { "message": "Rapide" }, "optSelectionCareful": { "message": "Précise" },
+  "optSelectionAutoSave": { "message": "Enregistrer automatiquement les sélections normales" }, "optSelectionAutoSaveHelp": { "message": "Lorsqu'elle est activée, le texte sélectionné est aussi enregistré dans votre bibliothèque." },
+  "optSelectionSideTitle": { "message": "Près de la sélection" }, "optSelectionSideHelp": { "message": "Choisissez si la carte apparaît au-dessus ou sous le texte sélectionné. Automatique évite le bord de l'écran." },
+  "optSelectionSideAuto": { "message": "Automatique" }, "optSelectionSideAbove": { "message": "Au-dessus" }, "optSelectionSideBelow": { "message": "En dessous" },
+  "optLinkTitle": {
+    "message": "Connecter un téléphone"
+  },
+  "optLinkHelp": {
+    "message": "Sur le téléphone, touchez « Déjà connecté ailleurs ? Utiliser un code » et saisissez ici le code affiché."
+  },
+  "optLinkButton": {
+    "message": "Connecter"
+  },
+  "optLinkShort": {
+    "message": "Saisissez le code complet du téléphone."
+  },
+  "optLinkDone": {
+    "message": "C’est fait. Le téléphone est connecté à votre compte."
+  },
+  "optLinkExpired": {
+    "message": "Ce code a expiré ou a déjà servi. Demandez-en un nouveau sur le téléphone."
+  },
+  "optLinkFailed": {
+    "message": "Connexion impossible. Vérifiez le code et réessayez."
+  },
+  "optLangAsk": {
+    "message": "Les nouvelles cartes doivent-elles être expliquées dans cette langue ? Choisissez-en une autre ci-dessus ou confirmez celle-ci."
+  },
+  "optLangConfirm": {
+    "message": "Confirmer"
+  },
+  "optDevicesNote": {
+    "message": "Un compte gratuit peut être connecté sur deux appareils à la fois ; Pro, sur autant que vous voulez."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Ce compte est déjà connecté sur deux appareils, le maximum pour un compte gratuit. Déconnecter celui utilisé il y a le plus longtemps et connecter celui-ci ?"
+  },
+  "optButtonModeTitle": { "message": "En cliquant sur le bouton de sélection" },
+  "optButtonModeHelp": { "message": "Précise attend une traduction avec contexte ; Rapide affiche une réponse rapide. L'enregistrement auto utilise quand même une lecture Smart." }
 }

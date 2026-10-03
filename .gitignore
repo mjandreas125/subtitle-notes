@@ -48,3 +48,15 @@ release_package/play/
 # `git add -A` in here will otherwise sit there indexing them.
 release_package/promo/astra/
 release_package/promo/astra-v2/
+
+# The TikTok cut: its scripts are source, its frames (gigabytes), encodes and
+# voice trials are rebuilt by build.ps1.
+release_package/promo/tiktok/build/
+release_package/promo/tiktok/out/
+release_package/promo/tiktok/samples/
+
+# Wrangler's dry-run bundle, build error dumps and stray backups.
+cloud_api/.dryrun/
+*.err
+*.bak
+mobile/.play_verification.apk

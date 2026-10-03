@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: translate in any player</string>
+    <string name="tap_service_description">While a video plays in landscape, hold the left edge of the screen: the frame stops. Run another finger over the subtitle to see its translation. Let go and the video carries on.\n\nWhen you hold the left edge over a video, or the top edge by the camera in portrait, Subtitle Notes uses Accessibility access to read visible text or take a screenshot and recognise the words on your phone. It also checks which app is open, on the phone only, so the edge works only where it should. To translate, the words you select are sent from your phone to Google Translate and to the Subtitle Notes server. Careful mode also sends the surrounding subtitle line to the server for context. On the server, other translation providers may process this text. The screenshot itself stays on your phone. If you save a selection, its text, subtitle context, translation and source app name are stored in your account. You can review before saving or save automatically. This screen access is not used for ads or analytics. You can decline and still use your library. In portrait, hold the middle of the top edge by the camera to translate text in any app. You can turn this off in Settings. To pause some players without their buttons showing, Subtitle Notes may tap the paused video once - the tap you would make yourself. It does not tap anything else.</string>
+    <string name="tap_secure">This app does not allow its screen to be read.</string>
+    <string name="tap_no_text">No text found here.</string>
+    <string name="tap_sign_in">Sign in to Subtitle Notes first.</string>
+    <string name="tap_offline">No connection.</string>
+    <string name="tap_failed">Could not translate this.</string>
+    <string name="tap_save">Save</string>
+    <string name="tap_saved">Saved ✓</string>
+    <string name="tap_save_again">Try again</string>
+    <string name="media_access_label">Subtitle Notes: rewind in players</string>
+    <string name="tap_rewind_access">To pause without player controls, allow notification access in the Subtitle Notes settings.</string>
+    <string name="tap_resume">Continue</string>
+</resources>

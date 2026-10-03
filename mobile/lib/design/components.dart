@@ -318,15 +318,19 @@ class _PushButtonState extends State<PushButton> {
             Icon(widget.icon, size: widget.compact ? 19 : 21, color: ink),
             const SizedBox(width: AppSpace.sm),
           ],
+          // A long label in a long language shrinks a little rather than
+          // losing its last word to an ellipsis.
           Flexible(
-            child: Text(
-              context.t(widget.label),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: widget.compact
-                  ? font(size: 15, weight: 800, color: ink, height: 1.1)
-                  : AppText.button(ink),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                context.t(widget.label),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: widget.compact
+                    ? font(size: 15, weight: 800, color: ink, height: 1.1)
+                    : AppText.button(ink),
+              ),
             ),
           ),
         ],
@@ -575,6 +579,7 @@ class SwipeAction {
     required this.color,
     required this.onTriggered,
     this.confirm,
+    this.onCollapsed,
   });
 
   final IconData icon;
@@ -588,10 +593,27 @@ class SwipeAction {
   /// can be undone elsewhere in the app do not, so the common gesture stays
   /// fast.
   final Future<bool> Function()? confirm;
+
+  /// Runs only after the visual exit has finished.  This lets the parent
+  /// remove its model afterwards instead of tearing the row out mid-motion.
+  final Future<void> Function()? onCollapsed;
 }
 
 /// Confirmation sheet shared by every destructive path, so the same decision
 /// always looks and reads the same way.
+/// Asked when a free account is already signed in on as many devices as it
+/// may be. Yes disconnects the one used longest ago and lets this one in.
+Future<bool> askReplaceOldestDevice(BuildContext context) => confirmDestructive(
+  context,
+  icon: Icons.devices_rounded,
+  title: context.t('Two devices already'),
+  message: context.t(
+    'A free account can be signed in on two devices at once. Disconnect the one used longest ago and continue here? Your words stay in the account. With Pro there is no limit.',
+  ),
+  confirmLabel: context.t('Disconnect it'),
+  cancelLabel: context.t('Cancel'),
+);
+
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
@@ -599,61 +621,145 @@ Future<bool> confirmDestructive(
   required String confirmLabel,
   required String cancelLabel,
   IconData icon = Icons.delete_rounded,
+  ValueNotifier<bool>? askAgain,
 }) async {
   final c = context.c;
-  final result = await showDialog<bool>(
+  final result = await showGeneralDialog<bool>(
     context: context,
-    builder: (context) => Dialog(
-      backgroundColor: c.surface,
-      insetPadding: const EdgeInsets.all(AppSpace.xxl),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sheet),
-        side: BorderSide(color: c.line, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: IconTile(
-                icon: icon,
-                color: c.red,
-                background: c.redWash,
-                size: 56,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: c.scrim,
+    transitionDuration: AppMotion.normal,
+    pageBuilder: (context, _, _) => Center(
+      child: Dialog(
+        backgroundColor: c.surface,
+        insetPadding: const EdgeInsets.all(AppSpace.xxl),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sheet),
+          side: BorderSide(color: c.line, width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: IconTile(
+                  icon: icon,
+                  color: c.red,
+                  background: c.redWash,
+                  size: 56,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpace.lg),
-            Text(
-              context.t(title),
-              textAlign: TextAlign.center,
-              style: AppText.heading(c.ink),
-            ),
-            const SizedBox(height: AppSpace.sm),
-            Text(
-              context.t(message),
-              textAlign: TextAlign.center,
-              style: AppText.bodySoft(c.ink2),
-            ),
-            const SizedBox(height: AppSpace.xxl),
-            PushButton(
-              label: confirmLabel,
-              tone: PushTone.red,
-              onPressed: () => Navigator.pop(context, true),
-            ),
-            const SizedBox(height: AppSpace.sm),
-            PushButton(
-              label: cancelLabel,
-              tone: PushTone.ghost,
-              onPressed: () => Navigator.pop(context, false),
-            ),
-          ],
+              const SizedBox(height: AppSpace.lg),
+              Text(
+                context.t(title),
+                textAlign: TextAlign.center,
+                style: AppText.heading(c.ink),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              Text(
+                context.t(message),
+                textAlign: TextAlign.center,
+                style: AppText.bodySoft(c.ink2),
+              ),
+              if (askAgain != null) ...[
+                const SizedBox(height: AppSpace.lg),
+                Center(child: _AskAgainBox(value: askAgain)),
+              ],
+              const SizedBox(height: AppSpace.xxl),
+              PushButton(
+                label: confirmLabel,
+                tone: PushTone.red,
+                onPressed: () => Navigator.pop(context, true),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              PushButton(
+                label: cancelLabel,
+                tone: PushTone.ghost,
+                onPressed: () => Navigator.pop(context, false),
+              ),
+            ],
+          ),
         ),
       ),
     ),
+    transitionBuilder: (context, animation, _, child) {
+      final curve = CurvedAnimation(parent: animation, curve: AppMotion.enter);
+      return FadeTransition(
+        opacity: curve,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: .94, end: 1).animate(curve),
+          child: child,
+        ),
+      );
+    },
   );
   return result ?? false;
+}
+
+/// One small tick under a confirmation: whether to ask again next time.
+class _AskAgainBox extends StatelessWidget {
+  const _AskAgainBox({required this.value});
+
+  final ValueNotifier<bool> value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return ValueListenableBuilder<bool>(
+      valueListenable: value,
+      builder: (context, checked, _) => Semantics(
+        checked: checked,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            value.value = !checked;
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.quick,
+                  curve: AppMotion.enter,
+                  height: 22,
+                  width: 22,
+                  decoration: BoxDecoration(
+                    color: checked ? c.green : c.surface,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                      color: checked ? c.green : c.line,
+                      width: 2,
+                    ),
+                  ),
+                  child: AnimatedOpacity(
+                    opacity: checked ? 1 : 0,
+                    duration: AppMotion.quick,
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: c.onGreen,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Flexible(
+                  child: Text(
+                    context.t('Ask me next time'),
+                    style: font(size: 14, weight: 700, color: c.ink2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Swipe container built specifically to keep the action panel and the card in
@@ -672,6 +778,7 @@ class SwipeRow extends StatefulWidget {
     required this.radius,
     this.startAction,
     this.endAction,
+    this.gap = 0,
     super.key,
   });
 
@@ -684,23 +791,35 @@ class SwipeRow extends StatefulWidget {
   /// Revealed by dragging right-to-left.
   final SwipeAction? endAction;
 
+  /// Space below the row. It folds away together with the row, so taking the
+  /// card out of the list afterwards moves nothing on screen.
+  final double gap;
+
   @override
-  State<SwipeRow> createState() => _SwipeRowState();
+  State<SwipeRow> createState() => SwipeRowState();
 }
 
-class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
+class SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
   late final AnimationController _slide = AnimationController.unbounded(
     vsync: this,
   )..addListener(_onSlide);
-  late final AnimationController _collapse = AnimationController(
+
+  /// The whole exit as one motion: the card keeps travelling the way the
+  /// finger sent it while the row fades and folds shut under it, the phases
+  /// overlapping so nothing starts only when something else has stopped.
+  late final AnimationController _exit = AnimationController(
     vsync: this,
-    duration: AppMotion.normal,
-  );
+    duration: const Duration(milliseconds: 440),
+  )..addListener(_onSlide);
 
   double _offset = 0;
   double _width = 1;
   bool _armed = false;
   bool _busy = false;
+
+  /// Where the card was when the exit began, and which way it is leaving.
+  double _exitFrom = 0;
+  double _exitSide = 0;
 
   /// Fraction of the card that must be uncovered before the action commits.
   static const double _threshold = .34;
@@ -716,15 +835,36 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
     _slide
       ..removeListener(_onSlide)
       ..dispose();
-    _collapse.dispose();
+    _exit
+      ..removeListener(_onSlide)
+      ..dispose();
     super.dispose();
   }
 
-  SwipeAction? get _active => _offset > 0
+  double get _side => _exitSide != 0 ? _exitSide : _offset.sign;
+
+  SwipeAction? get _active => _side > 0
       ? widget.startAction
-      : _offset < 0
+      : _side < 0
       ? widget.endAction
       : null;
+
+  /// Where the card is drawn: under the finger, or on its way out.
+  double get _shown {
+    if (_exitSide == 0) return _offset;
+    final travel = Curves.easeOutCubic.transform(
+      (_exit.value / .62).clamp(0.0, 1.0),
+    );
+    return _exitFrom + (_exitSide * _width * 1.04 - _exitFrom) * travel;
+  }
+
+  /// Plays an action exactly as a full swipe would. For buttons that do the
+  /// same thing as the gesture, so both leave the list the same way.
+  Future<void> trigger({required bool end}) async {
+    final action = end ? widget.endAction : widget.startAction;
+    if (action == null || _busy) return;
+    await _commit(action, end ? -1 : 1);
+  }
 
   void _update(DragUpdateDetails details) {
     if (_busy) return;
@@ -761,26 +901,67 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
     final action = _active;
 
     if (action != null && (_armed || flung)) {
-      setState(() => _busy = true);
-      // Hold the panel open at the commit width while the request runs, so the
-      // row never snaps back and forward again on a slow network.
-      _settleTo(_offset.sign * _width * _threshold);
-      final approved = action.confirm == null || await action.confirm!();
-      if (!mounted) return;
-      if (approved) {
-        final committed = await action.onTriggered();
-        if (!mounted) return;
-        setState(() => _busy = false);
-        if (committed) {
-          await _collapse.forward();
-          return;
-        }
-      } else {
-        setState(() => _busy = false);
-      }
+      await _commit(action, _offset.sign);
+      return;
     }
     _settleTo(0);
     if (_armed) setState(() => _armed = false);
+  }
+
+  Future<void> _commit(SwipeAction action, double direction) async {
+    setState(() => _busy = true);
+    final confirm = action.confirm;
+    if (confirm != null) {
+      // The row waits open on its action while the question is asked: a yes
+      // carries the card on out from right here, a no slides it shut.
+      await _slide.animateTo(
+        direction * _width * _threshold,
+        duration: AppMotion.quick,
+        curve: AppMotion.enter,
+      );
+      if (!mounted) return;
+      if (!_armed) setState(() => _armed = true);
+      final approved = await confirm();
+      if (!mounted) return;
+      if (!approved) {
+        setState(() {
+          _busy = false;
+          _armed = false;
+        });
+        _settleTo(0);
+        return;
+      }
+    }
+
+    // The server is told while the card leaves, not before it may: waiting
+    // for the round trip is what held a deleted card halfway across.
+    final result = () async {
+      try {
+        return await action.onTriggered();
+      } catch (_) {
+        return false;
+      }
+    }();
+    _slide.stop();
+    _exitFrom = _offset;
+    _exitSide = direction;
+    await _exit.forward(from: 0);
+    final committed = await result;
+    if (!mounted) return;
+    if (committed) {
+      await action.onCollapsed?.call();
+      return;
+    }
+    // Refused: the card comes back the way it went and the parent says why.
+    await _exit.reverse();
+    if (!mounted) return;
+    _slide.value = _exitFrom;
+    setState(() {
+      _exitSide = 0;
+      _busy = false;
+      _armed = false;
+    });
+    _settleTo(0);
   }
 
   void _settleTo(double target) {
@@ -797,53 +978,66 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
     final action = _active;
     final radius = BorderRadius.circular(widget.radius);
 
-    return AnimatedBuilder(
-      animation: _collapse,
-      builder: (context, child) => ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: 1 - _collapse.value,
-          child: Opacity(opacity: 1 - _collapse.value, child: child),
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          _width = constraints.maxWidth;
-          final progress = (_offset.abs() / (_width * _threshold)).clamp(
-            0.0,
-            1.0,
-          );
-          final fromStart = _offset > 0;
+    // Fade starts as the card clears the row; the fold starts before the fade
+    // ends, so the rows below begin closing up while the panel is still going.
+    final t = _exitSide == 0 ? 0.0 : _exit.value;
+    final fade = Curves.easeIn.transform(((t - .3) / .45).clamp(0.0, 1.0));
+    final fold = Curves.easeInOutCubic.transform(
+      ((t - .38) / .62).clamp(0.0, 1.0),
+    );
+    final shown = _shown;
 
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: _update,
-            onHorizontalDragEnd: _end,
-            onHorizontalDragCancel: () => _settleTo(0),
-            // One rounded clip over the whole row. The sliding card meets the
-            // same corner radius as the panel behind it, so the moving edge is
-            // always a rounded corner and never a flat vertical cut at the
-            // page gutter.
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: action == null
-                        ? const SizedBox.shrink()
-                        : _panel(action, progress, fromStart, c),
+    return ClipRect(
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1 - fold,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: widget.gap),
+          child: Opacity(
+            opacity: 1 - fade,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                _width = constraints.maxWidth;
+                final progress = (shown.abs() / (_width * _threshold)).clamp(
+                  0.0,
+                  1.0,
+                );
+                final fromStart = _side > 0;
+
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: _update,
+                  onHorizontalDragEnd: _end,
+                  onHorizontalDragCancel: () {
+                    if (!_busy) _settleTo(0);
+                  },
+                  // One rounded clip over the whole row. The sliding card meets the
+                  // same corner radius as the panel behind it, so the moving edge is
+                  // always a rounded corner and never a flat vertical cut at the
+                  // page gutter.
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: action == null
+                              ? const SizedBox.shrink()
+                              : _panel(action, progress, fromStart, c),
+                        ),
+                        // Kept fully opaque: fading it here would let the action
+                        // colour bleed through the card and turn its surface muddy.
+                        Transform.translate(
+                          offset: Offset(shown, 0),
+                          child: widget.child,
+                        ),
+                      ],
+                    ),
                   ),
-                  // Kept fully opaque: fading it here would let the action
-                  // colour bleed through the card and turn its surface muddy.
-                  Transform.translate(
-                    offset: Offset(_offset, 0),
-                    child: widget.child,
-                  ),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -854,17 +1048,23 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
     bool fromStart,
     AppColors c,
   ) {
-    final revealed = _offset.abs();
+    // Capped at the swipe's own reach, so the icon stays put while the card
+    // carries on out past it.
+    final revealed = math.min(_shown.abs(), _width * _maxTravel);
     // Icon and label fade in over the first third of the travel and pop once
     // the action is armed.
     final appear = ((progress - .08) / .3).clamp(0.0, 1.0);
     final scale = .72 + .28 * appear + (_armed ? .1 : 0);
 
+    // The swipe is a transient gesture, not a second raised card underneath
+    // the first one.  Keeping this surface neutral removes the coloured strip
+    // that looked as though the card had lifted off the list; the action keeps
+    // its colour in its icon and label instead.
     return AnimatedContainer(
       duration: AppMotion.quick,
-      color: _armed
-          ? action.color
-          : Color.lerp(action.color, c.bg, .28) ?? action.color,
+      color:
+          Color.lerp(c.surfaceAlt, action.color, _armed ? .12 : .05) ??
+          c.surfaceAlt,
       child: Align(
         alignment: fromStart ? Alignment.centerLeft : Alignment.centerRight,
         child: SizedBox(
@@ -886,12 +1086,12 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
                         height: 40,
                         width: 40,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(
-                            alpha: _armed ? .22 : .12,
+                          color: action.color.withValues(
+                            alpha: _armed ? .18 : .10,
                           ),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(action.icon, color: Colors.white, size: 22),
+                        child: Icon(action.icon, color: action.color, size: 22),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -900,7 +1100,7 @@ class _SwipeRowState extends State<SwipeRow> with TickerProviderStateMixin {
                         style: font(
                           size: 12,
                           weight: 800,
-                          color: Colors.white,
+                          color: action.color,
                           height: 1.1,
                           letterSpacing: .2,
                         ),

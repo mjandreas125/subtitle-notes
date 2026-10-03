@@ -106,7 +106,9 @@ class _ReviewPageState extends State<ReviewPage> {
                   ? EmptyState(
                       icon: Icons.cloud_off_rounded,
                       title: context.t('No connection'),
-                      message: context.t('Practice needs the library. Try again in a moment.'),
+                      message: context.t(
+                        'Practice needs the library. Try again in a moment.',
+                      ),
                       tone: c.blue,
                       action: PushButton(
                         label: context.t('Try again'),
@@ -214,7 +216,9 @@ class _Card extends StatelessWidget {
         AppSpace.xl,
       ),
       children: [
-        Center(child: Pill(label: card.mediaTitle, color: accent)),
+        Center(
+          child: Pill(label: card.mediaTitle, color: accent),
+        ),
         const SizedBox(height: AppSpace.xxl),
         Text(
           card.learningLabel,
@@ -241,9 +245,14 @@ class _Card extends StatelessWidget {
               Text(
                 card.primaryMeaning,
                 textAlign: TextAlign.center,
-                style: font(size: 24, weight: 800, color: c.green, height: 1.25),
+                style: font(
+                  size: 24,
+                  weight: 800,
+                  color: c.green,
+                  height: 1.25,
+                ),
               ),
-              if (card.synonyms.isNotEmpty) ...[
+              if (!card.isSentenceSelection && card.synonyms.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.md),
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -298,10 +307,13 @@ class _ContextLine extends StatelessWidget {
     final phrase = phrases
         .map((value) => value.trim())
         .firstWhere(
-          (value) => value.isNotEmpty && normalizedLine.contains(value.toLowerCase()),
+          (value) =>
+              value.isNotEmpty && normalizedLine.contains(value.toLowerCase()),
           orElse: () => '',
         );
-    final start = phrase.isEmpty ? -1 : normalizedLine.indexOf(phrase.toLowerCase());
+    final start = phrase.isEmpty
+        ? -1
+        : normalizedLine.indexOf(phrase.toLowerCase());
     if (start < 0) {
       return Text(line, textAlign: TextAlign.center, style: base);
     }

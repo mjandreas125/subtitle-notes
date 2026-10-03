@@ -379,5 +379,77 @@
   },
   "optPickHelp": {
     "message": "Selecione qualquer coisa e uma pequena marca aparece ao lado. Clique nela e a frase é lida, sem segurar teclas."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Grátis"
+  },
+  "optPlanGet": {
+    "message": "Ver Pro"
+  },
+  "optPlanHelp": {
+    "message": "Vinte leituras por dia são gratuitas. As palavras continuam a ser salvas depois disso - o sentido vem então do dicionário e não de uma leitura da linha inteira."
+  },
+  "optPlanOnHelp": {
+    "message": "Sem limite diário. Cada palavra recebe a leitura atenta, por mais que você salve em um dia."
+  },
+  "optKeyHelp": {
+    "message": "Uma chave sua levanta o teto. Ela é cifrada no servidor assim que chega e nunca mais é mostrada - nem aqui nem em qualquer outro lugar."
+  },
+  "optKeySave": {
+    "message": "Salvar a chave"
+  },
+  "optKeyReplace": {
+    "message": "Substituir a chave"
+  },
+  "optKeyDrop": {
+    "message": "Remover a chave"
+  },
+  "optWorking": {
+    "message": "Um momento…"
+  },
+  "optTranslationTitle": { "message": "Tradução rápida e cuidadosa" },
+  "optTranslationHelp": { "message": "Mantenha Alt pressionado ao selecionar para uma tradução rápida. Ctrl sempre inicia uma tradução cuidadosa com contexto." },
+  "optSelectionTitle": { "message": "Depois de selecionar texto" }, "optSelectionHelp": { "message": "Escolha o que uma seleção normal com o mouse faz. Ctrl é sempre cuidadoso; Alt é sempre rápido." },
+  "optSelectionButton": { "message": "Mostrar botão" }, "optSelectionQuick": { "message": "Rápida" }, "optSelectionCareful": { "message": "Cuidadosa" },
+  "optSelectionAutoSave": { "message": "Salvar seleções normais automaticamente" }, "optSelectionAutoSaveHelp": { "message": "Quando ativado, o texto selecionado também é salvo na sua biblioteca." },
+  "optSelectionSideTitle": { "message": "Junto à seleção" }, "optSelectionSideHelp": { "message": "Escolha se o cartão aparece acima ou abaixo do texto selecionado. Automático evita a borda da tela." },
+  "optSelectionSideAuto": { "message": "Automático" }, "optSelectionSideAbove": { "message": "Acima" }, "optSelectionSideBelow": { "message": "Abaixo" },
+  "optLinkTitle": {
+    "message": "Conectar um celular"
+  },
+  "optLinkHelp": {
+    "message": "No celular, toque em “Já fez login em outro lugar? Use um código” e digite aqui o código exibido."
+  },
+  "optLinkButton": {
+    "message": "Conectar"
+  },
+  "optLinkShort": {
+    "message": "Digite o código completo do celular."
+  },
+  "optLinkDone": {
+    "message": "Pronto. O celular entrou na sua conta."
+  },
+  "optLinkExpired": {
+    "message": "Este código expirou ou já foi usado. Peça um novo no celular."
+  },
+  "optLinkFailed": {
+    "message": "Não foi possível conectar. Confira o código e tente de novo."
+  },
+  "optLangAsk": {
+    "message": "As novas fichas devem ser explicadas neste idioma? Escolha outro acima ou confirme este."
+  },
+  "optLangConfirm": {
+    "message": "Confirmar"
+  },
+  "optDevicesNote": {
+    "message": "Uma conta gratuita pode ficar conectada em dois dispositivos ao mesmo tempo; o Pro, em quantos quiser."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Esta conta já está conectada em dois dispositivos, o máximo de uma conta gratuita. Desconectar o que está há mais tempo sem uso e conectar este?"
+  },
+  "optButtonModeTitle": { "message": "Ao tocar no botão da seleção" },
+  "optButtonModeHelp": { "message": "Cuidadosa espera a tradução com contexto; Rápida mostra uma resposta breve. Salvar automaticamente ainda usa uma leitura Smart." }
 }

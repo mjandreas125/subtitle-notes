@@ -171,7 +171,8 @@ Sinu sõnad on sinu omad. Konto kustutamine kustutab need serverist jäädavalt.
 | Contains ads | Нет |
 | In-app purchases | Нет (оплата на сайте, не в приложении) |
 | Target audience | 13+ |
-| Data safety | Собирается: адрес почты и имя из Google-входа (аккаунт), сохранённые слова и фразы (функциональность). Передаётся по шифрованному каналу. Удаляется по запросу — в приложении есть кнопка удаления аккаунта. |
+| Data safety | Собирается: адрес почты и имя из Google-входа (аккаунт); App activity → Other user-generated content (выделенный текст, строка-контекст, перевод, сохранённые слова); App activity → Installed apps (название приложения-источника у сохранённого слова). Не «передаётся»: переводчики обрабатывают текст по нашему поручению. Шифрованный канал — да. Удаление по запросу — да, в приложении есть удаление аккаунта. Должно совпадать с декларацией AccessibilityServices ниже. |
+| Sensitive permissions → AccessibilityServices | Цель: только App functionality. Личные/чувствительные данные — Да. Типы: Other user-generated content + Installed apps. Collected — да, Shared — нет, ephemeral — нет, optional — да. `isAccessibilityTool=false` (не инструмент для людей с инвалидностью) — так и должно быть. Видео: экран «Why screen access is needed» целиком → «I agree» → включение в Спец. возможностях → функция в YouTube; ставить APK через adb, чтобы не было шага с «ограниченными настройками». Текст согласия = privacy (обновлены 02.10.2026: слова идут с телефона в Google Translate и на сервер; верхний край в портрете; проверка открытого приложения только на телефоне). |
 
 Графика уже лежит рядом: `icon-512.png`, `feature-1024x500.png`
 (и `-en`), `screenshot-1..5.png`.

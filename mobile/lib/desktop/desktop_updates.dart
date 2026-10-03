@@ -70,13 +70,15 @@ class DesktopUpdates {
         throw HttpException('The update download was not available.');
       }
       final folder = await Directory.systemTemp.createTemp('subtitle-notes-');
-      final file = File('${folder.path}${Platform.pathSeparator}SubtitleNotesSetup-${release.version}.exe');
-      await response.stream.pipe(file.openWrite());
-      await Process.start(
-        file.path,
-        const ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/CLOSEAPPLICATIONS'],
-        mode: ProcessStartMode.detached,
+      final file = File(
+        '${folder.path}${Platform.pathSeparator}SubtitleNotesSetup-${release.version}.exe',
       );
+      await response.stream.pipe(file.openWrite());
+      await Process.start(file.path, const [
+        '/VERYSILENT',
+        '/SUPPRESSMSGBOXES',
+        '/CLOSEAPPLICATIONS',
+      ], mode: ProcessStartMode.detached);
       // Let the installer process claim the executable before this window
       // closes.  Inno then updates the library, helper and extension together.
       await Future<void>.delayed(const Duration(milliseconds: 450));
@@ -88,7 +90,9 @@ class DesktopUpdates {
 
   static String? _version(String raw) {
     final match = RegExp(r'(\d+)\.(\d+)\.(\d+)').firstMatch(raw);
-    return match == null ? null : '${match.group(1)}.${match.group(2)}.${match.group(3)}';
+    return match == null
+        ? null
+        : '${match.group(1)}.${match.group(2)}.${match.group(3)}';
   }
 
   static bool _isNewer(String candidate, String current) {

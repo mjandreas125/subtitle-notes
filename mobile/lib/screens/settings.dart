@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../design/components.dart';
 import '../design/tokens.dart';
+import 'plan.dart';
 import 'tour.dart';
+import 'phone_tour.dart';
 import '../i18n.dart';
+import 'phone_setup.dart';
 import 'scan_code.dart';
 
 /// Profile, study totals and every preference in one scroll. Sign-out sits
@@ -41,18 +45,64 @@ class SettingsTab extends StatefulWidget {
   State<SettingsTab> createState() => _SettingsTabState();
 }
 
-class _SettingsTabState extends State<SettingsTab> {
-  bool _wallpaperBusy = false;
+class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
   bool _widgetBusy = false;
+  bool? _tapEnabled;
+  bool _batteryOk = true;
+  bool _mediaOk = true;
+  int _devicesVersion = 0;
   bool _deleteBusy = false;
   bool _languageBusy = false;
   bool _keyBusy = false;
+  bool _cardLanguagesOpen = false;
+  bool _interfaceLanguagesOpen = false;
   Usage? _usage;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadUsage();
+    _checkTapService();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// The switch lives in the phone's settings, so coming back from there is
+  /// the moment to look again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkTapService();
+  }
+
+  Future<void> _checkTapService() async {
+    final enabled = await NativeBridge.tapServiceEnabled();
+    final battery = await NativeBridge.batteryExempt();
+    final media = await NativeBridge.mediaAccess();
+    if (mounted) {
+      setState(() {
+        _tapEnabled = enabled;
+        _batteryOk = battery;
+        _mediaOk = media;
+      });
+    }
+  }
+
+  Future<void> _enableTapService() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PhoneSetupPage(
+          settings: widget.settings,
+          onSettingsChanged: widget.onSettingsChanged,
+        ),
+      ),
+    );
+    if (mounted) _checkTapService();
   }
 
   /// Quiet on failure. A phone out of signal should show the plan it last
@@ -67,11 +117,9 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _askForKey() async {
-    final chosen = await showDialog<_KeyEntry>(
-      context: context,
-      builder: (_) => _KeyDialog(
-        provider: widget.profile?.ownKeyProvider ?? 'openai',
-      ),
+    final chosen = await askForKey(
+      context,
+      provider: widget.profile?.ownKeyProvider ?? 'openai',
     );
     if (chosen == null || !mounted) return;
     setState(() => _keyBusy = true);
@@ -104,6 +152,18 @@ class _SettingsTabState extends State<SettingsTab> {
   void _apply(AppSettings value) => widget.onSettingsChanged(value);
 
   Future<void> _setShareFeed(bool value) async {
+    if (value && widget.profile?.shareFeed != true) {
+      final accepted = await _acceptCommunityRules();
+      if (!accepted || !mounted) return;
+      try {
+        widget.onProfileChanged(
+          await widget.api.updateProfile(shareFeed: true, acceptUgcTerms: true),
+        );
+      } on ApiException catch (error) {
+        _toast(error.message, error: true);
+      }
+      return;
+    }
     try {
       widget.onProfileChanged(await widget.api.updateProfile(shareFeed: value));
     } on ApiException catch (error) {
@@ -111,17 +171,25 @@ class _SettingsTabState extends State<SettingsTab> {
     }
   }
 
+  Future<bool> _acceptCommunityRules() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => const _CommunityRulesDialog(),
+      ) ??
+      false;
+
   Future<void> _setLanguage(String code) async {
     if (code == (widget.profile?.language ?? 'ru')) return;
     setState(() => _languageBusy = true);
     // Read before the request: the failure message is needed after it, and by
     // then this screen may already be gone.
     final offline = context.t('No connection - the language was not changed.');
+    final done = context.tf(r'New words will be explained in $language.', {
+      r'$language': cardLanguages[code] ?? code,
+    });
     try {
-      widget.onProfileChanged(
-        await widget.api.updateProfile(language: code),
-      );
-      _toast('New words will be explained in ${cardLanguages[code]}.');
+      widget.onProfileChanged(await widget.api.updateProfile(language: code));
+      _toast(done);
     } on ApiException catch (error) {
       _toast(error.message, error: true);
     } catch (_) {
@@ -149,22 +217,6 @@ class _SettingsTabState extends State<SettingsTab> {
     }
   }
 
-  Future<void> _setWallpaper() async {
-    if (widget.cards.isEmpty) {
-      _toast('Save a word first.', error: true);
-      return;
-    }
-    setState(() => _wallpaperBusy = true);
-    try {
-      await NativeBridge.setLockWallpaper(widget.cards.first);
-      _toast('Lock screen updated with your latest word.');
-    } on PlatformException catch (error) {
-      _toast(error.message ?? 'Could not change the lock screen.', error: true);
-    } finally {
-      if (mounted) setState(() => _wallpaperBusy = false);
-    }
-  }
-
   void _toast(String message, {bool error = false}) {
     if (!mounted) return;
     final c = context.c;
@@ -174,7 +226,7 @@ class _SettingsTabState extends State<SettingsTab> {
         SnackBar(
           backgroundColor: error ? c.red : c.green,
           content: Text(
-            message,
+            context.t(message),
             style: font(
               size: 15,
               weight: 700,
@@ -186,12 +238,87 @@ class _SettingsTabState extends State<SettingsTab> {
       );
   }
 
+  static const _browserStore =
+      'https://chromewebstore.google.com/detail/subtitle-notes/lkajlfbpeinegffgmmmiemknkhbklmca';
+  static const _windowsDownload =
+      'https://github.com/mjandreas125/subtitle-notes/releases/latest/download/SubtitleNotesSetup-1.9.2.exe';
+
+  Future<void> _openLink(String address) async {
+    final opened = await launchUrl(
+      Uri.parse(address),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) _toast('Could not open the link.', error: true);
+  }
+
+  Future<void> _copyLink(String address) async {
+    await Clipboard.setData(ClipboardData(text: address));
+    if (mounted) _toast('Link copied.');
+  }
+
+  Widget _downloadRow({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String address,
+  }) {
+    final c = context.c;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.md),
+      decoration: BoxDecoration(
+        color: c.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: c.line),
+      ),
+      child: Row(
+        children: [
+          IconTile(icon: icon, color: c.onBlue, background: c.blue, size: 40),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.t(title),
+                  style: font(size: 14.5, weight: 800, color: c.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  context.t(subtitle),
+                  style: font(
+                    size: 12.5,
+                    weight: 600,
+                    color: c.ink3,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: context.t('Copy link'),
+            onPressed: () => _copyLink(address),
+            icon: Icon(Icons.content_copy_rounded, size: 20, color: c.ink2),
+          ),
+          IconButton(
+            tooltip: context.t('Open link'),
+            onPressed: () => _openLink(address),
+            icon: Icon(Icons.open_in_new_rounded, size: 20, color: c.blue),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmSignOut() async {
     final confirmed = await confirmDestructive(
       context,
       icon: Icons.logout_rounded,
       title: context.t('Sign out on this phone?'),
-      message: context.t('Your words stay in the cloud. Signing back in restores them.'),
+      message: context.t(
+        'Your words stay in the cloud. Signing back in restores them.',
+      ),
       confirmLabel: context.t('Sign out'),
       cancelLabel: context.t('Stay signed in'),
     );
@@ -244,7 +371,7 @@ class _SettingsTabState extends State<SettingsTab> {
     final provider = profile?.ownKeyProvider;
     final onOwnKey = provider != null && provider.isNotEmpty;
     final pro = profile?.isPro ?? usage?.plan == 'pro';
-    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 25;
+    final perDay = usage?.perDay ?? profile?.smartPerDay ?? 20;
     final spent = usage?.smart ?? 0;
 
     return _Section(
@@ -256,9 +383,7 @@ class _SettingsTabState extends State<SettingsTab> {
           children: [
             Pill(
               label: pro ? 'Pro' : context.t('Free'),
-              icon: pro
-                  ? Icons.workspace_premium_rounded
-                  : Icons.eco_outlined,
+              icon: pro ? Icons.workspace_premium_rounded : Icons.eco_outlined,
               color: pro ? c.onAmber : c.ink2,
               background: pro ? c.amber : null,
               dense: true,
@@ -277,10 +402,16 @@ class _SettingsTabState extends State<SettingsTab> {
         const SizedBox(height: AppSpace.md),
         Text(
           pro
-              ? context.t('No daily ceiling, and the slower, closer reading whenever a line needs it.')
+              ? context.t(
+                  'No daily limit. Every word gets the careful reading, however many you save in a day.',
+                )
               : onOwnKey
-              ? context.t('You are reading on your own key, so nothing here is counted.')
-              : context.t('Twenty-five readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.'),
+              ? context.t(
+                  'You are reading on your own key, so nothing here is counted.',
+                )
+              : context.t(
+                  'Twenty readings a day are free. Words still save after that - the meaning comes from the dictionary instead of a reading of the whole line.',
+                ),
           style: font(size: 14, weight: 600, color: c.ink2, height: 1.5),
         ),
         if (!pro && !onOwnKey && usage != null) ...[
@@ -304,8 +435,10 @@ class _SettingsTabState extends State<SettingsTab> {
         const SizedBox(height: 4),
         Text(
           onOwnKey
-              ? '${_providerName(provider)} · ${profile?.ownKeyHint ?? ''}'
-              : context.t('A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.'),
+              ? '${providerName(provider)} · ${profile?.ownKeyHint ?? ''}'
+              : context.t(
+                  'A key of your own lifts the ceiling. It is sealed on the server the moment it arrives and is never shown again - not here, not anywhere.',
+                ),
           style: font(size: 13, weight: 600, color: c.ink2, height: 1.5),
         ),
         const SizedBox(height: AppSpace.md),
@@ -336,432 +469,1060 @@ class _SettingsTabState extends State<SettingsTab> {
       '${value.day.toString().padLeft(2, '0')}.'
       '${value.month.toString().padLeft(2, '0')}.${value.year}';
 
-  static String _providerName(String id) => const {
-    'openai': 'OpenAI',
-    'anthropic': 'Anthropic',
-    'gemini': 'Google Gemini',
-    'openrouter': 'OpenRouter',
-  }[id] ?? id;
+  /// Everything about the edge reader, in the order a person meets it: is
+  /// it on, what the hold does, how the answer reads, what is kept.
+  List<Widget> _playerPage(BuildContext context) {
+    final c = context.c;
+    final settings = widget.settings;
+    final android = Theme.of(context).platform == TargetPlatform.android;
+    final on = _tapEnabled == true && settings.tapDisclosureAcceptedV3;
+    final note = font(size: 13.5, weight: 600, color: c.ink2, height: 1.3);
+    final label = font(size: 14, weight: 800, color: c.ink);
+    return [
+      if (android)
+        _Section(
+          title: context.t('Translate in any player'),
+          icon: Icons.touch_app_rounded,
+          color: c.purple,
+          description: context.t(
+            'While a video plays in landscape, hold the left edge of the screen: the frame stops. Run another finger over the subtitle to see its translation. Let go and the video carries on.',
+          ),
+          children: [
+            if (on)
+              Row(
+                children: [
+                  Icon(Icons.check_circle_rounded, size: 20, color: c.green),
+                  const SizedBox(width: AppSpace.sm),
+                  Expanded(
+                    child: Text(
+                      context.t(
+                        'On. Works in YouTube, VLC, browsers and most players; not in Netflix and other apps that block screenshots.',
+                      ),
+                      style: note.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            if (on && !_mediaOk) ...[
+              const SizedBox(height: AppSpace.lg),
+              Text(
+                context.t(
+                  'Silent pause and rewind need notification access. Subtitle Notes does not read or store your notifications.',
+                ),
+                style: note.copyWith(color: c.red, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              PushButton(
+                label: context.t('Allow playback control'),
+                icon: Icons.play_circle_outline_rounded,
+                tone: PushTone.blue,
+                onPressed: _enableTapService,
+              ),
+            ],
+            if (on && !_batteryOk) ...[
+              const SizedBox(height: AppSpace.lg),
+              Text(
+                context.t(
+                  'Your phone puts apps to sleep in the background, and then the edge stops working. Allow Subtitle Notes to keep running.',
+                ),
+                style: note.copyWith(color: c.red, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              PushButton(
+                label: context.t('Let it run in the background'),
+                icon: Icons.battery_charging_full_rounded,
+                tone: PushTone.amber,
+                onPressed: _enableTapService,
+              ),
+            ],
+            const SizedBox(height: AppSpace.md),
+            if (on)
+              PushButton(
+                label: context.t('Turn off'),
+                icon: Icons.settings_rounded,
+                tone: PushTone.neutral,
+                onPressed: NativeBridge.openTapServiceSettings,
+              )
+            else
+              PushButton(
+                label: context.t('Turn on'),
+                icon: Icons.touch_app_rounded,
+                tone: PushTone.green,
+                onPressed: _enableTapService,
+              ),
+          ],
+        ),
+
+      if (android)
+        _Section(
+          title: context.t('Gesture'),
+          icon: Icons.pan_tool_alt_rounded,
+          color: c.blue,
+          children: [
+            Text(context.t('When you hold the edge'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            _Choice<TapHoldAction>(
+              value: settings.tapHoldAction,
+              onChanged: (value) =>
+                  _apply(settings.copyWith(tapHoldAction: value)),
+              options: const [
+                (TapHoldAction.pick, 'Pick words', Icons.gesture_rounded),
+                (TapHoldAction.line, 'Whole line', Icons.subject_rounded),
+              ],
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.t(
+                settings.tapHoldAction == TapHoldAction.line
+                    ? 'The whole subtitle line is translated as soon as the picture stops. You can still pick words with a second finger.'
+                    : 'Run another finger over the words you want.',
+              ),
+              style: note,
+            ),
+            const SizedBox(height: AppSpace.xl),
+            _Toggle(
+              title: context.t('Top of the screen, in any app'),
+              subtitle: context.t(
+                'Hold the middle of the top edge, by the camera, and pick words in any app held upright. TikTok and YouTube pause by themselves; elsewhere, pause first.',
+              ),
+              value: settings.tapTopZone,
+              onChanged: (value) =>
+                  _apply(settings.copyWith(tapTopZone: value)),
+            ),
+            const SizedBox(height: AppSpace.xl),
+            Text(context.t('Width of the edge'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            _Choice<TapZone>(
+              value: settings.tapZone,
+              onChanged: (value) => _apply(settings.copyWith(tapZone: value)),
+              options: const [
+                (TapZone.narrow, 'Narrow', null),
+                (TapZone.normal, 'Normal', null),
+                (TapZone.wide, 'Wide', null),
+              ],
+            ),
+            const SizedBox(height: AppSpace.xl),
+            Text(context.t('Double tap on the edge rewinds by'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            _Choice<int>(
+              value: settings.rewindSeconds,
+              onChanged: (value) =>
+                  _apply(settings.copyWith(rewindSeconds: value)),
+              options: const [
+                (1, '1 s', null),
+                (2, '2 s', null),
+                (3, '3 s', null),
+                (5, '5 s', null),
+                (10, '10 s', null),
+              ],
+            ),
+          ],
+        ),
+
+      if (android)
+        _Section(
+          title: context.t('Translation'),
+          icon: Icons.translate_rounded,
+          color: c.green,
+          children: [
+            Text(context.t('Translation mode'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            _Choice<TapTranslationMode>(
+              value: settings.tapTranslationMode,
+              onChanged: (value) =>
+                  _apply(settings.copyWith(tapTranslationMode: value)),
+              options: const [
+                (
+                  TapTranslationMode.careful,
+                  'Careful',
+                  Icons.auto_awesome_rounded,
+                ),
+                (TapTranslationMode.fast, 'Fast', Icons.bolt_rounded),
+              ],
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.t(
+                settings.tapTranslationMode == TapTranslationMode.careful
+                    ? 'Careful waits for the whole subtitle and then shows one context-aware translation.'
+                    : 'Fast shows one immediate translation of the selected words.',
+              ),
+              style: note,
+            ),
+            const SizedBox(height: AppSpace.xl),
+            Text(context.t('Translation appearance'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            _Choice<TapTranslationLayout>(
+              value: settings.tapTranslationLayout,
+              onChanged: (value) =>
+                  _apply(settings.copyWith(tapTranslationLayout: value)),
+              options: const [
+                (TapTranslationLayout.card, 'Card', Icons.style_rounded),
+                (
+                  TapTranslationLayout.minimal,
+                  'Minimal',
+                  Icons.short_text_rounded,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.t(
+                settings.tapTranslationLayout == TapTranslationLayout.minimal
+                    ? 'Only the translation is shown.'
+                    : 'Shows the selected text, translation and saving action.',
+              ),
+              style: note,
+            ),
+            const SizedBox(height: AppSpace.xl),
+            Text(context.t('Subtitle size'), style: label),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              context.t(
+                'Caption size is player-specific. In YouTube: Profile > Settings > Captions > Caption size and style. Other players may use Android caption settings; websites set their own.',
+              ),
+              style: note,
+            ),
+            const SizedBox(height: AppSpace.sm),
+            PushButton(
+              label: context.t('Subtitle size'),
+              icon: Icons.closed_caption_rounded,
+              tone: PushTone.neutral,
+              onPressed: NativeBridge.openCaptionSettings,
+            ),
+          ],
+        ),
+
+      _Section(
+        title: context.t('Save selected subtitles'),
+        icon: Icons.bolt_rounded,
+        color: c.amber,
+        description: settings.captureMode == CaptureMode.review
+            ? context.t(
+                'A preview opens first so you can edit the phrase and its source.',
+              )
+            : context.t(
+                'Saved and translated instantly, without an extra tap.',
+              ),
+        children: [
+          _Choice<CaptureMode>(
+            value: settings.captureMode,
+            onChanged: (value) => _apply(settings.copyWith(captureMode: value)),
+            options: const [
+              (CaptureMode.review, 'Review', Icons.edit_note_rounded),
+              (CaptureMode.saveImmediately, 'Save now', Icons.bolt_rounded),
+            ],
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// The language words are explained in, and the language of the app itself.
+  List<Widget> _languagesPage(BuildContext context) {
+    final c = context.c;
+    final settings = widget.settings;
+    return [
+      _Section(
+        title: context.t('Language of the cards'),
+        icon: Icons.translate_rounded,
+        color: c.blue,
+        description: context.t(
+          'New words are explained in this language. Ones already saved keep the language they were written in.',
+        ),
+        children: [
+          _LanguageDisclosure(
+            label: cardLanguages[widget.profile?.language ?? 'ru'] ?? 'Russian',
+            expanded: _cardLanguagesOpen,
+            onToggle: () =>
+                setState(() => _cardLanguagesOpen = !_cardLanguagesOpen),
+            child: _LanguagePicker(
+              value: widget.profile?.language ?? 'ru',
+              busy: _languageBusy,
+              onChanged: (code) {
+                setState(() => _cardLanguagesOpen = false);
+                _setLanguage(code);
+              },
+            ),
+          ),
+        ],
+      ),
+
+      _Section(
+        title: context.t('Interface language'),
+        icon: Icons.language_rounded,
+        color: c.green,
+        description: context.t(
+          'Follow your phone, or choose the language Subtitle Notes uses.',
+        ),
+        children: [
+          _LanguageDisclosure(
+            label: settings.interfaceLanguage == 'auto'
+                ? context.t(interfaceLanguages['auto']!)
+                : interfaceLanguages[settings.interfaceLanguage] ??
+                      settings.interfaceLanguage,
+            expanded: _interfaceLanguagesOpen,
+            onToggle: () => setState(
+              () => _interfaceLanguagesOpen = !_interfaceLanguagesOpen,
+            ),
+            child: _InterfaceLanguagePicker(
+              value: settings.interfaceLanguage,
+              onChanged: (value) {
+                setState(() => _interfaceLanguagesOpen = false);
+                _apply(settings.copyWith(interfaceLanguage: value));
+              },
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// How the app and the library look.
+  List<Widget> _appearancePage(BuildContext context) {
+    final c = context.c;
+    final settings = widget.settings;
+    return [
+      _Section(
+        title: context.t('Interface'),
+        icon: Icons.tune_rounded,
+        color: c.green,
+        description:
+            'Keep only the words, or open up practice and friends too.',
+        children: [
+          _Toggle(
+            title: context.t('Simple interface'),
+            subtitle: context.t(
+              'Just your words and a search box. Hides practice, friends and the achievement panel.',
+            ),
+            value: settings.simpleMode,
+            onChanged: (value) => _apply(settings.copyWith(simpleMode: value)),
+          ),
+        ],
+      ),
+
+      _Section(
+        title: context.t('Appearance'),
+        icon: Icons.palette_rounded,
+        color: c.purple,
+        children: [
+          _Choice<ThemeMode>(
+            value: settings.themeMode,
+            onChanged: (value) => _apply(settings.copyWith(themeMode: value)),
+            options: const [
+              (ThemeMode.system, 'Auto', Icons.brightness_auto_rounded),
+              (ThemeMode.light, 'Light', Icons.light_mode_rounded),
+              (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded),
+            ],
+          ),
+        ],
+      ),
+
+      _Section(
+        title: context.t('Library'),
+        icon: Icons.style_rounded,
+        color: c.blue,
+        children: [
+          _Choice<LibraryLayout>(
+            value: settings.libraryLayout,
+            onChanged: (value) =>
+                _apply(settings.copyWith(libraryLayout: value)),
+            options: const [
+              (LibraryLayout.list, 'List', Icons.view_agenda_rounded),
+              (LibraryLayout.grid, 'Cards', Icons.grid_view_rounded),
+            ],
+          ),
+          const SizedBox(height: AppSpace.lg),
+          _Toggle(
+            title: context.t('Show the original line'),
+            subtitle: context.t('Keeps the scene around each meaning.'),
+            value: settings.showOriginal,
+            onChanged: (value) =>
+                _apply(settings.copyWith(showOriginal: value)),
+          ),
+          const SizedBox(height: AppSpace.md),
+          _Toggle(
+            title: context.t('Compact cards'),
+            subtitle: context.t('Fit more words on one screen.'),
+            value: settings.compactCards,
+            onChanged: (value) =>
+                _apply(settings.copyWith(compactCards: value)),
+          ),
+          const SizedBox(height: AppSpace.md),
+          _Toggle(
+            title: context.t('Ask before deleting'),
+            subtitle: context.t(
+              'When off, swiping a card left deletes it straight away.',
+            ),
+            value: settings.confirmDelete,
+            onChanged: (value) =>
+                _apply(settings.copyWith(confirmDelete: value)),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// The plan, friends, the other devices, and leaving.
+  List<Widget> _accountPage(BuildContext context) {
+    final c = context.c;
+    return [
+      _proSection(context),
+
+      if (widget.profile?.socialAvailable == true)
+        _Section(
+          title: context.t('Friends'),
+          icon: Icons.people_alt_rounded,
+          color: c.purple,
+          description: widget.profile?.nickname == null
+              ? 'Pick a nickname so friends can find you.'
+              : 'Friends find you as @${widget.profile!.nickname}.',
+          children: [
+            PushButton(
+              label: widget.profile?.nickname == null
+                  ? 'Pick a nickname'
+                  : 'Change nickname',
+              icon: Icons.alternate_email_rounded,
+              tone: PushTone.neutral,
+              onPressed: widget.onEditNickname,
+            ),
+            const SizedBox(height: AppSpace.lg),
+            _Toggle(
+              title: context.t('Show my words to friends'),
+              subtitle: context.t(
+                'Off keeps your library private; you can still see theirs.',
+              ),
+              value: widget.profile?.shareFeed ?? false,
+              onChanged: _setShareFeed,
+            ),
+          ],
+        )
+      else if (widget.profile?.childMode == true)
+        _Section(
+          title: 'Private learning mode',
+          icon: Icons.shield_outlined,
+          color: c.blue,
+          description:
+              'Your words, practice and progress stay private. Friends and shared words unlock automatically when you are old enough.',
+          children: [
+            Text(
+              widget.profile?.socialUnlockAt == null
+                  ? ''
+                  : 'Social features unlock on ${_day(widget.profile!.socialUnlockAt!)}.',
+              style: AppText.bodySoft(c.ink2),
+            ),
+          ],
+        ),
+
+      _Section(
+        title: context.t('Connected devices'),
+        icon: Icons.devices_rounded,
+        color: c.blue,
+        description: context.t(
+          'The computer and the browser can sign in with the same Google account themselves. Approving a code here is the other way in: scan or type the eight characters they show.',
+        ),
+        children: [
+          PushButton(
+            label: context.t('Connect a device'),
+            icon: Icons.add_link_rounded,
+            tone: PushTone.neutral,
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PairDevicePage(api: widget.api),
+                ),
+              );
+              if (mounted) setState(() => _devicesVersion++);
+            },
+          ),
+          const SizedBox(height: AppSpace.lg),
+          _DeviceListView(key: ValueKey(_devicesVersion), api: widget.api),
+        ],
+      ),
+
+      _Section(
+        title: 'Use Subtitle Notes elsewhere',
+        icon: Icons.devices_other_rounded,
+        color: c.blue,
+        description:
+            'Open the installer now, or copy a link to send to yourself and finish on another device.',
+        children: [
+          _downloadRow(
+            context: context,
+            icon: Icons.language_rounded,
+            title: 'In the browser',
+            subtitle: 'Chrome extension for selecting subtitles and web text.',
+            address: _browserStore,
+          ),
+          const SizedBox(height: AppSpace.md),
+          _downloadRow(
+            context: context,
+            icon: Icons.desktop_windows_rounded,
+            title: 'On a computer',
+            subtitle:
+                'Windows companion for VLC and selected text in desktop apps.',
+            address: _windowsDownload,
+          ),
+        ],
+      ),
+
+      const SizedBox(height: AppSpace.sm),
+      PushButton(
+        label: context.t('Sign out on this phone'),
+        icon: Icons.logout_rounded,
+        tone: PushTone.ghost,
+        onPressed: _confirmSignOut,
+      ),
+      const SizedBox(height: AppSpace.sm),
+      PushButton(
+        label: context.t('Delete account'),
+        icon: Icons.delete_forever_rounded,
+        tone: PushTone.red,
+        loading: _deleteBusy,
+        onPressed: _confirmDeleteAccount,
+      ),
+      const SizedBox(height: AppSpace.sm),
+      Text(
+        context.t(
+          'Deleting erases your words from the server. Signing out leaves them there.',
+        ),
+        style: font(size: 13, weight: 600, color: c.ink2, height: 1.4),
+      ),
+    ];
+  }
+
+  /// Progress, the tour again, and the home-screen widget.
+  List<Widget> _morePage(BuildContext context) {
+    final c = context.c;
+    final stats = widget.stats;
+    return [
+      _Section(
+        title: context.t('Achievements'),
+        icon: Icons.emoji_events_rounded,
+        color: c.amber,
+        description: context.t(
+          'Nothing here expires. Every level is a running total of what you have already saved.',
+        ),
+        children: [
+          for (var index = 0; index < stats.achievements.length; index++) ...[
+            if (index > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.lg),
+                child: Divider(color: c.line, height: 1.5, thickness: 1.5),
+              ),
+            AchievementRow(achievement: stats.achievements[index]),
+          ],
+        ],
+      ),
+
+      _Section(
+        title: context.t('How it works'),
+        icon: Icons.auto_stories_rounded,
+        color: c.amber,
+        description: context.t(
+          'The four screens shown the first time, in case you went past them.',
+        ),
+        children: [
+          PushButton(
+            label: context.t('Show again'),
+            icon: Icons.play_arrow_rounded,
+            tone: PushTone.neutral,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    Theme.of(context).platform == TargetPlatform.android
+                    ? PhoneTourPage(onDone: () => Navigator.pop(context))
+                    : TourPage(onDone: () => Navigator.pop(context)),
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      _Section(
+        title: context.t('Home-screen widget'),
+        icon: Icons.widgets_rounded,
+        color: c.green,
+        description:
+            'A card on your home screen that rotates through your saved words. Tap it to open the full explanation.',
+        children: [
+          PushButton(
+            label: context.t('Add to home screen'),
+            icon: Icons.add_to_home_screen_rounded,
+            tone: PushTone.neutral,
+            loading: _widgetBusy,
+            onPressed: _pinWidget,
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// The first screen: who you are, how far you have come, and five doors.
+  /// Each door names what is behind it and what it is set to now, so most
+  /// visits end here without opening anything.
+  List<Widget> _home(BuildContext context) {
+    final c = context.c;
+    final settings = widget.settings;
+    final stats = widget.stats;
+    final level = stats.level;
+    final email = widget.session.email;
+    final initial = email.isEmpty ? '?' : email.characters.first.toUpperCase();
+    final android = Theme.of(context).platform == TargetPlatform.android;
+    final tapOn = _tapEnabled == true && settings.tapDisclosureAcceptedV3;
+    final pro = widget.profile?.isPro ?? _usage?.plan == 'pro';
+    final themeLabel = switch (settings.themeMode) {
+      ThemeMode.light => 'Light',
+      ThemeMode.dark => 'Dark',
+      ThemeMode.system => 'Auto',
+    };
+    return [
+      AppCard(
+        raised: true,
+        padding: const EdgeInsets.all(AppSpace.lg),
+        child: Row(
+          children: [
+            Container(
+              height: 54,
+              width: 54,
+              decoration: BoxDecoration(
+                color: c.greenWash,
+                borderRadius: BorderRadius.circular(AppRadius.button),
+                border: Border.all(
+                  color: c.green.withValues(alpha: .35),
+                  width: 1.5,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initial,
+                style: font(size: 24, weight: 900, color: c.green, height: 1),
+              ),
+            ),
+            const SizedBox(width: AppSpace.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.profile?.nickname ??
+                        (email.isEmpty ? 'Signed in' : email.split('@').first),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.word(c.ink),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.profile?.nickname == null
+                        ? email
+                        : '${widget.profile!.friendCount} friends · '
+                              '${widget.profile!.followerCount} added you',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption(c.ink3),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  // The level, and how far into it. One line, no
+                  // announcement, nothing that asks to be kept up:
+                  // it is here when somebody looks and silent when
+                  // they do not.
+                  Row(
+                    children: [
+                      Text(
+                        '${context.t('Level')} ${level.number}',
+                        style: font(size: 12.5, weight: 800, color: c.green),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${level.into} / ${level.span}',
+                        style: font(size: 12, weight: 700, color: c.ink3),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  ProgressTrack(value: level.progress, height: 6),
+                ],
+              ),
+            ),
+            Squish(
+              onTap: widget.onEditNickname,
+              semanticLabel: context.t('Change your nickname'),
+              child: SizedBox(
+                height: 44,
+                width: 44,
+                child: Icon(Icons.edit_rounded, size: 19, color: c.ink3),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.md),
+      Row(
+        children: [
+          Expanded(
+            child: _Metric(
+              value: '${stats.total}',
+              label: context.t('in library'),
+              color: c.green,
+            ),
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: _Metric(
+              value: '${stats.learned}',
+              label: context.t('learned'),
+              color: c.amber,
+            ),
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: _Metric(
+              value: '${stats.sources}',
+              label: context.t('sources'),
+              color: c.purple,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpace.xl),
+      AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            if (android) ...[
+              _MenuRow(
+                icon: Icons.touch_app_rounded,
+                color: c.purple,
+                title: context.t('Translate in any player'),
+                summary: tapOn
+                    ? [
+                        context.t('On'),
+                        context.t(
+                          settings.tapTranslationMode ==
+                                  TapTranslationMode.careful
+                              ? 'Careful'
+                              : 'Fast',
+                        ),
+                        context.t(
+                          settings.tapHoldAction == TapHoldAction.line
+                              ? 'Whole line'
+                              : 'Pick words',
+                        ),
+                      ].join(' · ')
+                    : context.t('Not set up'),
+                attention: !tapOn || !_mediaOk,
+                onTap: () => _open(_Page.player),
+              ),
+              const _MenuDivider(),
+            ],
+            _MenuRow(
+              icon: Icons.translate_rounded,
+              color: c.blue,
+              title: context.t('Languages'),
+              summary: [
+                cardLanguages[widget.profile?.language ?? 'ru'] ?? 'Russian',
+                settings.interfaceLanguage == 'auto'
+                    ? context.t(interfaceLanguages['auto']!)
+                    : interfaceLanguages[settings.interfaceLanguage] ??
+                          settings.interfaceLanguage,
+              ].join(' · '),
+              onTap: () => _open(_Page.languages),
+            ),
+            const _MenuDivider(),
+            _MenuRow(
+              icon: Icons.palette_rounded,
+              color: c.green,
+              title: context.t('Appearance and library'),
+              summary: [
+                context.t(themeLabel),
+                context.t(
+                  settings.libraryLayout == LibraryLayout.grid
+                      ? 'Cards'
+                      : 'List',
+                ),
+                if (settings.simpleMode) context.t('Simple interface'),
+              ].join(' · '),
+              onTap: () => _open(_Page.appearance),
+            ),
+            const _MenuDivider(),
+            _MenuRow(
+              icon: Icons.manage_accounts_rounded,
+              color: pro ? c.amber : c.blue,
+              title: context.t('Account and devices'),
+              summary: [
+                pro ? 'Pro' : context.t('Free'),
+                context.t('Connected devices'),
+              ].join(' · '),
+              onTap: () => _open(_Page.account),
+            ),
+            const _MenuDivider(),
+            _MenuRow(
+              icon: Icons.more_horiz_rounded,
+              color: c.amber,
+              title: context.t('More'),
+              summary: [
+                context.t('Achievements'),
+                context.t('How it works'),
+                context.t('Home-screen widget'),
+              ].join(' · '),
+              onTap: () => _open(_Page.more),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  _Page? _page;
+  final _scroll = ScrollController();
+  double _homeOffset = 0;
+
+  void _open(_Page page) {
+    if (_scroll.hasClients) _homeOffset = _scroll.offset;
+    setState(() => _page = page);
+    // A section starts at its top.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
+  void _back() {
+    setState(() => _page = null);
+    // Back on the list, where it was left.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.jumpTo(_homeOffset.clamp(0, _scroll.position.maxScrollExtent));
+      }
+    });
+  }
+
+  String _pageTitle(BuildContext context, _Page page) => switch (page) {
+    _Page.player => context.t('Translate in any player'),
+    _Page.languages => context.t('Languages'),
+    _Page.appearance => context.t('Appearance and library'),
+    _Page.account => context.t('Account and devices'),
+    _Page.more => context.t('More'),
+  };
+
+  List<Widget> _pageChildren(BuildContext context, _Page page) =>
+      switch (page) {
+        _Page.player => _playerPage(context),
+        _Page.languages => _languagesPage(context),
+        _Page.appearance => _appearancePage(context),
+        _Page.account => _accountPage(context),
+        _Page.more => _morePage(context),
+      };
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final settings = widget.settings;
-    final stats = widget.stats;
-    final email = widget.session.email;
-    final initial = email.isEmpty ? '?' : email.characters.first.toUpperCase();
+    final page = _page;
 
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.gutter,
-            AppSpace.md,
-            AppSpace.gutter,
-            AppSpace.md,
+    return PopScope(
+      // Android's back returns from a section to the list first.
+      canPop: page == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _page != null) _back();
+      },
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              page == null ? AppSpace.gutter : AppSpace.xs,
+              AppSpace.md,
+              AppSpace.gutter,
+              AppSpace.md,
+            ),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border(bottom: BorderSide(color: c.line, width: 1.5)),
+            ),
+            child: Row(
+              children: [
+                if (page == null)
+                  IconTile(
+                    icon: Icons.person_rounded,
+                    color: c.onBlue,
+                    background: c.blue,
+                    size: 36,
+                  )
+                else
+                  IconButton(
+                    tooltip: context.t('Back'),
+                    onPressed: _back,
+                    icon: Icon(Icons.arrow_back_rounded, color: c.ink),
+                  ),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Text(
+                    page == null ? context.t('You') : _pageTitle(context, page),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    // Section names are longer than "You"; a step smaller
+                    // keeps "Translate in any player" whole in most languages.
+                    style: page == null
+                        ? AppText.heading(c.ink)
+                        : AppText.word(c.ink),
+                  ),
+                ),
+              ],
+            ),
           ),
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border(bottom: BorderSide(color: c.line, width: 1.5)),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: AppMotion.quick,
+              switchInCurve: AppMotion.enter,
+              switchOutCurve: AppMotion.leave,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: Offset(page == null ? -.04 : .04, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: ListView(
+                key: ValueKey(page),
+                controller: _scroll,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.gutter,
+                  AppSpace.lg,
+                  AppSpace.gutter,
+                  AppSpace.h1,
+                ),
+                children: page == null
+                    ? _home(context)
+                    : _pageChildren(context, page),
+              ),
+            ),
           ),
-          child: Row(
-            children: [
-              IconTile(
-                icon: Icons.person_rounded,
-                color: c.onBlue,
-                background: c.blue,
-                size: 36,
-              ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Text(context.t('You'), style: AppText.heading(c.ink)),
-              ),
-            ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CommunityRulesDialog extends StatelessWidget {
+  const _CommunityRulesDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return AlertDialog(
+      backgroundColor: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.panelR),
+      titlePadding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.lg,
+        AppSpace.lg,
+        0,
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.md,
+        AppSpace.lg,
+        0,
+      ),
+      title: Row(
+        children: [
+          IconTile(
+            icon: Icons.shield_outlined,
+            color: c.red,
+            background: c.redWash,
+            size: 42,
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Text(
+              context.t('Share safely'),
+              style: AppText.heading(c.ink),
+            ),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sharing makes your saved words visible to people who add you. Keep the space useful and kind.',
+              style: AppText.bodySoft(c.ink2),
+            ),
+            const SizedBox(height: AppSpace.md),
+            _RuleLine(
+              icon: Icons.do_not_disturb_on_outlined,
+              text: 'No spam, scams, harassment, threats, or explicit content.',
+            ),
+            const SizedBox(height: AppSpace.sm),
+            _RuleLine(
+              icon: Icons.flag_outlined,
+              text:
+                  'People can report a word or block an account from the Friends screen.',
+            ),
+            const SizedBox(height: AppSpace.sm),
+            _RuleLine(
+              icon: Icons.gavel_outlined,
+              text:
+                  'Reported content or accounts may be removed to keep Subtitle Notes safe.',
+            ),
+            const SizedBox(height: AppSpace.md),
+            Text(
+              'By continuing, you accept the Subtitle Notes Terms of Service at subtitlenotes.com/terms.',
+              style: AppText.caption(c.ink3),
+            ),
+          ],
+        ),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(
+        AppSpace.md,
+        AppSpace.md,
+        AppSpace.md,
+        AppSpace.md,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(
+            context.t('Not now'),
+            style: font(size: 15, weight: 700, color: c.ink3),
           ),
         ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(
+            context.t('Accept & share'),
+            style: font(size: 15, weight: 800, color: c.green),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RuleLine extends StatelessWidget {
+  const _RuleLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: c.red),
+        const SizedBox(width: AppSpace.sm),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.gutter,
-              AppSpace.lg,
-              AppSpace.gutter,
-              AppSpace.h1,
-            ),
-            children: [
-              AppCard(
-                raised: true,
-                padding: const EdgeInsets.all(AppSpace.lg),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 54,
-                      width: 54,
-                      decoration: BoxDecoration(
-                        color: c.greenWash,
-                        borderRadius: BorderRadius.circular(AppRadius.button),
-                        border: Border.all(
-                          color: c.green.withValues(alpha: .35),
-                          width: 1.5,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        initial,
-                        style: font(
-                          size: 24,
-                          weight: 900,
-                          color: c.green,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.profile?.nickname ??
-                                (email.isEmpty
-                                    ? 'Signed in'
-                                    : email.split('@').first),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.word(c.ink),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.profile?.nickname == null
-                                ? email
-                                : '${widget.profile!.friendCount} friends · '
-                                      '${widget.profile!.followerCount} added you',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.caption(c.ink3),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Squish(
-                      onTap: widget.onEditNickname,
-                      semanticLabel: context.t('Change your nickname'),
-                      child: SizedBox(
-                        height: 44,
-                        width: 44,
-                        child: Icon(Icons.edit_rounded, size: 19, color: c.ink3),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Metric(
-                      value: '${stats.total}',
-                      label: context.t('in library'),
-                      color: c.green,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.md),
-                  Expanded(
-                    child: _Metric(
-                      value: '${stats.learned}',
-                      label: context.t('learned'),
-                      color: c.amber,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.md),
-                  Expanded(
-                    child: _Metric(
-                      value: '${stats.sources}',
-                      label: context.t('sources'),
-                      color: c.purple,
-                    ),
-                  ),
-                ],
-              ),
-
-              _proSection(context),
-
-              _Section(
-                title: context.t('Friends'),
-                icon: Icons.people_alt_rounded,
-                color: c.purple,
-                description: widget.profile?.nickname == null
-                    ? 'Pick a nickname so friends can find you.'
-                    : 'Friends find you as @${widget.profile!.nickname}.',
-                children: [
-                  PushButton(
-                    label: widget.profile?.nickname == null
-                        ? 'Pick a nickname'
-                        : 'Change nickname',
-                    icon: Icons.alternate_email_rounded,
-                    tone: PushTone.neutral,
-                    onPressed: widget.onEditNickname,
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  _Toggle(
-                    title: context.t('Show my words to friends'),
-                    subtitle: context.t('Off keeps your library private; you can still see theirs.'),
-                    value: widget.profile?.shareFeed ?? true,
-                    onChanged: _setShareFeed,
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Achievements'),
-                icon: Icons.emoji_events_rounded,
-                color: c.amber,
-                description:
-                    context.t('Nothing here expires. Every level is a running total of what you have already saved.'),
-                children: [
-                  for (var index = 0;
-                      index < stats.achievements.length;
-                      index++) ...[
-                    if (index > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpace.lg,
-                        ),
-                        child: Divider(
-                          color: c.line,
-                          height: 1.5,
-                          thickness: 1.5,
-                        ),
-                      ),
-                    AchievementRow(achievement: stats.achievements[index]),
-                  ],
-                ],
-              ),
-
-              _Section(
-                title: context.t('Language of the cards'),
-                icon: Icons.translate_rounded,
-                color: c.blue,
-                description:
-                    context.t('New words are explained in this language. Ones already saved keep the language they were written in.'),
-                children: [
-                  _LanguagePicker(
-                    value: widget.profile?.language ?? 'ru',
-                    busy: _languageBusy,
-                    onChanged: _setLanguage,
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Interface language'),
-                icon: Icons.language_rounded,
-                color: c.green,
-                description: context.t(
-                  'Follow your phone, or choose the language Subtitle Notes uses.',
-                ),
-                children: [
-                  _InterfaceLanguagePicker(
-                    value: settings.interfaceLanguage,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(interfaceLanguage: value)),
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Interface'),
-                icon: Icons.tune_rounded,
-                color: c.green,
-                description:
-                    'Keep only the words, or open up practice and friends too.',
-                children: [
-                  _Toggle(
-                    title: context.t('Simple interface'),
-                    subtitle: context.t('Just your words and a search box. Hides practice, friends and the achievement panel.'),
-                    value: settings.simpleMode,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(simpleMode: value)),
-                  ),
-                ],
-              ),
-              _Section(
-                title: context.t('Appearance'),
-                icon: Icons.palette_rounded,
-                color: c.purple,
-                children: [
-                  _Choice<ThemeMode>(
-                    value: settings.themeMode,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(themeMode: value)),
-                    options: const [
-                      (ThemeMode.system, 'Auto', Icons.brightness_auto_rounded),
-                      (ThemeMode.light, 'Light', Icons.light_mode_rounded),
-                      (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded),
-                    ],
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('When you share text'),
-                icon: Icons.bolt_rounded,
-                color: c.green,
-                description: settings.captureMode == CaptureMode.review
-                    ? 'A preview opens first so you can edit the phrase and its source.'
-                    : 'Saved and translated instantly, without an extra tap.',
-                children: [
-                  _Choice<CaptureMode>(
-                    value: settings.captureMode,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(captureMode: value)),
-                    options: const [
-                      (CaptureMode.review, 'Review', Icons.edit_note_rounded),
-                      (
-                        CaptureMode.saveImmediately,
-                        'Save now',
-                        Icons.bolt_rounded,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Library'),
-                icon: Icons.style_rounded,
-                color: c.blue,
-                children: [
-                  _Choice<LibraryLayout>(
-                    value: settings.libraryLayout,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(libraryLayout: value)),
-                    options: const [
-                      (
-                        LibraryLayout.list,
-                        'List',
-                        Icons.view_agenda_rounded,
-                      ),
-                      (LibraryLayout.grid, 'Cards', Icons.grid_view_rounded),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  _Toggle(
-                    title: context.t('Show the original line'),
-                    subtitle: context.t('Keeps the scene around each meaning.'),
-                    value: settings.showOriginal,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(showOriginal: value)),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  _Toggle(
-                    title: context.t('Compact cards'),
-                    subtitle: context.t('Fit more words on one screen.'),
-                    value: settings.compactCards,
-                    onChanged: (value) =>
-                        _apply(settings.copyWith(compactCards: value)),
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('How it works'),
-                icon: Icons.auto_stories_rounded,
-                color: c.amber,
-                description: context.t(
-                  'The four screens shown the first time, in case you went past them.',
-                ),
-                children: [
-                  PushButton(
-                    label: context.t('Show again'),
-                    icon: Icons.play_arrow_rounded,
-                    tone: PushTone.neutral,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            TourPage(onDone: () => Navigator.pop(context)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Connected devices'),
-                icon: Icons.devices_rounded,
-                color: c.blue,
-                description:
-                    context.t('The computer and the browser can sign in with the same Google account themselves. Approving a code here is the other way in: scan or type the eight characters they show.'),
-                children: [
-                  PushButton(
-                    label: context.t('Connect a device'),
-                    icon: Icons.add_link_rounded,
-                    tone: PushTone.neutral,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PairDevicePage(api: widget.api),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Lock screen'),
-                icon: Icons.wallpaper_rounded,
-                color: c.purple,
-                description:
-                    'Turn your latest saved word into a wallpaper. The image is drawn on the phone; nothing is uploaded.',
-                children: [
-                  PushButton(
-                    label: context.t('Use latest word'),
-                    icon: Icons.auto_fix_high_rounded,
-                    tone: PushTone.neutral,
-                    loading: _wallpaperBusy,
-                    onPressed: _setWallpaper,
-                  ),
-                ],
-              ),
-
-              _Section(
-                title: context.t('Home-screen widget'),
-                icon: Icons.widgets_rounded,
-                color: c.green,
-                description:
-                    'A card on your home screen that rotates through your saved words. Tap it to open the full explanation.',
-                children: [
-                  PushButton(
-                    label: context.t('Add to home screen'),
-                    icon: Icons.add_to_home_screen_rounded,
-                    tone: PushTone.neutral,
-                    loading: _widgetBusy,
-                    onPressed: _pinWidget,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: AppSpace.sm),
-              PushButton(
-                label: context.t('Sign out on this phone'),
-                icon: Icons.logout_rounded,
-                tone: PushTone.ghost,
-                onPressed: _confirmSignOut,
-              ),
-              const SizedBox(height: AppSpace.sm),
-              PushButton(
-                label: context.t('Delete account'),
-                icon: Icons.delete_forever_rounded,
-                tone: PushTone.red,
-                loading: _deleteBusy,
-                onPressed: _confirmDeleteAccount,
-              ),
-              const SizedBox(height: AppSpace.sm),
-              Text(
-                context.t('Deleting erases your words from the server. Signing out leaves them there.'),
-                style: font(size: 13, weight: 600, color: c.ink2, height: 1.4),
-              ),
-            ],
+          child: Text(
+            text,
+            style: font(size: 13, weight: 600, color: c.ink2, height: 1.4),
           ),
         ),
       ],
@@ -811,112 +1572,196 @@ class _Metric extends StatelessWidget {
   }
 }
 
-/// What the dialog hands back: which service the key is for, and the key.
-class _KeyEntry {
-  const _KeyEntry(this.provider, this.key);
-  final String provider, key;
-}
-
-/// One field and four services. The key is never echoed back into this field
-/// on a second visit - a key already in place is replaced, not edited, which
-/// is also why nothing here ever has to read one back off the server.
-class _KeyDialog extends StatefulWidget {
-  const _KeyDialog({required this.provider});
-  final String provider;
+/// Where the account is signed in. A free account has two places; this is
+/// how a person gives one up, and sees which device is the one in hand.
+class _DeviceListView extends StatefulWidget {
+  const _DeviceListView({required this.api, super.key});
+  final SyncApi api;
 
   @override
-  State<_KeyDialog> createState() => _KeyDialogState();
+  State<_DeviceListView> createState() => _DeviceListViewState();
 }
 
-class _KeyDialogState extends State<_KeyDialog> {
-  static const _providers = <String, String>{
-    'openai': 'OpenAI',
-    'anthropic': 'Anthropic',
-    'gemini': 'Google Gemini',
-    'openrouter': 'OpenRouter',
-  };
-
-  late String _provider = _providers.containsKey(widget.provider)
-      ? widget.provider
-      : 'openai';
-  final _field = TextEditingController();
+class _DeviceListViewState extends State<_DeviceListView> {
+  DeviceList? _list;
+  String? _error;
+  String? _removing;
 
   @override
-  void dispose() {
-    _field.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  void _submit() {
-    final key = _field.text.trim();
-    if (key.length < 16) return;
-    Navigator.pop(context, _KeyEntry(_provider, key));
+  Future<void> _load() async {
+    try {
+      final list = await widget.api.devices();
+      if (mounted) setState(() => _list = list);
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _remove(DeviceRecord device) async {
+    setState(() => _removing = device.id);
+    try {
+      await widget.api.removeDevice(device.id);
+    } on Object {
+      // The list below is the truth either way.
+    }
+    _removing = null;
+    await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return AlertDialog(
-      backgroundColor: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.panelR),
-      title: Text(
-        context.t('Your own key'),
-        style: font(size: 19, weight: 800, color: c.ink),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.sm,
-            children: _providers.entries
-                .map(
-                  (entry) => Squish(
-                    onTap: () => setState(() => _provider = entry.key),
-                    child: Pill(
-                      label: entry.value,
-                      color: _provider == entry.key ? c.onGreen : c.ink2,
-                      background: _provider == entry.key ? c.green : null,
-                      dense: true,
+    final list = _list;
+    if (list == null) {
+      return Text(
+        _error ?? '…',
+        style: font(size: 13.5, weight: 600, color: c.ink3),
+      );
+    }
+    final summary = list.limit == null
+        ? context.t('Pro: any number of devices.')
+        : context.tf(r'In use: $used of $limit. Pro has no limit.', {
+            r'$used': list.used,
+            r'$limit': list.limit!,
+          });
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(summary, style: font(size: 13.5, weight: 700, color: c.ink2)),
+        const SizedBox(height: AppSpace.sm),
+        for (final device in list.devices)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Icon(
+                  device.current
+                      ? Icons.smartphone_rounded
+                      : Icons.devices_other_rounded,
+                  size: 20,
+                  color: device.current ? c.green : c.ink3,
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(
+                    device.current
+                        ? '${device.name} · ${context.t('this device')}'
+                        : device.name,
+                    style: font(size: 14.5, weight: 700, color: c.ink),
+                  ),
+                ),
+                if (!device.current)
+                  TextButton(
+                    onPressed: _removing == null ? () => _remove(device) : null,
+                    child: Text(
+                      _removing == device.id ? '…' : context.t('Disconnect'),
+                      style: font(size: 14, weight: 800, color: c.red),
                     ),
                   ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: AppSpace.md),
-          TextField(
-            controller: _field,
-            autofocus: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            style: font(size: 15, weight: 600, color: c.ink),
-            decoration: InputDecoration(
-              hintText: context.t('Paste the key'),
-              hintStyle: font(size: 15, weight: 600, color: c.ink3),
+              ],
             ),
-            onSubmitted: (_) => _submit(),
           ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            context.t('Cancel'),
-            style: font(size: 15, weight: 700, color: c.ink3),
-          ),
-        ),
-        TextButton(
-          onPressed: _submit,
-          child: Text(
-            context.t('Save'),
-            style: font(size: 15, weight: 800, color: c.green),
-          ),
-        ),
       ],
     );
   }
+}
+
+/// The five doors on the settings list.
+enum _Page { player, languages, appearance, account, more }
+
+/// One door: what is behind it, and what it is set to now.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.summary,
+    required this.onTap,
+    this.attention = false,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String summary;
+  final VoidCallback onTap;
+
+  /// Something here still needs doing; a dot says so without shouting.
+  final bool attention;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.md + 2,
+          ),
+          child: Row(
+            children: [
+              IconTile(
+                icon: icon,
+                color: color,
+                background: color.withValues(alpha: .14),
+                size: 40,
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.label(c.ink).copyWith(fontSize: 15),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      summary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption(c.ink2),
+                    ),
+                  ],
+                ),
+              ),
+              if (attention) ...[
+                const SizedBox(width: AppSpace.sm),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: c.amber,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+              const SizedBox(width: AppSpace.sm),
+              Icon(Icons.chevron_right_rounded, color: c.ink3),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuDivider extends StatelessWidget {
+  const _MenuDivider();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: AppSpace.lg + 40 + AppSpace.md),
+    child: Divider(color: context.c.line, height: 1.5, thickness: 1.5),
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -1056,9 +1901,80 @@ class _Choice<T> extends StatelessWidget {
   }
 }
 
-/// Fourteen languages, each written in itself. A dropdown would hide thirteen
-/// of them behind a tap; laid out flat they can be read at a glance, and the
-/// chosen one is obvious without a label saying "selected".
+/// One quiet closed row keeps settings scannable. Opening it reveals the same
+/// stable language grid, so long native language names never shift its rows.
+class _LanguageDisclosure extends StatelessWidget {
+  const _LanguageDisclosure({
+    required this.label,
+    required this.expanded,
+    required this.onToggle,
+    required this.child,
+  });
+
+  final String label;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Column(
+      children: [
+        Squish(
+          onTap: onToggle,
+          semanticLabel: label,
+          child: AnimatedContainer(
+            duration: AppMotion.quick,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+            decoration: BoxDecoration(
+              color: expanded ? c.surfaceAlt : c.surface,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: Border.all(
+                color: expanded ? c.green : c.line,
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.translate_rounded, size: 19, color: c.green),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: font(size: 15, weight: 800, color: c.ink),
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: expanded ? .5 : 0,
+                  duration: AppMotion.quick,
+                  curve: AppMotion.enter,
+                  child: Icon(Icons.keyboard_arrow_down_rounded, color: c.ink3),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppMotion.normal,
+          curve: AppMotion.enter,
+          alignment: Alignment.topCenter,
+          child: expanded
+              ? Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.md),
+                  child: child,
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Fourteen languages, each written in itself, revealed only when needed.
 class _LanguagePicker extends StatelessWidget {
   const _LanguagePicker({
     required this.value,
@@ -1075,39 +1991,50 @@ class _LanguagePicker extends StatelessWidget {
     final c = context.c;
     return Opacity(
       opacity: busy ? .55 : 1,
-      child: Wrap(
-        spacing: AppSpace.sm,
-        runSpacing: AppSpace.sm,
-        children: [
-          for (final entry in cardLanguages.entries)
-            Squish(
-              onTap: busy ? null : () => onChanged(entry.key),
-              semanticLabel: entry.value,
-              child: AnimatedContainer(
-                duration: AppMotion.quick,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.md,
-                  vertical: AppSpace.sm,
+      // Every language gets the same footprint. A Wrap lets long native
+      // names move the chips beneath them, which makes the menu jump exactly
+      // when a reader is trying to compare languages.
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: cardLanguages.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisExtent: 44,
+          mainAxisSpacing: AppSpace.sm,
+          crossAxisSpacing: AppSpace.sm,
+        ),
+        itemBuilder: (context, index) {
+          final entry = cardLanguages.entries.elementAt(index);
+          final selected = entry.key == value;
+          return Squish(
+            onTap: busy ? null : () => onChanged(entry.key),
+            semanticLabel: entry.value,
+            child: AnimatedContainer(
+              duration: AppMotion.quick,
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+              decoration: BoxDecoration(
+                color: selected ? c.green : c.surface,
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                border: Border.all(
+                  color: selected ? c.green : c.line,
+                  width: 1.5,
                 ),
-                decoration: BoxDecoration(
-                  color: entry.key == value ? c.green : c.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                  border: Border.all(
-                    color: entry.key == value ? c.green : c.line,
-                    width: 1.5,
-                  ),
-                ),
-                child: Text(
-                  entry.value,
-                  style: font(
-                    size: 14,
-                    weight: entry.key == value ? 800 : 600,
-                    color: entry.key == value ? c.onGreen : c.ink2,
-                  ),
+              ),
+              child: Text(
+                entry.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: font(
+                  size: 14,
+                  weight: selected ? 800 : 600,
+                  color: selected ? c.onGreen : c.ink2,
                 ),
               ),
             ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -1127,39 +2054,50 @@ class _InterfaceLanguagePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Wrap(
-      spacing: AppSpace.sm,
-      runSpacing: AppSpace.sm,
-      children: [
-        for (final entry in interfaceLanguages.entries)
-          Squish(
-            onTap: () => onChanged(entry.key),
-            semanticLabel: entry.key == 'auto' ? context.t(entry.value) : entry.value,
-            child: AnimatedContainer(
-              duration: AppMotion.quick,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.md,
-                vertical: AppSpace.sm,
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: interfaceLanguages.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisExtent: 44,
+        mainAxisSpacing: AppSpace.sm,
+        crossAxisSpacing: AppSpace.sm,
+      ),
+      itemBuilder: (context, index) {
+        final entry = interfaceLanguages.entries.elementAt(index);
+        final selected = entry.key == value;
+        final label = entry.key == 'auto'
+            ? context.t(entry.value)
+            : entry.value;
+        return Squish(
+          onTap: () => onChanged(entry.key),
+          semanticLabel: label,
+          child: AnimatedContainer(
+            duration: AppMotion.quick,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+            decoration: BoxDecoration(
+              color: selected ? c.green : c.surface,
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+              border: Border.all(
+                color: selected ? c.green : c.line,
+                width: 1.5,
               ),
-              decoration: BoxDecoration(
-                color: entry.key == value ? c.green : c.surface,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-                border: Border.all(
-                  color: entry.key == value ? c.green : c.line,
-                  width: 1.5,
-                ),
-              ),
-              child: Text(
-                entry.key == 'auto' ? context.t(entry.value) : entry.value,
-                style: font(
-                  size: 14,
-                  weight: entry.key == value ? 800 : 600,
-                  color: entry.key == value ? c.onGreen : c.ink2,
-                ),
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: font(
+                size: 14,
+                weight: selected ? 800 : 600,
+                color: selected ? c.onGreen : c.ink2,
               ),
             ),
           ),
-      ],
+        );
+      },
     );
   }
 }
@@ -1276,7 +2214,10 @@ class _PairDevicePageState extends State<PairDevicePage> {
   Future<void> _scan() async {
     final scanned = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const ScanCodePage(), fullscreenDialog: true),
+      MaterialPageRoute(
+        builder: (_) => const ScanCodePage(),
+        fullscreenDialog: true,
+      ),
     );
     final code = scanned == null ? null : PairingRequest.codeFrom(scanned);
     if (code == null || !mounted) return;
@@ -1288,7 +2229,16 @@ class _PairDevicePageState extends State<PairDevicePage> {
     if (_code.text.trim().length < 6) return;
     setState(() => _busy = true);
     try {
-      await widget.api.approvePairing(_code.text);
+      try {
+        await widget.api.approvePairing(_code.text);
+      } on ApiException catch (error) {
+        if (!error.deviceLimit ||
+            !mounted ||
+            !await askReplaceOldestDevice(context)) {
+          rethrow;
+        }
+        await widget.api.approvePairing(_code.text, replaceOldest: true);
+      }
       if (!mounted) return;
       final c = context.c;
       ScaffoldMessenger.of(context)
@@ -1397,7 +2347,9 @@ class _PairDevicePageState extends State<PairDevicePage> {
                   ),
                   const SizedBox(height: AppSpace.sm),
                   Text(
-                    context.t('On Windows or in Chrome press Connect. The eight-character code expires in ten minutes and works only once.'),
+                    context.t(
+                      'On Windows or in Chrome press Connect. The eight-character code expires in ten minutes and works only once.',
+                    ),
                     textAlign: TextAlign.center,
                     style: AppText.bodySoft(c.ink2),
                   ),

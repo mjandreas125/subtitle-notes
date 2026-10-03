@@ -47,12 +47,13 @@
       user-select: text !important; -webkit-user-select: text !important;
       pointer-events: auto !important; cursor: text !important;
     }
-    /* The browser's own highlight is a rectangle as tall as the line box, with
-       square corners, and nothing about it can be changed - not the height,
-       not the radius. So it is made invisible and drawn again below. */
-    .sn-pick ::selection { background: transparent !important; }
-    .sn-pick::selection { background: transparent !important; }
-    .sn-picking ::selection { background: transparent !important; }`;
+    /* Keep the browser selection visible while Alt/Ctrl is held. The rounded
+       glow below is a helpful extra, but it must never be the only sign that
+       a drag selected text: players can redraw captions between frames. */
+    .sn-pick ::selection, .sn-pick::selection, .sn-picking ::selection {
+      background: rgba(105, 220, 162, .52) !important;
+      color: inherit !important;
+    }`;
   document.documentElement.appendChild(style);
 
   const flat = (value) => (value || '').replace(/\s+/g, ' ').trim();
@@ -472,7 +473,12 @@
     if (asleep()) return setArmed(false);
     // Letting go of the key in the middle of a drag must not throw away the
     // words already selected - many people release it before the mouse.
-    if (holding) return;
+    if (holding) {
+      // A few video players suppress selectionchange while a modifier is held.
+      // Updating from the drag makes Alt selection visibly reliable there too.
+      drawGlow();
+      return;
+    }
     setArmed(snSubtitleKeyHeld(event, settings()));
     refresh();
   };
@@ -586,20 +592,20 @@
       const api = window.__subtitleNotes;
       if (!api) return;
       const video = currentVideo();
-      // Subtitles always save themselves: you paused a film and dragged across
-      // a word on purpose, and a "Save" button after that is a question with
-      // one answer. The card still offers to undo.
-      (api.saveNow)(
-        rect,
-        text,
-        line,
-        // The name of the film and, for a series, which episode of it. The
-        // player was asked at the moment of the selection: an episode chosen
-        // half an hour ago is still the one on screen, and reading it now
-        // costs nothing.
-        snMediaInfo(),
-        video ? Math.round(video.currentTime * 1000) : null,
-      );
+      const media = snMediaInfo();
+      const at = video ? Math.round(video.currentTime * 1000) : null;
+      const options = settings();
+      // These are the same two gestures as on an ordinary page.  Captions
+      // used to bypass them and always save, which made Alt impossible to use
+      // for a quick look-up and spent a reading before the answer was even
+      // shown.
+      if (snMatchesHotkey(event, options.quickHotkey)) {
+        api.showQuickCard(rect, text, line, media, at);
+      } else if (snMatchesHotkey(event, options.hotkey)) {
+        api.showCard(rect, text, line, media, at);
+      } else {
+        api.translateSelection?.(rect, text, line, media, at, rect);
+      }
     },
     true,
   );

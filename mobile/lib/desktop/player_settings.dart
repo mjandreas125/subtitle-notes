@@ -114,10 +114,23 @@ class PlayerSettings {
 /// Each language named in itself, plus the film's own first track.
 const _trackLanguages = <String, String>{
   '': 'As in the file',
-  'en': 'English', 'ru': 'Русский', 'et': 'Eesti', 'de': 'Deutsch',
-  'fr': 'Français', 'es': 'Español', 'it': 'Italiano', 'pt': 'Português',
-  'pl': 'Polski', 'uk': 'Українська', 'nl': 'Nederlands', 'tr': 'Türkçe',
-  'sv': 'Svenska', 'fi': 'Suomi', 'ja': '日本語', 'ko': '한국어', 'zh': '中文',
+  'en': 'English',
+  'ru': 'Русский',
+  'et': 'Eesti',
+  'de': 'Deutsch',
+  'fr': 'Français',
+  'es': 'Español',
+  'it': 'Italiano',
+  'pt': 'Português',
+  'pl': 'Polski',
+  'uk': 'Українська',
+  'nl': 'Nederlands',
+  'tr': 'Türkçe',
+  'sv': 'Svenska',
+  'fi': 'Suomi',
+  'ja': '日本語',
+  'ko': '한국어',
+  'zh': '中文',
 };
 
 Future<void> showPlayerSettings(BuildContext context) {
@@ -179,7 +192,9 @@ class _PlayerSettingsDialogState extends State<_PlayerSettingsDialog> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          context.t('Applies when a film is opened with Subtitle Notes.'),
+                          context.t(
+                            'Applies when a film is opened with Subtitle Notes.',
+                          ),
                           style: AppText.caption(c.ink3),
                         ),
                       ],
@@ -267,7 +282,9 @@ class _PlayerSettingsDialogState extends State<_PlayerSettingsDialog> {
                 ),
               const SizedBox(height: AppSpace.md),
               Text(
-                context.t('A film without the chosen language plays with its own first track.'),
+                context.t(
+                  'A film without the chosen language plays with its own first track.',
+                ),
                 style: AppText.caption(c.ink3),
               ),
             ],

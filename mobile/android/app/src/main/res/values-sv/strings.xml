@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes: översätt i vilken spelare som helst</string>
+    <string name="tap_service_description">Medan en video spelas liggande håller du vänster skärmkant: bilden stannar. Dra ett annat finger över undertexten för att se översättningen. Släpp så fortsätter videon.\n\nNär du håller vänsterkanten över en video, eller i stående läge överkanten vid kameran, använder Subtitle Notes tillgänglighetstjänsten för att läsa synlig text eller ta en skärmbild och känna igen orden på telefonen. Den kontrollerar också, bara på telefonen, vilken app som är öppen, så att kanten bara fungerar där den ska. För översättning skickas de markerade orden från telefonen till Google Översätt och till Subtitle Notes server. Det noggranna läget skickar även den omgivande undertextraden till servern som sammanhang. Där kan andra översättningstjänster behandla texten. Själva skärmbilden stannar på telefonen. Om du sparar ett urval lagras texten, undertextens sammanhang, översättningen och källappens namn i ditt konto. Du kan granska före sparande eller spara automatiskt. Skärmåtkomsten används inte för annonser eller analys. Du kan avstå och ändå använda ditt bibliotek. I stående läge håller du mitten av överkanten vid kameran för att översätta text i valfri app. Du kan stänga av det i inställningarna. För att pausa vissa spelare utan att deras knappar visas kan Subtitle Notes trycka en gång på den pausade videon – som du själv skulle göra. Den trycker inte på något annat.</string>
+    <string name="tap_secure">Den här appen tillåter inte att skärmen läses.</string>
+    <string name="tap_no_text">Ingen text här.</string>
+    <string name="tap_sign_in">Logga in i Subtitle Notes först.</string>
+    <string name="tap_offline">Ingen anslutning.</string>
+    <string name="tap_failed">Det gick inte att översätta.</string>
+    <string name="tap_save">Spara</string>
+    <string name="tap_saved">Sparat ✓</string>
+    <string name="tap_save_again">Försök igen</string>
+    <string name="media_access_label">Subtitle Notes: spola tillbaka i spelare</string>
+    <string name="tap_rewind_access">Tillåt Subtitle Notes åtkomst till aviseringar för att pausa utan att visa spelarens kontroller.</string>
+    <string name="tap_resume">Fortsätt</string>
+</resources>

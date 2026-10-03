@@ -1,0 +1,166 @@
+{
+  "voices": {
+    "ru": "ru-RU-SvetlanaNeural",
+    "en": "en-US-AvaMultilingualNeural"
+  },
+  "rate": {
+    "ru": "+10%",
+    "en": "+6%"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "ru": {
+        "say": "Смотришь сериал | и бац, непонятное слово?",
+        "show": "Смотришь сериал | и бац, непонятное слово?"
+      },
+      "en": {
+        "say": "Watching a show | and a phrase makes no sense?",
+        "show": "Watching a show | and a phrase makes no sense?"
+      }
+    },
+    {
+      "id": "freeze",
+      "ru": {
+        "say": "Зажми левый край, | и кадр замер.",
+        "show": "Зажми левый край | и кадр замер"
+      },
+      "en": {
+        "say": "Hold the left edge — | the frame freezes.",
+        "show": "Hold the left edge — | the frame freezes."
+      }
+    },
+    {
+      "id": "trace",
+      "ru": {
+        "say": "Вторым пальцем | проведи по словам.",
+        "show": "Вторым пальцем | проведи по словам"
+      },
+      "en": {
+        "say": "Run a second finger | across the words.",
+        "show": "Run a second finger | across the words."
+      }
+    },
+    {
+      "id": "answer",
+      "ru": {
+        "say": "И вот смысл | именно в этой сцене: | не «рекорд», | а «судимость»!",
+        "show": "И вот смысл | именно в этой сцене: | не «рекорд», | а «судимость»!"
+      },
+      "en": {
+        "say": "And there's the meaning | in this exact scene: | not “in his plate”, | but “he's not feeling well”!",
+        "show": "And there's the meaning | in this exact scene: | not “in his plate”, | but “he's not feeling well”!"
+      }
+    },
+    {
+      "id": "resume",
+      "ru": {
+        "say": "Отпустил, | и смотришь дальше.",
+        "show": "Отпустил | и смотришь дальше"
+      },
+      "en": {
+        "say": "Let go — | and keep watching.",
+        "show": "Let go — | and keep watching."
+      }
+    },
+    {
+      "id": "portrait",
+      "ru": {
+        "say": "Листаешь ТикТок или Шортс? | Зажми верх у камеры, | работает в любом приложении!",
+        "show": "Листаешь TikTok или Shorts? | Зажми верх у камеры | работает в любом приложении!"
+      },
+      "en": {
+        "say": "Scrolling TikTok or Shorts? | Hold the top edge by the camera — | it works in any app.",
+        "show": "Scrolling TikTok or Shorts? | Hold the top edge by the camera — | it works in any app."
+      }
+    },
+    {
+      "id": "rewind",
+      "ru": {
+        "say": "Двойной тап по краю — | перемотка назад, | на сколько, выбираешь сам.",
+        "show": "Двойной тап по краю | перемотка назад | на сколько, выбираешь сам"
+      },
+      "en": {
+        "say": "Double-tap the edge | to rewind, | you pick how far.",
+        "show": "Double-tap the edge | to rewind | you pick how far"
+      }
+    },
+    {
+      "id": "line",
+      "ru": {
+        "say": "А можно сразу | всю строку целиком.",
+        "show": "А можно сразу | всю строку целиком."
+      },
+      "en": {
+        "say": "Or translate | the whole line at once.",
+        "show": "Or translate | the whole line at once."
+      }
+    },
+    {
+      "id": "save",
+      "ru": {
+        "say": "Всё сохраняется | в твою библиотеку",
+        "show": "Всё сохраняется | в твою библиотеку"
+      },
+      "en": {
+        "say": "Every word lands | in your library",
+        "show": "Every word lands | in your library"
+      }
+    },
+    {
+      "id": "review",
+      "ru": {
+        "say": "и возвращается: | через день, | через три, | через неделю — | пока не запомнишь.",
+        "show": "и возвращается: | через день, | через три, | через неделю — | пока не запомнишь."
+      },
+      "en": {
+        "say": "and comes back: | in a day, | in three, | in a week — | until it sticks.",
+        "show": "and comes back: | in a day, | in three, | in a week — | until it sticks."
+      }
+    },
+    {
+      "id": "games",
+      "ru": {
+        "say": "Плюс игры, | чтобы закрепить.",
+        "show": "Плюс игры, | чтобы закрепить."
+      },
+      "en": {
+        "say": "Plus games | to lock it in.",
+        "show": "Plus games | to lock it in."
+      }
+    },
+    {
+      "id": "sync",
+      "ru": {
+        "say": "Один аккаунт: | телефон, | Хром | и ви-эл-си на компе.",
+        "show": "Один аккаунт: | телефон, | Chrome | и VLC на компе"
+      },
+      "en": {
+        "say": "One account: | your phone, | Chrome | and VLC on your computer.",
+        "show": "One account: | your phone, | Chrome | and VLC on your computer."
+      }
+    },
+    {
+      "id": "langs",
+      "ru": {
+        "say": "Четырнадцать языков | и виджет на экране.",
+        "show": "14 языков | и виджет на экране"
+      },
+      "en": {
+        "say": "Fourteen languages | and a home-screen widget.",
+        "show": "14 languages | and a home-screen widget."
+      }
+    },
+    {
+      "id": "cta",
+      "ru": {
+        "say": "Сабтайтл Ноутс. | Качай в Гугл Плей!",
+        "show": "Subtitle Notes | Качай в Google Play!"
+      },
+      "en": {
+        "say": "Subtitle Notes. | Get it on Google Play!",
+        "show": "Subtitle Notes. | Get it on Google Play!"
+      }
+    }
+  ]
+}

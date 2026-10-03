@@ -11,6 +11,8 @@ interface Env {
   LEMONSQUEEZY_VARIANT_M?: string;
   LEMONSQUEEZY_VARIANT_Y?: string;
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
+  /// Groq serves the same gpt-oss-120b. Absent means Cloudflare alone.
+  GROQ_API_KEY?: string;
 }
 
 import { libraryPage } from './library';
@@ -20,7 +22,16 @@ import {
 } from './billing';
 import { checkoutUrl, portalUrl, verify, applyEvent } from './stripe';
 import { proPage } from './pro';
-import { homePage } from './home';
+import { localizeError, requestLanguage } from './errors';
+import { homePage, HOME_LANGUAGES } from './home';
+
+/// The landing page lets a visitor try one reading without an account. It
+/// spends the same model as the real thing, so it has its own ceiling: a few
+/// a day per address, and a total for everybody, after which the page says to
+/// install the extension instead.
+const DEMO_PER_VISITOR = 12;
+const DEMO_PER_DAY = 2000;
+import { brandFavicon, brandIcon } from './brand';
 
 const CLIENT_ID = '151185018789-tjda40ks4kb2vo8s30f9359n2b9o4dlb.apps.googleusercontent.com';
 const encoder = new TextEncoder();
@@ -41,14 +52,16 @@ const DESKTOP_LATEST = {
 /// points at it. When the app reaches Google Play, this one line changes and
 /// every button in the extension and on the site follows.
 const ANDROID_LATEST = {
-  version: '1.9.0',
-  url: 'https://github.com/mjandreas125/subtitle-notes/releases/latest/download/SubtitleNotes.apk',
-  // What it is, so a page can warn about installing outside a store.
-  source: 'github',
+  // The Play-signed build currently in the internal test track.  An Android
+  // App Bundle cannot be installed from GitHub, and a sideloaded old APK has
+  // a different signing path, so never send people to that stale file.
+  version: '1.10.2',
+  url: 'https://play.google.com/store/apps/details?id=com.subtitlenotes',
+  source: 'google-play',
 };
 
 const BROWSER_LATEST = {
-  version: '2.9.7',
+  version: '2.9.8',
   url: 'https://chromewebstore.google.com/detail/subtitle-notes/lkajlfbpeinegffgmmmiemknkhbklmca',
   source: 'chrome-web-store',
 };
@@ -66,9 +79,105 @@ async function sign(value: string, secret: string) { const key = await crypto.su
 /// A session lasts a year. Thirty days sounded prudent and meant that every
 /// phone, browser and computer quietly stopped working a month after it was
 /// set up - for a vocabulary notebook that is not prudence, it is a fault.
-async function token(user: { id: string; email: string }, secret: string) { const head = b64(encoder.encode('{"alg":"HS256","typ":"JWT"}')); const body = b64(encoder.encode(JSON.stringify({ sub: user.id, email: user.email, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365 }))); return `${head}.${body}.${await sign(`${head}.${body}`, secret)}`; }
-async function userFrom(request: Request, env: Env) { const value = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''; const [head, body, signature] = value.split('.'); if (!head || !body || !signature || signature !== await sign(`${head}.${body}`, env.TOKEN_SECRET)) throw new Error('Unauthorized'); const claims = JSON.parse(new TextDecoder().decode(fromB64(body))); if (claims.exp * 1000 < Date.now()) throw new Error('Session expired'); const user = await env.DB.prepare('SELECT id, email, display_name, language FROM users WHERE id = ?').bind(claims.sub).first(); if (!user) throw new Error('Unauthorized'); return user as { id: string; email: string; display_name: string; language: string }; }
-function failure(error: unknown) { const message = error instanceof Error ? error.message : 'Server error'; const status = /Unauthorized|expired/.test(message) ? 401 : 400; return json({ detail: message }, status); }
+async function token(user: { id: string; email: string }, secret: string, device?: string) { const head = b64(encoder.encode('{"alg":"HS256","typ":"JWT"}')); const body = b64(encoder.encode(JSON.stringify({ sub: user.id, email: user.email, ...(device ? { did: device } : {}), exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365 }))); return `${head}.${body}.${await sign(`${head}.${body}`, secret)}`; }
+async function userFrom(request: Request, env: Env) { const value = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''; const [head, body, signature] = value.split('.'); if (!head || !body || !signature || signature !== await sign(`${head}.${body}`, env.TOKEN_SECRET)) throw new Error('Unauthorized'); const claims = JSON.parse(new TextDecoder().decode(fromB64(body))); if (claims.exp * 1000 < Date.now()) throw new Error('Session expired'); const user = await env.DB.prepare('SELECT id, email, display_name, language, social_unlock_at FROM users WHERE id = ?').bind(claims.sub).first<any>(); if (!user) throw new Error('Unauthorized');
+  // A session names its device; a device disconnected from the account ends
+  // the session with it. Sessions from before devices were counted have no
+  // name and are given one here, keyed by their signature, on first use.
+  const device = typeof claims.did === 'string' ? claims.did : `legacy-${signature.slice(0, 24)}`;
+  const known = await env.DB.prepare('SELECT last_seen_at, revoked_at FROM devices WHERE id = ? AND user_id = ?').bind(device, user.id).first<any>();
+  if (known?.revoked_at) throw new Error(DEVICE_GONE);
+  if (!known) {
+    if (typeof claims.did === 'string') throw new Error(DEVICE_GONE);
+    await env.DB.prepare('INSERT OR IGNORE INTO devices (id, user_id, name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)').bind(device, user.id, deviceName(request, 'Earlier sign-in'), now(), now()).run();
+  } else if (Date.parse(known.last_seen_at) < Date.now() - DEVICE_SEEN_EVERY_MS) {
+    await env.DB.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').bind(now(), device).run();
+  }
+  return { ...user, device_id: device } as { id: string; email: string; display_name: string; language: string; social_unlock_at: string | null; device_id: string }; }
+
+/// How many devices a free account may have signed in at once. Pro has no
+/// ceiling. A device unseen for [DEVICE_STALE_DAYS] no longer takes a place,
+/// so a phone lost in a drawer cannot lock anybody out for good.
+const FREE_DEVICE_LIMIT = 2;
+/// Said instead of a bare 'Unauthorized' so a client knows not to sign itself
+/// straight back in: the person chose to disconnect this device.
+const DEVICE_GONE = 'Unauthorized: this device was disconnected from the account';
+const DEVICE_STALE_DAYS = 90;
+const DEVICE_SEEN_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/// Refusing a third device is not a failure of the request, and the clients
+/// need to tell it apart from one: it carries its own code and status.
+class DeviceLimitError extends Error {
+  constructor() {
+    super(`A free account can be signed in on ${FREE_DEVICE_LIMIT} devices at once. Disconnect one under Settings → Connected devices, or get Pro for any number of devices.`);
+  }
+}
+
+/// A name a person can recognise in the list: what the device said it was,
+/// else what its browser says about itself.
+function deviceName(request: Request, fallback: string) {
+  const agent = request.headers.get('user-agent') ?? '';
+  const system = /Android/i.test(agent) ? 'Android'
+    : /iPhone|iPad/i.test(agent) ? 'iPhone'
+    : /Windows/i.test(agent) ? 'Windows'
+    : /Macintosh|Mac OS/i.test(agent) ? 'Mac'
+    : /Linux/i.test(agent) ? 'Linux' : '';
+  const browser = /Edg\//.test(agent) ? 'Edge' : /Firefox\//.test(agent) ? 'Firefox'
+    : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : '';
+  if (browser && system) return `${browser} on ${system}`;
+  return system || fallback;
+}
+
+/// Opens a device for a sign-in and returns the session for it. A free
+/// account already using its two is refused, unless the person asked for the
+/// device used longest ago to be disconnected to make room.
+async function openDevice(env: Env, user: { id: string; email: string }, name: string, replaceOldest = false) {
+  const account = await env.DB.prepare('SELECT plan, plan_until FROM users WHERE id = ?').bind(user.id).first<any>();
+  if (!paid(account ?? {})) {
+    const since = new Date(Date.now() - DEVICE_STALE_DAYS * 86400000).toISOString();
+    const active = (await env.DB.prepare('SELECT id FROM devices WHERE user_id = ? AND revoked_at IS NULL AND last_seen_at >= ? ORDER BY last_seen_at ASC').bind(user.id, since).all<any>()).results ?? [];
+    if (active.length >= FREE_DEVICE_LIMIT) {
+      if (!replaceOldest) throw new DeviceLimitError();
+      const drop = active.slice(0, active.length - FREE_DEVICE_LIMIT + 1);
+      await env.DB.batch(drop.map((row: any) => closeDevice(env, row.id, user.id)));
+    }
+  }
+  const id = uid();
+  await env.DB.prepare('INSERT INTO devices (id, user_id, name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)').bind(id, user.id, clean(name).slice(0, 60) || 'Device', now(), now()).run();
+  return token(user, env.TOKEN_SECRET, id);
+}
+
+/// Ends a device's session. A session from before devices were counted has
+/// no device of its own to lose, so its row is kept and marked instead.
+function closeDevice(env: Env, id: string, userId: string) {
+  return id.startsWith('legacy-')
+    ? env.DB.prepare('UPDATE devices SET revoked_at = ? WHERE id = ? AND user_id = ?').bind(now(), id, userId)
+    : env.DB.prepare('DELETE FROM devices WHERE id = ? AND user_id = ?').bind(id, userId);
+}
+
+/// What the device list and the plan both need to know about devices.
+async function deviceUse(env: Env, userId: string) {
+  const account = await env.DB.prepare('SELECT plan, plan_until FROM users WHERE id = ?').bind(userId).first<any>();
+  const since = new Date(Date.now() - DEVICE_STALE_DAYS * 86400000).toISOString();
+  const used = await env.DB.prepare('SELECT COUNT(*) AS total FROM devices WHERE user_id = ? AND revoked_at IS NULL AND last_seen_at >= ?').bind(userId, since).first<any>();
+  return { devices_used: Number(used?.total ?? 0), device_limit: paid(account ?? {}) ? null : FREE_DEVICE_LIMIT };
+}
+/// Every refusal leaves here, in the language of whoever asked. The words are
+/// for people; `code` is for clients, which must never match on the words.
+function failure(error: unknown, request?: Request) {
+  const message = error instanceof Error ? error.message : 'Server error';
+  const detail = localizeError(message, requestLanguage(request));
+  if (error instanceof DeviceLimitError) return json({ detail, code: 'device_limit', device_limit: FREE_DEVICE_LIMIT }, 403);
+  const code = message === DEVICE_GONE ? 'device_disconnected'
+    : message === 'Unauthorized' ? 'unauthorized'
+    : message === 'Session expired' ? 'session_expired'
+    : message === 'Pairing code expired' || message.startsWith('That code has expired') ? 'code_expired'
+    : '';
+  // An expired pairing code is a wrong code, not a lost session: 400, so no
+  // client mistakes it for a reason to sign itself in again.
+  const status = code === 'code_expired' ? 400 : /Unauthorized|expired/.test(message) ? 401 : 400;
+  return json({ detail, ...(code ? { code } : {}) }, status);
+}
 
 // Words that are never the thing someone stopped the film to look up. Light
 // verbs ("keeps", "got") are included: without them a sentence like "He keeps
@@ -133,7 +242,11 @@ function focus(text: string, sourceLanguage = 'en') {
   // An unknown source language is read as English: the stop list can only ever
   // take a word out of the running, and skipping it is how a whole line came
   // back with "The" as the thing to learn.
-  if (sourceLanguage && sourceLanguage !== 'en') {
+  // Provider language detection can mislabel a short subtitle fragment. The
+  // literal English conjunction "and" is decisive here: treating that line
+  // as another language made its first word the learning keyword.
+  const englishConjunction = lowered.includes('and');
+  if (sourceLanguage && sourceLanguage !== 'en' && !englishConjunction) {
     if (words.length <= PHRASE_MAX_WORDS) {
       const phrase = text.trim().replace(/^\P{L}+|\P{L}+$/gu, '') || words[0] || '';
       return { word: words[0] ?? '', phrase };
@@ -270,13 +383,36 @@ async function googleTranslation(text: string, withExamples: boolean, language: 
   const fields = hurry ? [['dt','t']] : [['dt','t'],['dt','bd']];
   const query = new URLSearchParams([['client','gtx'],['sl',sourceLanguage || 'auto'],['tl',language],...fields,['dj','1'],['q',text]] as [string, string][]);
   if (withExamples) query.append('dt', 'ex');
+  if (hurry) {
+    // This is the Alt path: a viewer has paused on one word and needs the
+    // first healthy Google edge, not a serial wait for one slow edge to time
+    // out before the other is tried. The requests contain no account data.
+    const controllers = GOOGLE_TRANSLATE_HOSTS.map(() => new AbortController());
+    try {
+      return await Promise.any(GOOGLE_TRANSLATE_HOSTS.map(async (host, index) => {
+        const response = await fetch(`${host}/translate_a/single?${query}`, {
+          signal: controllers[index].signal,
+        });
+        if (!response.ok) throw new Error(`Google Translate ${response.status}`);
+        const answer = translationFromGoogle(await response.json(), sourceLanguage);
+        if (!answer) throw new Error('Google Translate returned no translation');
+        return answer;
+      }));
+    } catch {
+      return null;
+    } finally {
+      // The losing edge has no reason to continue after the first translation
+      // arrived; cancelling it keeps the fast route fast under load.
+      controllers.forEach((controller) => controller.abort());
+    }
+  }
   for (const host of GOOGLE_TRANSLATE_HOSTS) {
     const url = `${host}/translate_a/single?${query}`;
     // A short retry clears a transient rate limit. The second host is useful
     // when one edge is sick, not just when the first response is slow.
     // Somebody is watching a paused film wait for this, so the hurried path
     // moves straight on to the next host rather than sitting out the pause.
-    const attempts = hurry ? 1 : 2;
+    const attempts = 2;
     for (let attempt = 0; attempt < attempts; attempt += 1) {
       try {
         const response = await fetch(url);
@@ -330,7 +466,7 @@ async function aiTranslation(env: Env, text: string, language: string, sourceLan
       messages: [
         {
           role: 'system',
-          content: `Translate subtitle text from ${languageName(sourceLanguage)} to ${languageName(language)}. Reply with only the natural ${languageName(language)} translation, without labels, quotes, explanations, or Markdown.`,
+          content: `Translate subtitle text ${LANGUAGE_NAMES[sourceLanguage] ? `from ${LANGUAGE_NAMES[sourceLanguage]} ` : '(whatever language it is in) '}to ${languageName(language)}. Reply with only the natural ${languageName(language)} translation, without labels, quotes, explanations, or Markdown.`,
         },
         { role: 'user', content: text },
       ],
@@ -404,6 +540,11 @@ const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 const languageName = (code: string) => LANGUAGE_NAMES[code] ?? 'Russian';
+/// The language of the highlighted text. 'auto' used to fall through to
+/// languageName and become "Russian", so the model was told a French line was
+/// Russian - and answered "ассиетта" for "assiette", or explained that the
+/// text "is not in Russian". Unknown means unknown, never the reader's language.
+const sourceName = (code: string) => LANGUAGE_NAMES[code] ?? 'foreign-language';
 
 /// Scripts decide two checks below: what a valid answer looks like, and
 /// whether a word can be an English one spelled in the reader's alphabet.
@@ -432,10 +573,22 @@ Context: How did you get that out of Ms. Douglas? It's the cane, dude.
 Highlighted: cane
 {"term_source":"cane","line":"трость","term":"трость","synonyms":["палка для ходьбы","опора"],"note":""}`;
 
-const smartPrompt = (code: string, sourceCode = 'auto') => `You are a $LANG$ dubbing translator. A $LANG$ learner highlighted $SOURCE$ text in a line of film dialogue and wants to learn from it.
+/// What a card kept for study needs on top of the reading: why the meaning is
+/// the right one here, two fresh sentences using it the same way, and the
+/// scene line itself in translation. Only the slow pass asks for this - the
+/// paused player never waits on it.
+const studyRules = (code: string) => `
+
+This card is kept for study, so the JSON object must also contain three more fields:
+"explain" - one short ${languageName(code)} sentence, at most 18 words, naming the clue in THIS line that decides the meaning: the situation, who speaks to whom, a word nearby, the grammar. Never a general dictionary definition, never a restatement such as "here X means Y", never a repeat of term or line.
+"examples" - exactly 2 new everyday sentences in the same language as the Highlighted text, at most 12 words each, each one using term_source in the same sense as here, each with its natural ${languageName(code)} translation: [{"source": "...", "translation": "..."}]. Never copy the line or the Context.
+"context_line" - the natural ${languageName(code)} translation of the whole Context line, or "" when no Context was given.`;
+
+const smartPrompt = (code: string, sourceCode = 'auto', rich = false) => `You are a $LANG$ dubbing translator. A $LANG$ learner highlighted $SOURCE$ text in a line of film dialogue and wants to learn from it.
 
 Render the line as a $LANG$ dub would speak it: a grammatical, natural sentence a person would really say. Never translate word for word.
 Dialogue leans on figurative language. When the literal reading would puzzle a $LANG$ viewer, give the sense the speaker actually means.
+Preserve every meaningful part of the highlighted text, especially its main verb or action. A fragment such as "and basically goes like this" still says that something happens or looks a certain way; translating it as only "and basically this" drops the point. If the context is incomplete, translate the visible fragment faithfully instead of inventing a missing earlier sentence.
 
 Reply with one JSON object and nothing else:
 {"term_source": "...", "line": "...", "term": "...", "synonyms": ["...", "..."], "note": "..."}
@@ -443,18 +596,22 @@ Reply with one JSON object and nothing else:
 A Context line may come first. It is the complete subtitle currently on screen and can contain more than one sentence or speaker turn. Context is evidence for choosing the sense only; it is never part of the answer. Translate only the exact Highlighted text in both line and term. Never repeat, translate, summarize, or add words from Context to line. Thus if Context says "It's the cane, dude" and Highlighted is "cane", line must be only the contextual Russian word "трость", not the surrounding reply. If Highlighted itself is a whole sentence, translate that selected sentence only. Use Context to decide the sense: "No one wants a record." is about a criminal record when the scene is a police station.
 
 term_source - the expression to learn, copied exactly from the highlighted $SOURCE$ text.
-  If the highlighted text is a whole sentence, choose the one expression in it a Russian learner would gain most from: the idiom, the phrasal verb, or the least predictable word. Never choose a name, a pronoun, or an everyday word such as "kid", "need", "go", "want".
+  If the highlighted text is a whole sentence, choose the one expression in it a $LANG$ learner would gain most from: the idiom, the phrasal verb, or the least predictable word. Never choose a name, a pronoun, possessive grammar such as "its", or an everyday word such as "kid", "need", "go", "want".
   If the highlighted text is shorter than a sentence, repeat it unchanged - the learner chose it deliberately.
-line - when Context is present, the entire Context; otherwise the highlighted text. Render it as natural spoken $LANG$, keep all dialogue turns, and make it read as a complete subtitle on its own.
+line - translate ONLY the exact Highlighted text. Context is there solely to choose the right meaning and must never be translated, repeated, summarized, or completed in line. Preserve every word of a deliberately highlighted phrase. Return a full sentence only when the Highlighted text itself is a full sentence.
   A terse answer such as "It's the X" often names the cause, tool, or trick asked about in the preceding sentence. Translate that relationship naturally ("Дело в X", "Всё из-за X", "С помощью X" when appropriate), never as a flat and ungrammatical "Это X".
-  Brand names are not translated and never turned into a Russian pet name: a Coke machine is "автомат с газировкой", never "автомат с Кокой". Either keep the brand as it is written, or use the ordinary Russian word for the thing itself.
+  Brand names are not translated and never turned into a $LANG$ pet name: a Coke machine is "автомат с газировкой", never "автомат с Кокой". Either keep the brand as it is written, or use the ordinary $LANG$ word for the thing itself.
 term - what term_source means in THIS line: 1-4 words, the words a $LANG$ speaker would use here, in the same part of speech. No explanation, no quotes.
   Give it as a dictionary entry, not as it would be inflected in the sentence: a noun in its base form ("судимость", not "судимая"), an adjective in the masculine nominative, a verb in the aspect and tense the line uses.
-  Never answer with the English word merely respelled in $LANG$ - эксклюзивный, статика, имидж, локация, контент teach a learner nothing. Lead with a genuinely Russian word and leave the borrowing for synonyms.
+  Never answer with the English word merely respelled in $LANG$ - эксклюзивный, статика, имидж, локация, контент teach a learner nothing. Lead with a genuinely $LANG$ word and leave the borrowing for synonyms.
 synonyms - 2 to 4 other $LANG$ words for that same sense, in the same part of speech, commonest first. Not repetitions of term, not near-spellings of the English word.
 note - up to 8 $LANG$ words naming the literal image behind a figurative expression, e.g. "буквально: бросили под автобус". Leave it "" unless the expression really is figurative. Never write a label such as "идиома", "игра слов" or "фигуральное выражение" - name the image or say nothing.
 
-`.replace(/\$LANG\$/g, languageName(code)).replace(/\$SOURCE\$/g, languageName(sourceCode)) + (code === 'ru' ? `${RUSSIAN_EXAMPLES}${CONTEXTUAL_RUSSIAN_EXAMPLES}` : '');
+`.replace(/\$LANG\$/g, languageName(code)).replace(/\$SOURCE\$/g, sourceName(sourceCode)) + (code === 'ru'
+  ? `${RUSSIAN_EXAMPLES}${CONTEXTUAL_RUSSIAN_EXAMPLES}`
+  // The rules above were written with Russian examples, and a model reading
+  // them for an English or German reader would sometimes answer in Russian.
+  : `Write line, term, synonyms and note in ${languageName(code)} only. The Russian words quoted above illustrate the style of an answer, never its language. A note starts with the ${languageName(code)} word for "literally", never with "буквально" or "bukvalno".`) + (rich ? studyRules(code) : '');
 
 /// Labels rather than meanings: the prompt forbids them, and a model that
 /// slips one in has said nothing worth showing.
@@ -525,23 +682,136 @@ function isBorrowing(russian: string, english: string): boolean {
   return shared >= 4;
 }
 
-async function smartReading(env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto') {
+/// Readings shared by everyone. The same words in the same line, read by the
+/// same model with the same instructions, get the same answer - so they are
+/// worked out once. A careful reading on the phone followed by "save" used to
+/// ask the model twice for the very same line, and every reader of a popular
+/// episode paid again for the line the last one had already read.
+///
+/// Only the text and its reading are stored, under a hash; nothing says who
+/// asked. Bump READING_PROMPT_VERSION whenever the prompt changes, so an old
+/// answer is never served for new instructions.
+const READING_PROMPT_VERSION = 3;
+const READING_CACHE_DAYS = 60;
+
+/// How hard the slow model thinks before it answers. Its reasoning is most of
+/// what a card costs. null keeps the model's own default (medium).
+const DEEP_REASONING: 'low' | 'medium' | 'high' | null = null;
+
+async function readingKey(model: string, rich: boolean, language: string, sourceLanguage: string, line: string, context: string) {
+  const flat = (value: string) => clean(value).toLowerCase().replace(/\s+/g, ' ');
+  const reasoning = model === SMART_MODEL_DEEP ? DEEP_REASONING ?? 'default' : '-';
+  const raw = [READING_PROMPT_VERSION, model, reasoning, rich ? 'rich' : 'plain', language, sourceLanguage, flat(line), flat(context)].join('\u0001');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function cachedReading(env: Env, key: string) {
+  try {
+    const row = await env.DB.prepare('SELECT value FROM reading_cache WHERE key = ?').bind(key).first<any>();
+    return row ? JSON.parse(String(row.value)) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function storeReading(env: Env, key: string, value: unknown) {
+  try {
+    await env.DB.prepare('INSERT OR REPLACE INTO reading_cache (key, value, created_at) VALUES (?, ?, ?)')
+      .bind(key, JSON.stringify(value), now()).run();
+    // Old entries go now and then, not on every write.
+    if (Math.random() < 0.02) {
+      const before = new Date(Date.now() - READING_CACHE_DAYS * 86_400_000).toISOString();
+      await env.DB.prepare('DELETE FROM reading_cache WHERE created_at < ?').bind(before).run();
+    }
+  } catch {
+    // A reading that could not be remembered is still a reading.
+  }
+}
+
+/// True when an example sentence really uses the expression it illustrates:
+/// some content word of the expression, or its stem, is in the sentence.
+function usesExpression(sentence: string, expression: string): boolean {
+  const said = wordsIn(sentence.toLowerCase());
+  const wanted = wordsIn(expression.toLowerCase()).filter((word) => word.length >= 3 && !stop.has(word));
+  const pool = wanted.length ? wanted : wordsIn(expression.toLowerCase());
+  return pool.some((word) => {
+    const stem = word.slice(0, Math.max(3, Math.min(word.length - 1, 5)));
+    return said.some((other) => other.startsWith(stem));
+  });
+}
+
+/// The deep model runs at Groq first and at Cloudflare when Groq says no (its
+/// daily or per-minute share is used up, or it is down). Both serve the same
+/// gpt-oss-120b, so the reader gets the model they chose either way.
+async function runDeep(env: Env, input: { messages: unknown[]; max_tokens: number; temperature: number }) {
+  if (env.GROQ_API_KEY) {
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          ...input,
+          ...(DEEP_REASONING ? { reasoning_effort: DEEP_REASONING } : {}),
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (response.ok) {
+        const reply = await response.json<any>();
+        // An answer cut off at the token budget is no answer.
+        if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') return reply;
+      }
+    } catch {
+      // Cloudflare below.
+    }
+  }
+  return env.AI.run(SMART_MODEL_DEEP, {
+    ...input,
+    ...(DEEP_REASONING ? { reasoning: { effort: DEEP_REASONING } } : {}),
+  } as any);
+}
+
+async function smartReading(env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto', rich = false) {
+  const key = await readingKey(model, rich, language, sourceLanguage, line, context);
+  const known = await cachedReading(env, key);
+  if (known) return known as Awaited<ReturnType<typeof readSmart>>;
+  // A quick request takes the full study reading of the same words when one
+  // exists: it is the better answer, and it is already paid for.
+  if (!rich || model !== SMART_MODEL_DEEP) {
+    const better = await cachedReading(env, await readingKey(SMART_MODEL_DEEP, true, language, sourceLanguage, line, context));
+    if (better) return better as Awaited<ReturnType<typeof readSmart>>;
+  }
+  const fresh = await readSmart(env, line, context, model, language, sourceLanguage, rich);
+  if (fresh) await storeReading(env, key, fresh);
+  return fresh;
+}
+
+async function readSmart(env: Env, line: string, context = '', model = SMART_MODEL_FAST, language = 'ru', sourceLanguage = 'auto', rich = false) {
   const around = clean(context);
   const question = hasSubtitleContext(line, around)
     ? `Context: ${around}\nHighlighted: ${line}`
     : `Highlighted: ${line}`;
   try {
-    const reply = await env.AI.run(model, {
+    const input = {
       messages: [
-        { role: 'system', content: smartPrompt(language, sourceLanguage) },
+        { role: 'system', content: smartPrompt(language, sourceLanguage, rich) },
         { role: 'user', content: question },
       ],
       // The deeper model reasons before it answers, and that reasoning is
       // charged against the same budget: too small a budget cuts the JSON off
-      // mid-object.
-      max_tokens: model === SMART_MODEL_DEEP ? 1600 : 600,
+      // mid-object. The study fields need room of their own.
+      // A long selection needs room for its translation (and the scene's)
+      // on top of that, or the answer is cut off and silently replaced by
+      // the dictionary - exactly what must not happen to a long text.
+      max_tokens: Math.min(
+        12000,
+        (rich ? 2600 : model === SMART_MODEL_DEEP ? 1600 : 600) +
+          12 * (wordsIn(line).length + (rich ? wordsIn(around).length : 0)),
+      ),
       temperature: 0,
-    });
+    };
+    const reply = model === SMART_MODEL_DEEP ? await runDeep(env, input) : await env.AI.run(model, input);
     // Models sometimes wrap the object in prose or a code fence.
     const body = smartText(reply).match(/\{[\s\S]*\}/)?.[0];
     if (!body) return null;
@@ -556,6 +826,8 @@ async function smartReading(env: Env, line: string, context = '', model = SMART_
     if (!/\p{L}/u.test(meaning)) return null;
     if (CYRILLIC_LANGUAGES.has(language) && !/\p{Script=Cyrillic}/u.test(meaning)) return null;
     if (CYRILLIC_LANGUAGES.has(language) && /[A-Za-z]/.test(meaning)) return null;
+    // And the other way round: a Latin-script reader is never answered in Cyrillic.
+    if (!CYRILLIC_LANGUAGES.has(language) && /\p{Script=Cyrillic}/u.test(meaning + sentence)) return null;
     const note = clean(String(parsed.note ?? parsed.note_ru ?? ''));
     // `term_en` keeps older cloud responses readable.  New responses call it
     // what it is: a term in the subtitle's source language.
@@ -572,12 +844,38 @@ async function smartReading(env: Env, line: string, context = '', model = SMART_
         term = native;
       }
     }
+    // The study fields, each kept only when it is in the reader's script and
+    // says something: a wrong-language or padded field is worse than none.
+    const inScript = (text: string) => (CYRILLIC_LANGUAGES.has(language)
+      ? /\p{Script=Cyrillic}/u.test(text)
+      : !/\p{Script=Cyrillic}/u.test(text));
+    const explain = rich ? clean(String(parsed.explain ?? '')) : '';
+    const contextLine = rich ? clean(String(parsed.context_line ?? '')) : '';
+    const examples = rich && Array.isArray(parsed.examples)
+      ? parsed.examples
+        .map((item: any) => ({
+          source: clean(String(item?.source ?? item?.text ?? '')),
+          translation: clean(String(item?.translation ?? '')),
+        }))
+        .filter((item: { source: string; translation: string }) =>
+          item.source.length >= 4 && item.source.length <= 160 &&
+          item.translation.length >= 2 && item.translation.length <= 220 &&
+          inScript(item.translation) && termKey(item.source) !== termKey(line) &&
+          termKey(item.source) !== termKey(around) && usesExpression(item.source, english))
+        .slice(0, 2)
+      : [];
     return {
       english,
-      line: sentence && sentence.length <= 400 ? sentence : '',
+      // Bounded by the selection, not by a fixed size: a long passage has a
+      // long translation, and a fixed cap threw the model's away.
+      line: sentence && sentence.length <= 400 + clean(line).length * 4 ? sentence : '',
+      explain: explain && explain.length <= 160 && inScript(explain) && termKey(explain) !== termKey(meaning) ? explain : '',
+      contextLine: contextLine && contextLine.length <= 500 + around.length * 4 && inScript(contextLine) ? contextLine : '',
+      examples,
       term,
       synonyms,
-      note: note && note.length <= 80 && !EMPTY_NOTES.includes(note.toLowerCase()) ? note : null,
+      note: note && note.length <= 80 && !EMPTY_NOTES.includes(note.toLowerCase()) &&
+        (CYRILLIC_LANGUAGES.has(language) || !/\p{Script=Cyrillic}|bukval/iu.test(note)) ? note : null,
     };
   } catch {
     // A card built from the dictionary alone is still a usable card.
@@ -597,7 +895,8 @@ async function googleAccount(env: Env, idToken: string) {
   const found = await env.DB.prepare('SELECT id, email, display_name FROM users WHERE email = ?').bind(email).first<any>();
   if (found) return found as { id: string; email: string; display_name: string };
   const user = { id: uid(), email, display_name: verified.name || email.split('@')[0] };
-  await env.DB.prepare('INSERT INTO users (id, email, display_name, created_at) VALUES (?, ?, ?, ?)').bind(user.id, user.email, user.display_name, now()).run();
+  // A library is private until its owner deliberately enables sharing.
+  await env.DB.prepare('INSERT INTO users (id, email, display_name, share_feed, created_at) VALUES (?, ?, ?, 0, ?)').bind(user.id, user.email, user.display_name, now()).run();
   return user;
 }
 
@@ -615,7 +914,8 @@ async function googleAccountFromAccess(env: Env, accessToken: string) {
   const found = await env.DB.prepare('SELECT id, email, display_name FROM users WHERE email = ?').bind(email).first<any>();
   if (found) return found as { id: string; email: string; display_name: string };
   const user = { id: uid(), email, display_name: who.name || email.split('@')[0] };
-  await env.DB.prepare('INSERT INTO users (id, email, display_name, created_at) VALUES (?, ?, ?, ?)').bind(user.id, user.email, user.display_name, now()).run();
+  // The browser and mobile sign-in paths must make the same private-by-default account.
+  await env.DB.prepare('INSERT INTO users (id, email, display_name, share_feed, created_at) VALUES (?, ?, ?, 0, ?)').bind(user.id, user.email, user.display_name, now()).run();
   return user;
 }
 
@@ -623,20 +923,20 @@ async function googleAccountFromAccess(env: Env, accessToken: string) {
 /// whose interface is already translated and from a Windows program that
 /// follows the system language, so arriving at an English page is a jolt.
 const LINK_TEXT: Record<string, Record<string, string>> = {
-  en: { title: 'Connect this device', intro: 'Sign in with the same Google account you use on your phone, and everything you save here lands in the same library.', type: 'Type the eight-character code shown on the device:', note: 'Nothing else is asked for - only your name and e-mail, so the library knows whose it is.', connecting: 'Connecting…', needCode: 'Type the code from the device first.', failed: 'Could not connect', blocked: 'Google sign-in could not load here. Approve the code in the phone app instead.', done: 'Connected. You can close this page and go back.' , button: 'Continue with Google' , sync: 'Sync with the app' },
-  ru: { title: 'Подключить это устройство', intro: 'Войдите тем же аккаунтом Google, что и на телефоне: всё сохранённое здесь попадёт в ту же библиотеку.', type: 'Введите восьмизначный код, показанный на устройстве:', note: 'Больше ничего не спрашивается - только имя и почта, чтобы библиотека знала, чья она.', connecting: 'Подключаю…', needCode: 'Сначала введите код с устройства.', failed: 'Не удалось подключить', blocked: 'Вход через Google здесь не загрузился. Подтвердите код в приложении на телефоне.', done: 'Готово. Можно закрыть эту страницу и вернуться назад.' , button: 'Войти через Google' , sync: 'Синхронизация с приложением' },
-  et: { title: 'Ühenda see seade', intro: 'Logi sisse sama Google’i kontoga, mida kasutad telefonis - kõik siin salvestatu jõuab samasse kogusse.', type: 'Sisesta seadmes näidatud kaheksakohaline kood:', note: 'Rohkem midagi ei küsita - ainult nimi ja e-post, et kogu teaks, kelle oma see on.', connecting: 'Ühendan…', needCode: 'Sisesta esmalt seadme kood.', failed: 'Ühendamine ebaõnnestus', blocked: 'Google’i sisselogimine ei laadinud siin. Kinnita kood telefonirakenduses.', done: 'Valmis. Selle lehe võib sulgeda ja tagasi minna.' , button: 'Jätka Google’iga' , sync: 'Sünkroonimine rakendusega' },
-  de: { title: 'Dieses Gerät verbinden', intro: 'Melden Sie sich mit demselben Google-Konto an wie auf dem Telefon - alles Gespeicherte landet in derselben Sammlung.', type: 'Geben Sie den achtstelligen Code vom Gerät ein:', note: 'Mehr wird nicht abgefragt - nur Name und E-Mail, damit die Sammlung weiß, wem sie gehört.', connecting: 'Verbinde…', needCode: 'Geben Sie zuerst den Code vom Gerät ein.', failed: 'Verbindung fehlgeschlagen', blocked: 'Die Google-Anmeldung konnte hier nicht geladen werden. Bestätigen Sie den Code in der Telefon-App.', done: 'Verbunden. Sie können diese Seite schließen.' , button: 'Mit Google fortfahren' , sync: 'Mit der App synchronisieren' },
-  fr: { title: 'Connecter cet appareil', intro: 'Connectez-vous avec le compte Google de votre téléphone : tout ce que vous enregistrez ici rejoint la même bibliothèque.', type: 'Saisissez le code à huit caractères affiché sur l’appareil :', note: 'Rien d’autre n’est demandé - seulement votre nom et votre e-mail, pour savoir à qui appartient la bibliothèque.', connecting: 'Connexion…', needCode: 'Saisissez d’abord le code de l’appareil.', failed: 'Connexion impossible', blocked: 'La connexion Google n’a pas pu se charger ici. Validez le code dans l’application du téléphone.', done: 'Connecté. Vous pouvez fermer cette page.' , button: 'Continuer avec Google' , sync: 'Synchroniser avec l’application' },
-  es: { title: 'Conectar este dispositivo', intro: 'Inicia sesión con la misma cuenta de Google que en el teléfono: todo lo que guardes aquí irá a la misma biblioteca.', type: 'Escribe el código de ocho caracteres que muestra el dispositivo:', note: 'No se pide nada más: solo tu nombre y tu correo, para saber de quién es la biblioteca.', connecting: 'Conectando…', needCode: 'Escribe primero el código del dispositivo.', failed: 'No se pudo conectar', blocked: 'El inicio de sesión de Google no se cargó aquí. Aprueba el código en la app del teléfono.', done: 'Conectado. Ya puedes cerrar esta página.' , button: 'Continuar con Google' , sync: 'Sincronizar con la aplicación' },
-  it: { title: 'Collega questo dispositivo', intro: 'Accedi con lo stesso account Google del telefono: tutto ciò che salvi qui finisce nella stessa raccolta.', type: 'Digita il codice di otto caratteri mostrato sul dispositivo:', note: 'Non viene chiesto altro: solo nome ed e-mail, perché la raccolta sappia di chi è.', connecting: 'Collegamento…', needCode: 'Digita prima il codice del dispositivo.', failed: 'Impossibile collegare', blocked: 'L’accesso Google non si è caricato qui. Approva il codice nell’app del telefono.', done: 'Collegato. Puoi chiudere questa pagina.' , button: 'Continua con Google' , sync: 'Sincronizza con l’app' },
-  pt: { title: 'Conectar este dispositivo', intro: 'Entre com a mesma conta do Google do celular - tudo o que você salvar aqui vai para a mesma biblioteca.', type: 'Digite o código de oito caracteres mostrado no dispositivo:', note: 'Nada mais é pedido - só nome e e-mail, para a biblioteca saber de quem é.', connecting: 'Conectando…', needCode: 'Digite primeiro o código do dispositivo.', failed: 'Não foi possível conectar', blocked: 'O login do Google não carregou aqui. Aprove o código no app do celular.', done: 'Conectado. Você já pode fechar esta página.' , button: 'Continuar com Google' , sync: 'Sincronizar com a aplicação' },
-  pl: { title: 'Połącz to urządzenie', intro: 'Zaloguj się tym samym kontem Google co w telefonie - wszystko, co tu zapiszesz, trafi do tej samej biblioteki.', type: 'Wpisz ośmioznakowy kod pokazany na urządzeniu:', note: 'O nic więcej nie pytamy - tylko imię i e-mail, żeby biblioteka wiedziała, czyja jest.', connecting: 'Łączę…', needCode: 'Najpierw wpisz kod z urządzenia.', failed: 'Nie udało się połączyć', blocked: 'Logowanie Google nie wczytało się tutaj. Zatwierdź kod w aplikacji na telefonie.', done: 'Połączono. Możesz zamknąć tę stronę.' , button: 'Kontynuuj z Google' , sync: 'Synchronizacja z aplikacją' },
-  uk: { title: 'Підключити цей пристрій', intro: 'Увійдіть тим самим обліковим записом Google, що й на телефоні: усе збережене потрапить до тієї самої бібліотеки.', type: 'Введіть восьмизначний код, показаний на пристрої:', note: 'Більше нічого не запитується - лише ім’я та пошта, щоб бібліотека знала, чия вона.', connecting: 'Підключаю…', needCode: 'Спершу введіть код із пристрою.', failed: 'Не вдалося підключити', blocked: 'Вхід через Google тут не завантажився. Підтвердіть код у застосунку на телефоні.', done: 'Готово. Цю сторінку можна закрити.' , button: 'Увійти через Google' , sync: 'Синхронізація із застосунком' },
-  nl: { title: 'Dit apparaat verbinden', intro: 'Meld je aan met hetzelfde Google-account als op je telefoon - alles wat je hier bewaart, komt in dezelfde bibliotheek.', type: 'Typ de code van acht tekens die op het apparaat staat:', note: 'Meer wordt niet gevraagd - alleen je naam en e-mail, zodat de bibliotheek weet van wie die is.', connecting: 'Verbinden…', needCode: 'Typ eerst de code van het apparaat.', failed: 'Verbinden lukte niet', blocked: 'Google-aanmelding kon hier niet laden. Keur de code goed in de telefoon-app.', done: 'Verbonden. Je kunt deze pagina sluiten.' , button: 'Doorgaan met Google' , sync: 'Synchroniseren met de app' },
-  tr: { title: 'Bu cihazı bağla', intro: 'Telefonunuzdaki Google hesabıyla giriş yapın; burada kaydettiğiniz her şey aynı kütüphaneye gider.', type: 'Cihazda görünen sekiz karakterli kodu yazın:', note: 'Başka bir şey istenmez - yalnızca adınız ve e-postanız, kütüphanenin kime ait olduğu bilinsin diye.', connecting: 'Bağlanıyor…', needCode: 'Önce cihazdaki kodu yazın.', failed: 'Bağlanılamadı', blocked: 'Google girişi burada yüklenemedi. Kodu telefon uygulamasında onaylayın.', done: 'Bağlandı. Bu sayfayı kapatabilirsiniz.' , button: 'Google ile devam et' , sync: 'Uygulamayla eşitle' },
-  sv: { title: 'Anslut den här enheten', intro: 'Logga in med samma Google-konto som i telefonen - allt du sparar hamnar i samma bibliotek.', type: 'Skriv den åttatecken långa koden som visas på enheten:', note: 'Inget annat efterfrågas - bara namn och e-post, så att biblioteket vet vems det är.', connecting: 'Ansluter…', needCode: 'Skriv först koden från enheten.', failed: 'Kunde inte ansluta', blocked: 'Google-inloggningen kunde inte laddas här. Godkänn koden i telefonappen i stället.', done: 'Ansluten. Du kan stänga sidan.' , button: 'Fortsätt med Google' , sync: 'Synkronisera med appen' },
-  fi: { title: 'Yhdistä tämä laite', intro: 'Kirjaudu samalla Google-tilillä kuin puhelimessa - kaikki tallentamasi päätyy samaan kirjastoon.', type: 'Kirjoita laitteessa näkyvä kahdeksanmerkkinen koodi:', note: 'Muuta ei kysytä - vain nimi ja sähköposti, jotta kirjasto tietää kenen se on.', connecting: 'Yhdistetään…', needCode: 'Kirjoita ensin laitteen koodi.', failed: 'Yhdistäminen ei onnistunut', blocked: 'Google-kirjautuminen ei latautunut tässä. Hyväksy koodi puhelimen sovelluksessa.', done: 'Yhdistetty. Voit sulkea tämän sivun.' , button: 'Jatka Google-tilillä' , sync: 'Synkronoi sovelluksen kanssa' },
+  en: { replaceAsk: 'This account is already signed in on two devices, the most a free account allows. Disconnect the one used longest ago and connect this one?', title: 'Connect this device', intro: 'Sign in with the same Google account you use on your phone, and everything you save here lands in the same library.', type: 'Type the eight-character code shown on the device:', note: 'Nothing else is asked for - only your name and e-mail, so the library knows whose it is.', connecting: 'Connecting…', needCode: 'Type the code from the device first.', failed: 'Could not connect', blocked: 'Google sign-in could not load here. Approve the code in the phone app instead.', done: 'Connected. You can close this page and go back.' , button: 'Continue with Google' , sync: 'Sync with the app' },
+  ru: { replaceAsk: 'Аккаунт уже подключён к двум устройствам — это максимум для бесплатного аккаунта. Отключить то, которым пользовались давнее всего, и подключить это?', title: 'Подключить это устройство', intro: 'Войдите тем же аккаунтом Google, что и на телефоне: всё сохранённое здесь попадёт в ту же библиотеку.', type: 'Введите восьмизначный код, показанный на устройстве:', note: 'Больше ничего не спрашивается - только имя и почта, чтобы библиотека знала, чья она.', connecting: 'Подключаю…', needCode: 'Сначала введите код с устройства.', failed: 'Не удалось подключить', blocked: 'Вход через Google здесь не загрузился. Подтвердите код в приложении на телефоне.', done: 'Готово. Можно закрыть эту страницу и вернуться назад.' , button: 'Войти через Google' , sync: 'Синхронизация с приложением' },
+  et: { replaceAsk: 'See konto on juba kahes seadmes sisse logitud – rohkem tasuta konto ei luba. Kas ühendada lahti kõige kauem kasutamata seade ja ühendada see?', title: 'Ühenda see seade', intro: 'Logi sisse sama Google’i kontoga, mida kasutad telefonis - kõik siin salvestatu jõuab samasse kogusse.', type: 'Sisesta seadmes näidatud kaheksakohaline kood:', note: 'Rohkem midagi ei küsita - ainult nimi ja e-post, et kogu teaks, kelle oma see on.', connecting: 'Ühendan…', needCode: 'Sisesta esmalt seadme kood.', failed: 'Ühendamine ebaõnnestus', blocked: 'Google’i sisselogimine ei laadinud siin. Kinnita kood telefonirakenduses.', done: 'Valmis. Selle lehe võib sulgeda ja tagasi minna.' , button: 'Jätka Google’iga' , sync: 'Sünkroonimine rakendusega' },
+  de: { replaceAsk: 'Dieses Konto ist schon auf zwei Geräten angemeldet, mehr erlaubt ein kostenloses Konto nicht. Das am längsten nicht benutzte trennen und dieses verbinden?', title: 'Dieses Gerät verbinden', intro: 'Melden Sie sich mit demselben Google-Konto an wie auf dem Telefon - alles Gespeicherte landet in derselben Sammlung.', type: 'Geben Sie den achtstelligen Code vom Gerät ein:', note: 'Mehr wird nicht abgefragt - nur Name und E-Mail, damit die Sammlung weiß, wem sie gehört.', connecting: 'Verbinde…', needCode: 'Geben Sie zuerst den Code vom Gerät ein.', failed: 'Verbindung fehlgeschlagen', blocked: 'Die Google-Anmeldung konnte hier nicht geladen werden. Bestätigen Sie den Code in der Telefon-App.', done: 'Verbunden. Sie können diese Seite schließen.' , button: 'Mit Google fortfahren' , sync: 'Mit der App synchronisieren' },
+  fr: { replaceAsk: 'Ce compte est déjà connecté sur deux appareils, le maximum pour un compte gratuit. Déconnecter celui utilisé il y a le plus longtemps et connecter celui-ci ?', title: 'Connecter cet appareil', intro: 'Connectez-vous avec le compte Google de votre téléphone : tout ce que vous enregistrez ici rejoint la même bibliothèque.', type: 'Saisissez le code à huit caractères affiché sur l’appareil :', note: 'Rien d’autre n’est demandé - seulement votre nom et votre e-mail, pour savoir à qui appartient la bibliothèque.', connecting: 'Connexion…', needCode: 'Saisissez d’abord le code de l’appareil.', failed: 'Connexion impossible', blocked: 'La connexion Google n’a pas pu se charger ici. Validez le code dans l’application du téléphone.', done: 'Connecté. Vous pouvez fermer cette page.' , button: 'Continuer avec Google' , sync: 'Synchroniser avec l’application' },
+  es: { replaceAsk: 'Esta cuenta ya tiene la sesión iniciada en dos dispositivos, el máximo de una cuenta gratuita. ¿Desconectar el que lleva más tiempo sin usarse y conectar este?', title: 'Conectar este dispositivo', intro: 'Inicia sesión con la misma cuenta de Google que en el teléfono: todo lo que guardes aquí irá a la misma biblioteca.', type: 'Escribe el código de ocho caracteres que muestra el dispositivo:', note: 'No se pide nada más: solo tu nombre y tu correo, para saber de quién es la biblioteca.', connecting: 'Conectando…', needCode: 'Escribe primero el código del dispositivo.', failed: 'No se pudo conectar', blocked: 'El inicio de sesión de Google no se cargó aquí. Aprueba el código en la app del teléfono.', done: 'Conectado. Ya puedes cerrar esta página.' , button: 'Continuar con Google' , sync: 'Sincronizar con la aplicación' },
+  it: { replaceAsk: 'Questo account è già connesso su due dispositivi, il massimo per un account gratuito. Scollegare quello usato meno di recente e collegare questo?', title: 'Collega questo dispositivo', intro: 'Accedi con lo stesso account Google del telefono: tutto ciò che salvi qui finisce nella stessa raccolta.', type: 'Digita il codice di otto caratteri mostrato sul dispositivo:', note: 'Non viene chiesto altro: solo nome ed e-mail, perché la raccolta sappia di chi è.', connecting: 'Collegamento…', needCode: 'Digita prima il codice del dispositivo.', failed: 'Impossibile collegare', blocked: 'L’accesso Google non si è caricato qui. Approva il codice nell’app del telefono.', done: 'Collegato. Puoi chiudere questa pagina.' , button: 'Continua con Google' , sync: 'Sincronizza con l’app' },
+  pt: { replaceAsk: 'Esta conta já está conectada em dois dispositivos, o máximo de uma conta gratuita. Desconectar o que está há mais tempo sem uso e conectar este?', title: 'Conectar este dispositivo', intro: 'Entre com a mesma conta do Google do celular - tudo o que você salvar aqui vai para a mesma biblioteca.', type: 'Digite o código de oito caracteres mostrado no dispositivo:', note: 'Nada mais é pedido - só nome e e-mail, para a biblioteca saber de quem é.', connecting: 'Conectando…', needCode: 'Digite primeiro o código do dispositivo.', failed: 'Não foi possível conectar', blocked: 'O login do Google não carregou aqui. Aprove o código no app do celular.', done: 'Conectado. Você já pode fechar esta página.' , button: 'Continuar com Google' , sync: 'Sincronizar com a aplicação' },
+  pl: { replaceAsk: 'To konto jest już zalogowane na dwóch urządzeniach — to maksimum dla darmowego konta. Odłączyć to, którego nie używano najdłużej, i połączyć to?', title: 'Połącz to urządzenie', intro: 'Zaloguj się tym samym kontem Google co w telefonie - wszystko, co tu zapiszesz, trafi do tej samej biblioteki.', type: 'Wpisz ośmioznakowy kod pokazany na urządzeniu:', note: 'O nic więcej nie pytamy - tylko imię i e-mail, żeby biblioteka wiedziała, czyja jest.', connecting: 'Łączę…', needCode: 'Najpierw wpisz kod z urządzenia.', failed: 'Nie udało się połączyć', blocked: 'Logowanie Google nie wczytało się tutaj. Zatwierdź kod w aplikacji na telefonie.', done: 'Połączono. Możesz zamknąć tę stronę.' , button: 'Kontynuuj z Google' , sync: 'Synchronizacja z aplikacją' },
+  uk: { replaceAsk: 'Акаунт уже підключено до двох пристроїв — це максимум для безкоштовного акаунта. Відключити той, яким користувалися найдавніше, і підключити цей?', title: 'Підключити цей пристрій', intro: 'Увійдіть тим самим обліковим записом Google, що й на телефоні: усе збережене потрапить до тієї самої бібліотеки.', type: 'Введіть восьмизначний код, показаний на пристрої:', note: 'Більше нічого не запитується - лише ім’я та пошта, щоб бібліотека знала, чия вона.', connecting: 'Підключаю…', needCode: 'Спершу введіть код із пристрою.', failed: 'Не вдалося підключити', blocked: 'Вхід через Google тут не завантажився. Підтвердіть код у застосунку на телефоні.', done: 'Готово. Цю сторінку можна закрити.' , button: 'Увійти через Google' , sync: 'Синхронізація із застосунком' },
+  nl: { replaceAsk: 'Dit account is al op twee apparaten ingelogd, het maximum voor een gratis account. Het langst niet gebruikte loskoppelen en dit koppelen?', title: 'Dit apparaat verbinden', intro: 'Meld je aan met hetzelfde Google-account als op je telefoon - alles wat je hier bewaart, komt in dezelfde bibliotheek.', type: 'Typ de code van acht tekens die op het apparaat staat:', note: 'Meer wordt niet gevraagd - alleen je naam en e-mail, zodat de bibliotheek weet van wie die is.', connecting: 'Verbinden…', needCode: 'Typ eerst de code van het apparaat.', failed: 'Verbinden lukte niet', blocked: 'Google-aanmelding kon hier niet laden. Keur de code goed in de telefoon-app.', done: 'Verbonden. Je kunt deze pagina sluiten.' , button: 'Doorgaan met Google' , sync: 'Synchroniseren met de app' },
+  tr: { replaceAsk: 'Bu hesap zaten iki cihazda açık; ücretsiz hesap için sınır bu. En uzun süredir kullanılmayanın bağlantısı kesilip bu cihaz bağlansın mı?', title: 'Bu cihazı bağla', intro: 'Telefonunuzdaki Google hesabıyla giriş yapın; burada kaydettiğiniz her şey aynı kütüphaneye gider.', type: 'Cihazda görünen sekiz karakterli kodu yazın:', note: 'Başka bir şey istenmez - yalnızca adınız ve e-postanız, kütüphanenin kime ait olduğu bilinsin diye.', connecting: 'Bağlanıyor…', needCode: 'Önce cihazdaki kodu yazın.', failed: 'Bağlanılamadı', blocked: 'Google girişi burada yüklenemedi. Kodu telefon uygulamasında onaylayın.', done: 'Bağlandı. Bu sayfayı kapatabilirsiniz.' , button: 'Google ile devam et' , sync: 'Uygulamayla eşitle' },
+  sv: { replaceAsk: 'Kontot är redan inloggat på två enheter, det mesta ett gratiskonto tillåter. Koppla från den som använts för längst sedan och anslut den här?', title: 'Anslut den här enheten', intro: 'Logga in med samma Google-konto som i telefonen - allt du sparar hamnar i samma bibliotek.', type: 'Skriv den åttatecken långa koden som visas på enheten:', note: 'Inget annat efterfrågas - bara namn och e-post, så att biblioteket vet vems det är.', connecting: 'Ansluter…', needCode: 'Skriv först koden från enheten.', failed: 'Kunde inte ansluta', blocked: 'Google-inloggningen kunde inte laddas här. Godkänn koden i telefonappen i stället.', done: 'Ansluten. Du kan stänga sidan.' , button: 'Fortsätt med Google' , sync: 'Synkronisera med appen' },
+  fi: { replaceAsk: 'Tili on jo kirjautuneena kahdella laitteella, mikä on ilmaisen tilin enimmäismäärä. Poistetaanko pisimpään käyttämätön laite ja yhdistetään tämä?', title: 'Yhdistä tämä laite', intro: 'Kirjaudu samalla Google-tilillä kuin puhelimessa - kaikki tallentamasi päätyy samaan kirjastoon.', type: 'Kirjoita laitteessa näkyvä kahdeksanmerkkinen koodi:', note: 'Muuta ei kysytä - vain nimi ja sähköposti, jotta kirjasto tietää kenen se on.', connecting: 'Yhdistetään…', needCode: 'Kirjoita ensin laitteen koodi.', failed: 'Yhdistäminen ei onnistunut', blocked: 'Google-kirjautuminen ei latautunut tässä. Hyväksy koodi puhelimen sovelluksessa.', done: 'Yhdistetty. Voit sulkea tämän sivun.' , button: 'Jatka Google-tilillä' , sync: 'Synkronoi sovelluksen kanssa' },
 };
 
 /// The language asked for, or the best of the ones the browser says it reads.
@@ -675,6 +975,7 @@ const linkPage = (code: string, lang: string) => {
 <html lang="${lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subtitle Notes</title>
+<link rel="icon" href="${brandFavicon}">
 <script>
   // Sent here by a button that already said "Continue with Google". Going
   // through a page with a single button on it is one click too many, and a
@@ -712,9 +1013,8 @@ const linkPage = (code: string, lang: string) => {
   main { width:100%; max-width:23.5rem; padding:30px 28px 26px; border-radius:20px;
          background:var(--card); border:1px solid var(--hair);
          box-shadow:0 1px 2px rgb(var(--shade)/.06), 0 22px 48px -26px rgb(var(--shade)/.35); }
-  .mark { width:46px; height:46px; margin-bottom:18px; border-radius:14px;
-          display:grid; place-items:center; background:var(--accent); color:var(--accentInk); }
-  .mark svg { width:26px; height:26px; display:block; }
+  .mark { width:46px; height:46px; margin-bottom:18px; }
+  .mark svg { width:100%; height:100%; display:block; }
   h1 { margin:0 0 7px; font-size:1.4rem; line-height:1.22; letter-spacing:-.021em;
        font-weight:650; text-wrap:balance; }
   .lede { margin:0 0 22px; color:var(--soft); font-size:14.5px; line-height:1.5; text-wrap:pretty; }
@@ -760,9 +1060,7 @@ const linkPage = (code: string, lang: string) => {
   [hidden] { display:none !important; }
 </style></head><body><main>
   <div id="ask">
-    <div class="mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="currentColor" opacity=".2"/><rect x="2.5" y="5" width="19" height="14" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 11h11M6.5 14.5h6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-    </div>
+    <div class="mark">${brandIcon()}</div>
     <h1>${say.title}</h1>
     <p class="lede">${say.intro}</p>
     ${code
@@ -802,11 +1100,20 @@ const linkPage = (code: string, lang: string) => {
     const code = codeNow();
     if (!code) return tell(SAY.needCode, true);
     tell(SAY.connecting);
-    const reply = await fetch('/v1/pairings/approve-google', {
+    const approve = (replace) => fetch('/v1/pairings/approve-google', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code, access_token: credential }),
+      body: JSON.stringify({ code, access_token: credential, replace_oldest: replace }),
     });
-    const body = await reply.json().catch(() => ({}));
+    let reply = await approve(false);
+    let body = await reply.json().catch(() => ({}));
+    // A free account at its two devices: say so, and offer to free the one
+    // used longest ago rather than leave the person stuck on this page.
+    if (!reply.ok && body.code === 'device_limit') {
+      if (confirm(SAY.replaceAsk)) {
+        reply = await approve(true);
+        body = await reply.json().catch(() => ({}));
+      }
+    }
     if (!reply.ok) return tell(body.detail || SAY.failed, true);
     document.getElementById('ask').hidden = true;
     document.getElementById('ok').hidden = false;
@@ -860,14 +1167,33 @@ const linkPage = (code: string, lang: string) => {
 /// opening `/library` on the same Worker gives it the same Google account and
 /// API origin as the phone, even on a borrowed computer.
 const PAGE_STYLE = `
-  :root { color-scheme: light dark; }
-  body { margin: 0 auto; padding: 2.5rem 1.25rem; max-width: 34rem;
-         font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  h1 { font-size: 1.6rem; line-height: 1.25; }
-  h2 { font-size: 1.15rem; margin-top: 2rem; }
-  li { margin-bottom: .5rem; }
-  code { padding: .1rem .3rem; border-radius: .25rem; background: rgba(127,127,127,.18); }
-  .updated { color: #888; font-size: .9rem; }`;
+  :root { color-scheme: light dark; --paper:#faf8f4; --card:#fff; --ink:#14201c; --soft:#65746e; --hair:#e4dfd5; --accent:#1e7a4c; --wash:#e7f2ea; --danger:#a53f3a; }
+  @media (prefers-color-scheme: dark) { :root { --paper:#101614; --card:#151d1a; --ink:#eaf1ed; --soft:#9aa9a1; --hair:#293630; --accent:#64c795; --wash:#17241f; --danger:#ef8b83; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.68 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  .site-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; max-width:58rem; margin:0 auto; padding:1.2rem 1.25rem; border-bottom:1px solid var(--hair); }
+  .site-brand { display:inline-flex; align-items:center; gap:.65rem; color:inherit; text-decoration:none; font-weight:720; letter-spacing:-.02em; }
+  .site-brand svg { display:block; width:31px; height:31px; }
+  .site-nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.9rem; font-size:.88rem; }
+  .site-nav a, footer a { color:var(--soft); text-decoration:none; }
+  .site-nav a:hover, footer a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  main { width:min(100% - 2.5rem, 46rem); margin:0 auto; padding:clamp(2.5rem,8vw,5rem) 0 4rem; }
+  h1 { max-width:18ch; margin:0; font-size:clamp(2rem,5vw,3.15rem); line-height:1.08; letter-spacing:-.045em; text-wrap:balance; }
+  .updated { margin:.85rem 0 2.8rem; color:var(--soft); font-size:.9rem; }
+  h2 { margin:2.65rem 0 .7rem; padding-top:1.35rem; border-top:1px solid var(--hair); font-size:1.08rem; letter-spacing:-.018em; }
+  p { max-width:66ch; margin:.8rem 0 1.05rem; }
+  ul, ol { max-width:64ch; margin:1rem 0; padding-left:1.25rem; }
+  li + li { margin-top:.62rem; }
+  strong { font-weight:730; }
+  a { color:var(--accent); }
+  .notice { max-width:66ch; margin:2rem 0; padding:1rem 1.15rem; border-left:4px solid var(--accent); background:var(--wash); border-radius:0 12px 12px 0; }
+  .notice.danger { border-left-color:var(--danger); }
+  footer { max-width:58rem; margin:0 auto; padding:1.5rem 1.25rem 2.5rem; border-top:1px solid var(--hair); color:var(--soft); font-size:.9rem; }
+  footer nav { display:flex; flex-wrap:wrap; gap:1rem; }
+  @media (max-width:34rem) { .site-header { align-items:flex-start; flex-direction:column; } .site-nav { justify-content:flex-start; } }`;
+
+const LEGAL_HEADER = `<header class="site-header"><a class="site-brand" href="/">${brandIcon()}<span>Subtitle Notes</span></a><nav class="site-nav"><a href="/library">Library</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>`;
+const LEGAL_FOOTER = `<footer><nav><a href="/">Subtitle Notes</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a><a href="mailto:solutionalgorithms@gmail.com">Contact</a></nav></footer>`;
 
 /// Google Play will not publish an app that collects an email address without
 /// a policy that says so. It is served from the worker for the same reason as
@@ -876,13 +1202,13 @@ const PRIVACY_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subtitle Notes - Privacy Policy</title>
-<style>${PAGE_STYLE}</style></head><body>
+<link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
 <h1>Privacy Policy</h1>
-<p class="updated">Subtitle Notes &middot; last updated 17 August 2026</p>
+<p class="updated">Subtitle Notes &middot; last updated 3 October 2026</p>
 
 <p>Subtitle Notes saves words you highlight while watching something, translates
 them, and keeps them so you can study them later. This page says exactly what is
-stored and who else sees it.</p>
+stored, who can see it, and how the friends feature stays safe.</p>
 
 <h2>What is collected</h2>
 <ul>
@@ -891,47 +1217,94 @@ stored and who else sees it.</p>
       everyone else's. No password is ever seen or stored.</li>
   <li><strong>The text you highlight</strong>, its translation, and the title,
       season, episode and timecode of what you were watching.</li>
-  <li><strong>A nickname, your friend list and your likes</strong>, if you choose
-      to use the social part of the app. Your nickname and the words you save
-      are visible to people you are friends with; you can turn that off in
-      Settings.</li>
+  <li><strong>A nickname, your friend list, likes and safety reports</strong>, if
+      you choose to use the social part of the app. Sharing is off by default.
+      If you turn it on, your nickname and saved words can be visible only to
+      people who add you in Subtitle Notes. A report records the item or person
+      reported and the reason so we can investigate it.</li>
+  <li><strong>An age-eligibility date</strong>, after you complete the neutral
+      date-of-birth screen. We use the date of birth only to calculate when
+      social features may become available, then retain that eligibility date
+      rather than your birth date. For a child account, a guardian confirmation
+      is also recorded.</li>
 </ul>
 <p>There is no advertising, no analytics, no tracking across other apps or
 sites, and nothing is sold or shared for marketing.</p>
 
+<h2>Android subtitle reader and screen access</h2>
+<p>If you enable translation over other apps, Subtitle Notes uses Android
+Accessibility access when you hold the left edge of the screen over a video,
+or, with the phone upright, the middle of the top edge by the camera in any
+app. Only then does it read visible text or take a screenshot to recognise the
+words on your phone. The screenshot is processed on your phone and is not
+uploaded. The service also checks which app is in front so the edge works only
+where it should; this check happens on the phone and is not sent anywhere.</p>
+<p>For a translation, the words you select are sent from your phone to Google
+Translate and to the Subtitle Notes server. In Careful mode, the surrounding
+subtitle line is sent to the Subtitle Notes server as context too. Translation
+providers may process this text as described below. To pause some players
+without their controls appearing, Subtitle Notes may tap the paused video once,
+the same tap you would make yourself; it does not tap anything else.</p>
+<p>If you choose to save a selection, its selected text, subtitle context,
+translation and source app name are stored in your account. Depending on your
+setting, you review the selection first or it is saved automatically. This
+screen access is not used for advertising or analytics. The Android
+Accessibility feature is optional; declining it does not prevent you from
+using your library.</p>
+
 <h2>Who else sees the text</h2>
-<p>To translate a highlighted line, the text of that line is sent to Google
-Translate and to Cloudflare Workers AI. Only the line itself is sent - never
-your email, your name, or anything identifying you. These services translate the
-text and return the result.</p>
+<p>To translate a highlighted line, the text of that line can be sent to Google
+Translate, MyMemory, Groq or Cloudflare Workers AI. If you choose to connect your own
+AI key, it can also be sent to the provider you selected. Only the line and its
+context are sent - never your email, your name, or anything identifying you.
+These services return the translation or explanation.</p>
+<p>On Android, the words you select over another app also go to Google
+Translate directly from your phone, without your account details. Like any
+request made over the internet, it reaches Google from your phone's IP
+address.</p>
+
+<h2>Friends, blocking and reports</h2>
+<p>You can remove a friend at any time. Blocking someone immediately hides both
+of you from each other's search results and feeds, and removes the connection.
+You can report a person or a shared word from the three-dot menu. Reports are
+reviewed for safety and are retained only while needed to handle the report.</p>
 
 <h2>Where it is stored</h2>
 <p>In a Cloudflare D1 database, reachable only through this application's
 interface. Your words are kept until you delete them or delete your account.</p>
+<p>So that the same line is not processed twice, the reading of a selected text
+in a given line (the text, the line and their translation) is also kept for up
+to 60 days without any link to an account. It is used only when exactly the
+same text in exactly the same line is selected again.</p>
 
 <h2>Deleting your data</h2>
-<p>Delete a single word by swiping it away in the app. To remove everything,
-open <strong>Settings &rarr; Delete account</strong>, or follow the steps at
+<p>Delete a single word by swiping it away in the app; detailed instructions
+are at <a href="/delete-data">/delete-data</a>. To remove everything, open
+<strong>Settings &rarr; Delete account</strong>, or follow the steps at
 <a href="/delete-account">/delete-account</a>. Deletion is immediate and cannot
 be undone.</p>
 
 <h2>Children</h2>
-<p>The app is not directed at children under 13 and does not knowingly collect
-their data.</p>
+<p>Subtitle Notes can be used for private language learning by children. Social
+features, including finding people, sharing words and likes, stay unavailable
+until the account reaches the age set out in the app. A parent or guardian must
+confirm child learning mode before it is enabled. We do not store a child’s
+birth date; we retain only the derived date when social features may unlock.</p>
 
 <h2>Contact</h2>
-<p><a href="mailto:andreas.sultseng228@gmail.com">andreas.sultseng228@gmail.com</a></p>
-</body></html>`;
+<p><a href="mailto:solutionalgorithms@gmail.com">solutionalgorithms@gmail.com</a></p>
+</main>${LEGAL_FOOTER}</body></html>`;
 
 const DELETE_ACCOUNT_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delete your Subtitle Notes account</title>
-<style>${PAGE_STYLE}</style></head><body>
+<link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
 <h1>Delete your Subtitle Notes account</h1>
-<p>Deleting the account removes everything it holds: your saved words and their
-translations, your likes, your friend connections, and any paired computers.
-Nothing is kept afterwards, and the deletion cannot be undone.</p>
+<p class="notice danger">Deleting the account removes everything it holds: your saved words and their
+translations, your likes, friend connections, blocks, safety reports, any paired
+computers, and the age-eligibility/guardian-confirmation record. Nothing is kept
+afterwards, and the deletion cannot be undone.</p>
 <h2>From the app</h2>
 <ol>
   <li>Open <strong>Subtitle Notes</strong> on your phone.</li>
@@ -939,12 +1312,117 @@ Nothing is kept afterwards, and the deletion cannot be undone.</p>
   <li>Choose <strong>Delete account</strong> and confirm.</li>
 </ol>
 <h2>Without the app</h2>
-<p>Write to <a href="mailto:andreas.sultseng228@gmail.com?subject=Delete%20my%20Subtitle%20Notes%20account">andreas.sultseng228@gmail.com</a>
+<p>Write to <a href="mailto:solutionalgorithms@gmail.com?subject=Delete%20my%20Subtitle%20Notes%20account">solutionalgorithms@gmail.com</a>
 from the email address you signed in with. The account is deleted within 30 days
 of the request, and usually the same week.</p>
-</body></html>`;
+</main>${LEGAL_FOOTER}</body></html>`;
 
-async function card(row: any) { return { ...row, archived: Boolean(row.archived), pending_translation: Boolean(row.needs_translation), synonyms: JSON.parse(row.synonyms_json ?? '[]'), sense_note: row.sense_note ?? null, variants: undefined, examples: undefined, created_at: row.created_at }; }
+const DELETE_DATA_PAGE = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete Subtitle Notes data</title>
+<link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
+<h1>Delete Subtitle Notes data</h1>
+<p class="updated">Subtitle Notes &middot; last updated 14 September 2026</p>
+<h2>Delete a saved word without deleting your account</h2>
+<ol>
+  <li>Open <strong>Library</strong> in the Subtitle Notes app.</li>
+  <li>Open a saved word and choose <strong>Delete</strong> (or use the delete
+      gesture shown in the library).</li>
+</ol>
+<p>This permanently removes that saved text, translation, context, subtitle
+metadata and its review progress from your account. You can also remove a
+friend, unlike a shared word, or unblock a person in the Friends section.</p>
+<h2>Request help</h2>
+<p>If you cannot access the app, write to
+<a href="mailto:solutionalgorithms@gmail.com?subject=Delete%20my%20Subtitle%20Notes%20data">solutionalgorithms@gmail.com</a>
+from the email address used to sign in. Tell us which saved data you want
+deleted. Requests are handled within 30 days, usually within one week.</p>
+<h2>Delete everything</h2>
+<p>To delete the account and all associated data, follow
+<a href="/delete-account">these account deletion instructions</a>.</p>
+</main>${LEGAL_FOOTER}</body></html>`;
+
+const TERMS_PAGE = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtitle Notes - Terms of Service</title>
+<link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
+<h1>Terms of Service</h1>
+<p class="updated">Subtitle Notes &middot; last updated 14 September 2026</p>
+<p>These terms apply to the Subtitle Notes browser extension, Windows companion
+app, Android app and website.</p>
+<h2>Using Subtitle Notes</h2>
+<p>You may use Subtitle Notes to translate and save subtitle text for your own
+language learning. You are responsible for the content you choose to save or
+share and for having the rights needed to use it.</p>
+<h2>Shared words and safety</h2>
+<p>Sharing is optional and off by default. Do not post spam, scams, harassment,
+sexual or explicit material, threats, violent material, or content that violates
+someone else's rights. We may remove shared material, restrict an account, or
+take other action when needed to keep the service safe. You can report a person
+or word and block a person directly in the Friends section of the app.</p>
+<h2>Children and social features</h2>
+<p>Children may use the private learning mode. Friends, shared words, likes and
+people search are unavailable until the account reaches the age shown by the
+neutral age screen. A parent or guardian must confirm child learning mode.</p>
+<h2>Your account and data</h2>
+<p>Keep access to your Google account secure. You can delete your account in
+the app at any time. See our <a href="/privacy">Privacy Policy</a> and
+<a href="/delete-account">account deletion instructions</a> for details.</p>
+<h2>Service changes</h2>
+<p>Subtitle Notes is provided as available. Features can change or be suspended
+to improve security, comply with law, or maintain the service.</p>
+<h2>Contact</h2>
+<p><a href="mailto:solutionalgorithms@gmail.com">solutionalgorithms@gmail.com</a></p>
+</main>${LEGAL_FOOTER}</body></html>`;
+
+/// Cards saved before phrases were answered whole carry a one-word meaning
+/// for a phrase of several words ("disputed functionality" -> "спорный").
+/// Their full reading is already stored as 	ranslation, so it is shown
+/// instead - for every card, without having to read them all again.
+function phraseMeaning(row: any) {
+  const selected = clean(row.selected_text);
+  const whole = clean(row.translation);
+  // The whole translation stands in only when the expression IS what was
+  // highlighted. For a key word picked out of a sentence ("believe" in "can't
+  // believe my husband and I live in") it showed the whole sentence's
+  // translation as that word's meaning.
+  const key = clean(row.focus_phrase || row.focus_word);
+  const keyIsSelection = !key || termKey(key) === termKey(selected);
+  return wordsIn(selected).length > 1 && whole && (keyIsSelection || !clean(row.focus_translation))
+    ? whole
+    : row.focus_translation ?? null;
+}
+
+async function card(row: any) {
+  const selected = clean(row.selected_text);
+  const oldFocus = clean(row.focus_word || row.focus_phrase);
+  const focusWords = wordsIn(oldFocus.toLowerCase());
+  // A few older model responses promoted grammatical glue such as "its" to
+  // the title of a card. Do not keep showing that as a lesson: derive a real
+  // content word from the original subtitle until the background refinement
+  // writes the card again. Its previous one-word meaning is deliberately
+  // hidden as well, because it belongs to the discarded focus.
+  const badEnglishFocus =
+    (clean(row.source_lang) === 'en' || wordsIn(selected.toLowerCase()).includes('and')) &&
+    focusWords.length > 0 &&
+    focusWords.every((word) => stop.has(word.split("'")[0]));
+  const repaired = badEnglishFocus ? focus(selected, 'en') : null;
+  return {
+    ...row,
+    focus_translation: phraseMeaning(row),    ...(repaired
+      ? { focus_word: repaired.word, focus_phrase: repaired.phrase, focus_translation: null }
+      : {}),
+    archived: Boolean(row.archived),
+    pending_translation: Boolean(row.needs_translation),
+    synonyms: JSON.parse(row.synonyms_json ?? '[]'),
+    sense_note: row.sense_note ?? null,
+    variants: undefined,
+    examples: undefined,
+    created_at: row.created_at,
+  };
+}
 
 /// Days until a word is shown again, by how many times in a row it has been
 /// remembered. The last rung is nearly half a year, which is the point at which
@@ -971,21 +1449,62 @@ function person(row: any) {
   };
 }
 
+const SOCIAL_ACCESS_AGE = 13;
+
+function utcDay(value = new Date()) {
+  return value.toISOString().slice(0, 10);
+}
+
+/// Social features are intentionally unavailable until the neutral age gate
+/// has been completed and the derived eligibility date has arrived. This is
+/// checked by the Worker, not merely hidden by a client UI, so a paired browser
+/// or a modified app cannot bypass the child-safe mode.
+function socialAllowed(unlockAt: unknown) {
+  return typeof unlockAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(unlockAt) && unlockAt <= utcDay();
+}
+
+function requireSocialAccess(user: { social_unlock_at: string | null }) {
+  if (!user.social_unlock_at) throw new Error('Finish the age check before using Friends');
+  if (!socialAllowed(user.social_unlock_at)) {
+    throw new Error(`Friends unlock automatically on ${user.social_unlock_at}`);
+  }
+}
+
+function socialUnlockDate(birthDate: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+  if (!match) throw new Error('Enter a valid date of birth');
+  const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day || parsed > new Date()) {
+    throw new Error('Enter a valid date of birth');
+  }
+  if (year < 1900 || year > new Date().getUTCFullYear()) throw new Error('Enter a valid date of birth');
+  // `Date.UTC` intentionally handles 29 February as 1 March in a non-leap
+  // eligibility year, rather than producing an impossible date.
+  return utcDay(new Date(Date.UTC(year + SOCIAL_ACCESS_AGE, month - 1, day)));
+}
+
 async function profile(env: Env, id: string) {
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email, u.display_name, u.nickname, u.share_feed, u.language,
+    `SELECT u.id, u.email, u.display_name, u.nickname, u.share_feed, u.language, u.social_unlock_at,
             u.plan, u.plan_until, u.ai_provider, u.ai_hint,
             (SELECT COUNT(*) FROM friendships f WHERE f.follower_id = u.id) AS friend_count,
             (SELECT COUNT(*) FROM friendships f WHERE f.friend_id = u.id) AS follower_count
        FROM users u WHERE u.id = ?`
   ).bind(id).first<any>();
   if (!row) throw new Error('Unauthorized');
+  const ageGateRequired = !row.social_unlock_at;
+  const hasSocialAccess = socialAllowed(row.social_unlock_at);
   return {
     id: row.id,
     email: row.email,
     display_name: row.display_name ?? '',
     nickname: row.nickname ?? null,
-    share_feed: Number(row.share_feed ?? 1) > 0,
+    share_feed: hasSocialAccess && Number(row.share_feed ?? 0) > 0,
+    age_gate_required: ageGateRequired,
+    child_mode: !ageGateRequired && !hasSocialAccess,
+    social_available: hasSocialAccess,
+    social_unlock_at: row.social_unlock_at ?? null,
     language: row.language || 'ru',
     friend_count: Number(row.friend_count ?? 0),
     follower_count: Number(row.follower_count ?? 0),
@@ -1124,19 +1643,40 @@ async function enrich(
   // dictionary alone. A ceiling that returns an error would put a paywall in
   // the middle of a scene, which is the one thing this must never do.
   const full = depth === 'full' && allow.deep !== false;
+  // A card kept for study always asks for the study fields; over the deep
+  // ceiling the fast model writes them instead of the slow one.
+  const rich = depth === 'full';
   const mayModel = allow.smart !== false;
   // Detect first.  The old order treated a Spanish line as English in both
   // the model prompt and the dictionary, so neither answer was trustworthy.
-  const main = await translate(env, selected, false, language);
+  // Language detection and the contextual reading do not depend on each
+  // other.  They used to run one after the other, which made a careful
+  // browser reading feel like two network waits.  The model is explicitly
+  // told that the source can be automatic, so doing both at once is just as
+  // accurate and noticeably quicker.
+  const [main, smart] = await Promise.all([
+    translate(env, selected, false, language),
+    !mayModel ? Promise.resolve(null) : smartReading(
+      env,
+      selected,
+      context,
+      full ? SMART_MODEL_DEEP : SMART_MODEL_FAST,
+      language,
+      'auto',
+      rich,
+    ),
+  ]);
   const sourceLanguage = main.source;
-  const smart = !mayModel ? null : await smartReading(
-    env,
-    selected,
-    context,
-    full ? SMART_MODEL_DEEP : SMART_MODEL_FAST,
-    language,
-    sourceLanguage,
-  );
+  // A reading many times shorter than what was highlighted read something
+  // else: given a block of page text, a model translated its heading alone
+  // ("Contributions ..." -> "Вклад") and the card kept that as the meaning
+  // of the whole block. The provider's full translation is the honest one.
+  const selectedCount = wordsIn(selected).length;
+  // Finnish, Estonian or Turkish can say in three words what English says
+  // in seven, so the bar is a third, not a half.
+  const modelLine = smart?.line && !(selectedCount >= 6 && wordsIn(smart.line).length < selectedCount * 0.34)
+    ? smart.line
+    : '';
   const deliberatePhrase = isDeliberatePhrase(selected);
   const learning = deliberatePhrase ? null : narrowed(selected, smart?.english);
   const item = focus(learning ?? selected, sourceLanguage);
@@ -1167,13 +1707,26 @@ async function enrich(
     variants: mergeVariants(inflected?.variants ?? [], base?.variants ?? []),
     examples: inflected?.examples.length ? inflected.examples : (base?.examples ?? []),
   };
-  const examples: { text: string; translation: string | null }[] = full
-    ? await translateExamples(env, focusResult.examples, language, sourceLanguage)
-    : [];
-  // The selected line itself is worth keeping as the first example when it is
-  // a phrase rather than a bare word.
+  // The model's examples use the expression in the sense of this line. The
+  // dictionary's are about the headword in whatever sense it likes ("can't
+  // believe" came with sentences about Christians believing), so they are
+  // only the fallback, and only for a single word.
+  const modelExamples = (smart?.examples ?? []).map((item: { source: string; translation: string }) => ({
+    text: item.source, translation: item.translation as string | null,
+  }));
+  const examples: { text: string; translation: string | null }[] = modelExamples.length
+    ? modelExamples
+    : full && wordsIn(selected).length === 1
+      ? await translateExamples(env, focusResult.examples, language, sourceLanguage)
+      : [];
+  let contextTranslation = rich ? smart?.contextLine ?? '' : '';
+  if (rich && !contextTranslation && hasSubtitleContext(selected, context)) {
+    contextTranslation = (await translate(env, clean(context), false, language, sourceLanguage)).text;
+  }
+  // The original subtitle already has its own, clearly named place on the
+  // card. Repeating it as an "example" made the examples section say the
+  // same thing twice and hid the actual usage examples.
   const isSentence = wordsIn(selected).length > 1;
-  if (isSentence) examples.unshift({ text: selected, translation: main.text });
   // Alternatives for the whole line are alternatives for the line, never for
   // the word picked out of it. Reading a headword's meaning out of them is how
   // a card came back claiming that "The" means "встретил"; when the focus
@@ -1182,6 +1735,7 @@ async function enrich(
     ? focusResult.variants
     : (isSentence ? [] : main.variants);
   const isSingleWord = wordsIn(selected).length === 1;
+  const chosenPhrase = deliberatePhrase && !isSingleWord;
   // What enough readers have already agreed this expression means, if they
   // have. Their wording wins over the model's.
   const agreed = await agreedCorrection(env, item.phrase || item.word || selected, language);
@@ -1190,23 +1744,72 @@ async function enrich(
     corrected: Boolean(agreed),
     // Context chooses the sense, while the answer always stays scoped to the
     // exact selected word or phrase.
-    translation: (deliberatePhrase ? smart?.term : smart?.line) || main.text,
+    // `term` is a compact learning headword and can legitimately collapse a
+    // phrase to one word. It must never replace what the reader highlighted:
+    // selecting “Disputed functionality” means seeing both words translated.
+    translation: modelLine || main.text,
     focus_word: item.word,
     focus_phrase: item.phrase,
     // The reading of the line wins; the dictionary is what is left when the
     // model could not be reached. For a word picked out of a sentence, the
     // sense used in that sentence still beats the dictionary's first entry.
+    // A phrase the reader chose word by word is the thing to learn, whole.
+    // The model's 	erm is a compact headword and may legitimately shrink it
+    // - "disputed functionality" came back as the card's meaning "спорный" -
+    // so for such a phrase the meaning is its own reading, both words of it.
     focus_translation:
       agreed ||
-      (smart?.term ||
-        ((isSingleWord ? null : contextualSense(focusResult.variants, main.text)) ??
-            focusResult.text)),
-    synonyms: smart?.synonyms ?? variants,
+      (chosenPhrase
+        ? (modelLine || focusResult.text || main.text)
+        : (smart?.term ||
+          ((isSingleWord ? null : contextualSense(focusResult.variants, main.text)) ??
+              focusResult.text))),
+    // Synonyms are other words for this sense, and only the model gives
+    // those. The dictionary's list is "noun: ухо, слух, колос, ..." - every
+    // sense of the headword - and it has its own place as variants.
+    synonyms: smart?.synonyms ?? [],
     sense_note: smart?.note ?? null,
     variants,
     examples: examples.slice(0, 5),
     source_language: sourceLanguage,
+    model_answered: Boolean(smart),
+    // What the study card adds. Only the slow pass writes it; its version
+    // tells an old card that it still has to be read again.
+    // Marked as read only when a model really read it. With the models out
+    // (the day's allowance spent, a timeout) the card stays unread, so the
+    // next opening reads it then instead of keeping it empty for good.
+    reading: rich && smart
+      ? { v: READING_VERSION, explain: smart.explain || null, context_translation: contextTranslation || null }
+      : null,
   };
+}
+
+/// Cards whose reading_json is older than this are read again the next time
+/// they are opened. 3: cards opened while the models were out on 02.10 were
+/// marked as read with nothing in them; this reads them once more.
+const READING_VERSION = 3;
+
+
+/// The column for the study fields. Added by the Worker itself, once: the
+/// migrations cannot be applied from this machine, and ADD COLUMN on a column
+/// that exists only fails, which is exactly the no-op wanted.
+let readingColumn: Promise<void> | null = null;
+function ensureReadingColumn(env: Env) {
+  const quietly = (sql: string) => env.DB.prepare(sql).run().then(() => undefined, () => undefined);
+  readingColumn ??= Promise.all([
+    quietly('ALTER TABLE selections ADD COLUMN reading_json TEXT'),
+    quietly('CREATE TABLE IF NOT EXISTS reading_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at TEXT NOT NULL)'),
+  ]).then(() => undefined);
+  return readingColumn;
+}
+
+function readingOf(row: any): { v: number; explain: string | null; context_translation: string | null } | null {
+  try {
+    const value = JSON.parse(row?.reading_json ?? 'null');
+    return value && typeof value === 'object' ? value : null;
+  } catch {
+    return null;
+  }
 }
 /// Names a capture carries when it has nothing better to say.
 const PLACEHOLDER_TITLES = new Set(['web', 'video', 'unknown title']);
@@ -1289,6 +1892,10 @@ async function upsertSelection(env: Env, owner: string, input: any, enriched?: a
 /// repair run that goes back to cards saved while the providers were down.
 async function applyReading(env: Env, row: any, data: any) {
   if (missingTranslation(data.translation, row.selected_text)) return false;
+  // A second pass without a model would replace the model's reading the card
+  // already has with the dictionary's. Only a card still owed a translation
+  // takes the dictionary.
+  if (data.model_answered === false && !row.needs_translation) return false;
   await env.DB.prepare(
     `UPDATE selections SET translation = ?, focus_word = ?, focus_phrase = ?, focus_translation = ?,
             synonyms_json = ?, sense_note = ?, variants_json = ?, examples_json = ?,
@@ -1306,6 +1913,14 @@ async function applyReading(env: Env, row: any, data: any) {
     clean(data.source_lang) || null,
     row.id,
   ).run();
+  if (data.reading) {
+    try {
+      await env.DB.prepare('UPDATE selections SET reading_json = ? WHERE id = ?')
+        .bind(JSON.stringify(data.reading), row.id).run();
+    } catch {
+      // Without the column the card is still a good card.
+    }
+  }
   return true;
 }
 
@@ -1366,6 +1981,14 @@ async function repairPending(env: Env, owner: string, language: string) {
 export default { async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
   const url = new URL(request.url); const path = url.pathname;
+  // A workers.dev address used to appear in an old store description and in
+  // some installed copies. It is the same Worker, but it must not be the
+  // public identity shown during Google sign-in or in a browser's address bar.
+  // Old installations continue to work through this canonical redirect.
+  if (url.hostname.endsWith('.workers.dev')) {
+    url.hostname = 'subtitlenotes.com';
+    return Response.redirect(url.toString(), 301);
+  }
   // www is a habit, not a second site: it answers so that nobody typing it
   // lands on an error, and then hands the reader the one real address.
   if (url.hostname.startsWith('www.')) {
@@ -1381,6 +2004,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     // is reachable without installing anything, so it is served here rather
     // than depending on a separate site staying up.
     if (path === '/delete-account') return new Response(DELETE_ACCOUNT_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+    if (path === '/delete-data') return new Response(DELETE_DATA_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     if (path === '/' || path === '/index.html') {
       return new Response(
         homePage(linkLanguage(url, request), {
@@ -1391,14 +2015,72 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } },
       );
     }
+    // The address is never stored: the counter's key is an HMAC of it, which
+    // is enough to count with and useless for anything else.
+    if (path === '/v1/demo/reading' && request.method === 'POST') {
+      const input: any = await request.json().catch(() => ({}));
+      const text = clean(input.text).replace(/\s+/g, ' ').slice(0, 80);
+      const around = clean(input.context).replace(/\s+/g, ' ').slice(0, 200);
+      const language = HOME_LANGUAGES.includes(clean(input.language)) ? clean(input.language) : 'en';
+      // The page knows what language its sample lines are in; a pasted line
+      // is 'auto'. Telling the model is what keeps "assiette" French.
+      const source = LANGUAGE_NAMES[clean(input.source)] ? clean(input.source) : 'auto';
+      if (!text || !around.toLowerCase().includes(text.toLowerCase())) return json({ code: 'demo_bad_input' }, 400);
+      const visitor = 'demo:' + (await sign(request.headers.get('cf-connecting-ip') || 'unknown', env.TOKEN_SECRET)).slice(0, 22);
+      const [mine, everyone] = await Promise.all([usageOf(env, visitor), usageOf(env, 'demo:all')]);
+      if (mine.smart >= DEMO_PER_VISITOR || everyone.smart >= DEMO_PER_DAY) return json({ code: 'demo_limit' }, 429);
+      // The dictionary column is a dictionary: Google, or MyMemory when Google
+      // is rate-limiting this Worker. Never the model fallback - that one
+      // answers in prose, which is not what the column is there to show.
+      const dictionaryOf = async () => {
+        const google = await googleTranslation(text, false, language, source, true);
+        if (google?.text) return google.text;
+        // MyMemory's own language guess answers with warnings in capitals.
+        if (source !== 'auto' && source !== language) {
+          const memory = await memoryTranslation(text, language, source);
+          if (memory && !/MYMEMORY|PLEASE SELECT|INVALID/i.test(memory)) return memory;
+        }
+        // Both are often refused from Cloudflare's shared addresses. Then the
+        // model stands in - told to be a dictionary: word for word, no context.
+        try {
+          const reply = await env.AI.run(SMART_MODEL_FAST, {
+            messages: [
+              { role: 'system', content: `You are a bilingual dictionary. Give the literal, word-for-word ${languageName(language)} translation of the ${sourceName(source)} text, exactly as a dictionary would, ignoring any idiomatic meaning. Reply with the translation only, no quotes, no explanation.` },
+              { role: 'user', content: text },
+            ],
+            max_tokens: 60,
+            temperature: 0,
+          });
+          const literal = usefulFallback(smartText(reply), language).split('\n')[0];
+          if (!CYRILLIC_LANGUAGES.has(language) && /\p{Script=Cyrillic}/u.test(literal)) return '';
+          return literal.length <= 80 ? literal : '';
+        } catch {
+          return '';
+        }
+      };
+      const [dictionary, smart] = await Promise.all([
+        dictionaryOf().catch(() => ''),
+        smartReading(env, text, around, SMART_MODEL_FAST, language, source),
+      ]);
+      await Promise.all([countUse(env, visitor, 'smart', false), countUse(env, 'demo:all', 'smart', false)]);
+      return json({
+        dictionary: dictionary || '',
+        term: smart?.term || '',
+        line: smart?.line || '',
+        synonyms: smart?.synonyms || [],
+        note: smart?.note || null,
+        left: Math.max(0, DEMO_PER_VISITOR - mine.smart - 1),
+      });
+    }
     if (path === '/pro') {
-      return new Response(proPage(url.searchParams.get('lang') || 'en', {
+      return new Response(proPage(linkLanguage(url, request), {
         done: url.searchParams.has('done'),
         cancelled: url.searchParams.has('cancelled'),
         smartPerDay: FREE_SMART_PER_DAY,
       }), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     }
     if (path === '/privacy') return new Response(PRIVACY_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+    if (path === '/terms') return new Response(TERMS_PAGE, { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
     // Opened by the browser extension and by the Windows program, and by a
     // phone camera pointed at the code they show.
     if (path === '/link') {
@@ -1416,9 +2098,10 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     if (path === '/v1/auth/google-access' && request.method === 'POST') {
       const body: any = await request.json();
       const user = await googleAccountFromAccess(env, clean(body.access_token));
-      return json({ token: await token(user, env.TOKEN_SECRET), user });
+      const session = await openDevice(env, user, clean(body.device_name) || `Web library (${deviceName(request, 'browser')})`, body.replace_oldest === true);
+      return json({ token: session, user });
     }
-    if (path === '/v1/auth/google' && request.method === 'POST') { const body: any = await request.json(); const user = await googleAccount(env, clean(body.id_token)); return json({ token: await token(user, env.TOKEN_SECRET), user }); }
+    if (path === '/v1/auth/google' && request.method === 'POST') { const body: any = await request.json(); const user = await googleAccount(env, clean(body.id_token)); const session = await openDevice(env, user, clean(body.device_name) || deviceName(request, 'Device'), body.replace_oldest === true); return json({ token: session, user }); }
     // Approving from the sign-in page rather than from the phone. The pairing
     // code is what proves the request came from the device that is waiting:
     // it was issued seconds ago, expires in ten minutes, and is used once.
@@ -1429,7 +2112,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const account = body.access_token
         ? await googleAccountFromAccess(env, clean(body.access_token))
         : await googleAccount(env, clean(body.id_token));
-      await env.DB.prepare('UPDATE device_pairings SET user_id = ?, token = ? WHERE id = ?').bind(account.id, await token(account, env.TOKEN_SECRET), row.id).run();
+      await env.DB.prepare('UPDATE device_pairings SET user_id = ?, token = ? WHERE id = ?').bind(account.id, await openDevice(env, account, row.device_name, body.replace_oldest === true), row.id).run();
       return json({ status: 'approved', device_name: row.device_name, email: account.email });
     }
     if (path === '/v1/pairings/start' && request.method === 'POST') { const body: any = await request.json(); const code = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(value => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[value % 32]).join(''); const secret = b64(crypto.getRandomValues(new Uint8Array(24))); const hash = await sign(secret, env.TOKEN_SECRET); const id = uid(); await env.DB.prepare('INSERT INTO device_pairings (id, code, request_hash, device_name, expires_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, hash, clean(body.device_name) || 'New device', Date.now() + 600000).run(); return json({ pairing_id: id, code, request_secret: secret, expires_at: new Date(Date.now() + 600000).toISOString() }, 201); }
@@ -1451,6 +2134,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     }
 
     const user = await userFrom(request, env);
+    await ensureReadingColumn(env);
 
     // Anki imports plain tab-separated text: front, back, then the line the
     // word came from. Tabs and newlines inside a field would split it into the
@@ -1461,7 +2145,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const lines = rows.results.map((row) => {
         const front = field(row.focus_phrase || row.focus_word || row.selected_text);
         const synonyms = JSON.parse(row.synonyms_json ?? '[]');
-        const back = [field(row.focus_translation || row.translation), synonyms.length ? `(${synonyms.map(field).join(', ')})` : '']
+        const back = [field(phraseMeaning(row) || row.translation), synonyms.length ? `(${synonyms.map(field).join(', ')})` : '']
           .filter(Boolean)
           .join(' ');
         return [front, back, field(row.context || row.selected_text), field(row.media_title)].join('\t');
@@ -1513,7 +2197,31 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     }
 
     // ---- profile -----------------------------------------------------------
-    if (path === '/v1/me' && request.method === 'GET') return json(await profile(env, user.id));
+    if (path === '/v1/me' && request.method === 'GET') return json({ ...(await profile(env, user.id)), ...(await deviceUse(env, user.id)) });
+
+    // A neutral date screen is the source of the age-appropriate experience.
+    // The Worker receives the date only to derive the 13th-birthday threshold,
+    // then persists that threshold rather than the birth date itself.
+    if (path === '/v1/me/age-gate' && request.method === 'POST') {
+      const body: any = await request.json();
+      const unlockAt = socialUnlockDate(clean(body.birth_date));
+      const childMode = unlockAt > utcDay();
+      if (childMode && body.guardian_acknowledged !== true) {
+        throw new Error('A parent or guardian must confirm the child learning mode');
+      }
+      await env.DB.prepare(
+        `UPDATE users
+            SET social_unlock_at = ?, age_gate_completed_at = ?,
+                guardian_acknowledged_at = ?
+          WHERE id = ?`
+      ).bind(
+        unlockAt,
+        now(),
+        childMode ? now() : null,
+        user.id,
+      ).run();
+      return json(await profile(env, user.id));
+    }
     // Deleting the account takes everything with it: the saved words, the
     // likes given and received, both directions of every friendship, and the
     // paired computers. Nothing is kept for later, because a deletion that
@@ -1614,7 +2322,10 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         env.DB.prepare('DELETE FROM selection_likes WHERE user_id = ?').bind(user.id),
         env.DB.prepare('DELETE FROM selection_likes WHERE selection_id IN (SELECT id FROM selections WHERE owner_id = ?)').bind(user.id),
         env.DB.prepare('DELETE FROM friendships WHERE follower_id = ? OR friend_id = ?').bind(user.id, user.id),
+        env.DB.prepare('DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?').bind(user.id, user.id),
+        env.DB.prepare('DELETE FROM safety_reports WHERE reporter_id = ? OR target_user_id = ?').bind(user.id, user.id),
         env.DB.prepare('DELETE FROM device_pairings WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM devices WHERE user_id = ?').bind(user.id),
         env.DB.prepare('DELETE FROM selections WHERE owner_id = ?').bind(user.id),
         env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
       ]);
@@ -1625,6 +2336,7 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const updates: string[] = [];
       const values: unknown[] = [];
       if (body.nickname !== undefined) {
+        requireSocialAccess(user);
         const nickname = clean(body.nickname);
         const problem = nicknameProblem(nickname);
         if (problem) throw new Error(problem);
@@ -1632,7 +2344,21 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         if (taken) throw new Error('That nickname is already taken');
         updates.push('nickname = ?'); values.push(nickname);
       }
-      if (body.share_feed !== undefined) { updates.push('share_feed = ?'); values.push(body.share_feed ? 1 : 0); }
+      if (body.share_feed !== undefined) {
+        if (body.share_feed) {
+          requireSocialAccess(user);
+          const accepted = await env.DB.prepare(
+            'SELECT ugc_terms_accepted_at FROM users WHERE id = ?'
+          ).bind(user.id).first<any>();
+          if (!accepted?.ugc_terms_accepted_at && body.accept_ugc_terms !== true) {
+            throw new Error('Accept the community rules before sharing words');
+          }
+          if (!accepted?.ugc_terms_accepted_at && body.accept_ugc_terms === true) {
+            updates.push('ugc_terms_accepted_at = ?'); values.push(now());
+          }
+        }
+        updates.push('share_feed = ?'); values.push(body.share_feed ? 1 : 0);
+      }
       // Changing it only affects cards saved from now on: rewriting a library
       // into another language is a different, deliberate act.
       if (body.language !== undefined) {
@@ -1645,6 +2371,14 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     }
 
     // ---- people ------------------------------------------------------------
+    // These checks live at the API boundary so a child account cannot reach
+    // social content from the extension, website or a modified phone client.
+    if (
+      path === '/v1/users/search' || path === '/v1/friends' || path === '/v1/blocks' ||
+      path === '/v1/feed' || path === '/v1/reports' ||
+      /^\/v1\/friends\/[^/]+$/.test(path) || /^\/v1\/users\/[^/]+\/block$/.test(path) ||
+      /^\/v1\/selections\/[^/]+\/like$/.test(path)
+    ) requireSocialAccess(user);
     if (path === '/v1/users/search' && request.method === 'GET') {
       const query = clean(url.searchParams.get('q')).toLowerCase();
       if (query.length < 2) return json([]);
@@ -1656,8 +2390,13 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
                 (SELECT COUNT(*) FROM selections s WHERE s.owner_id = u.id) AS word_count
            FROM users u
           WHERE u.id != ? AND u.nickname IS NOT NULL AND lower(u.nickname) LIKE ?
+            AND NOT EXISTS (
+              SELECT 1 FROM user_blocks b
+               WHERE (b.blocker_id = ? AND b.blocked_id = u.id)
+                  OR (b.blocker_id = u.id AND b.blocked_id = ?)
+            )
           ORDER BY (lower(u.nickname) = ?) DESC, length(u.nickname) LIMIT 25`
-      ).bind(user.id, user.id, `%${query}%`, query).all<any>();
+      ).bind(user.id, user.id, `%${query}%`, user.id, user.id, query).all<any>();
       return json(rows.results.map(person));
     }
 
@@ -1666,7 +2405,27 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         `SELECT u.id, u.nickname, u.display_name, 1 AS following,
                 (SELECT COUNT(*) FROM selections s WHERE s.owner_id = u.id) AS word_count
            FROM friendships f JOIN users u ON u.id = f.friend_id
-          WHERE f.follower_id = ? ORDER BY f.created_at DESC`
+          WHERE f.follower_id = ?
+            AND NOT EXISTS (
+              SELECT 1 FROM user_blocks b
+               WHERE (b.blocker_id = ? AND b.blocked_id = u.id)
+                  OR (b.blocker_id = u.id AND b.blocked_id = ?)
+            )
+          ORDER BY f.created_at DESC`
+      ).bind(user.id, user.id, user.id).all<any>();
+      return json(rows.results.map(person));
+    }
+
+    // A block is deliberately reversible. This private list is the only place
+    // a blocked person is returned to the blocker; blocks remain invisible in
+    // normal search, friends and the shared feed.
+    if (path === '/v1/blocks' && request.method === 'GET') {
+      const rows = await env.DB.prepare(
+        `SELECT u.id, u.nickname, u.display_name, 0 AS following,
+                (SELECT COUNT(*) FROM selections s WHERE s.owner_id = u.id) AS word_count
+           FROM user_blocks b JOIN users u ON u.id = b.blocked_id
+          WHERE b.blocker_id = ?
+          ORDER BY b.created_at DESC`
       ).bind(user.id).all<any>();
       return json(rows.results.map(person));
     }
@@ -1678,11 +2437,54 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const other = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(otherId).first();
       if (!other) throw new Error('That person no longer has an account');
       if (request.method === 'POST') {
+        const blocked = await env.DB.prepare(
+          'SELECT 1 FROM user_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)'
+        ).bind(user.id, otherId, otherId, user.id).first();
+        if (blocked) throw new Error('This person is unavailable');
         await env.DB.prepare('INSERT OR IGNORE INTO friendships (follower_id, friend_id, created_at) VALUES (?, ?, ?)').bind(user.id, otherId, now()).run();
       } else {
         await env.DB.prepare('DELETE FROM friendships WHERE follower_id = ? AND friend_id = ?').bind(user.id, otherId).run();
       }
       return json({ status: request.method === 'POST' ? 'added' : 'removed' });
+    }
+
+    const blockMatch = path.match(/^\/v1\/users\/([^/]+)\/block$/);
+    if (blockMatch && (request.method === 'POST' || request.method === 'DELETE')) {
+      const otherId = blockMatch[1];
+      if (otherId === user.id) throw new Error('You cannot block yourself');
+      const other = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(otherId).first();
+      if (!other) throw new Error('That person no longer has an account');
+      if (request.method === 'POST') {
+        await env.DB.batch([
+          env.DB.prepare('INSERT OR IGNORE INTO user_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)').bind(user.id, otherId, now()),
+          env.DB.prepare('DELETE FROM friendships WHERE (follower_id = ? AND friend_id = ?) OR (follower_id = ? AND friend_id = ?)').bind(user.id, otherId, otherId, user.id),
+        ]);
+      } else {
+        await env.DB.prepare('DELETE FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?').bind(user.id, otherId).run();
+      }
+      return json({ status: request.method === 'POST' ? 'blocked' : 'unblocked' });
+    }
+
+    if (path === '/v1/reports' && request.method === 'POST') {
+      const body: any = await request.json();
+      const reason = clean(body.reason).toLowerCase();
+      if (!['spam', 'harassment', 'explicit', 'violence', 'other'].includes(reason)) {
+        throw new Error('Choose a report reason');
+      }
+      let targetUserId = clean(body.user_id);
+      const selectionId = clean(body.selection_id) || null;
+      if (selectionId) {
+        const selection = await env.DB.prepare('SELECT owner_id FROM selections WHERE id = ?').bind(selectionId).first<any>();
+        if (!selection) throw new Error('That word is no longer available');
+        targetUserId = String(selection.owner_id);
+      }
+      if (!targetUserId || targetUserId === user.id) throw new Error('That report is not available');
+      const target = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(targetUserId).first();
+      if (!target) throw new Error('That person no longer has an account');
+      await env.DB.prepare(
+        'INSERT INTO safety_reports (id, reporter_id, target_user_id, selection_id, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).bind(uid(), user.id, targetUserId, selectionId, reason, now()).run();
+      return json({ status: 'reported' }, 201);
     }
 
     // ---- feed --------------------------------------------------------------
@@ -1696,9 +2498,14 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
            FROM selections s
            JOIN users u ON u.id = s.owner_id
           WHERE u.share_feed = 1
+            AND NOT EXISTS (
+              SELECT 1 FROM user_blocks b
+               WHERE (b.blocker_id = ? AND b.blocked_id = s.owner_id)
+                  OR (b.blocker_id = s.owner_id AND b.blocked_id = ?)
+            )
             AND (s.owner_id = ? OR s.owner_id IN (SELECT friend_id FROM friendships WHERE follower_id = ?))
           ORDER BY s.created_at DESC LIMIT 60`
-      ).bind(user.id, user.id, user.id).all<any>();
+      ).bind(user.id, user.id, user.id, user.id, user.id).all<any>();
       return json(rows.results.map((row: any) => ({
         ...row,
         like_count: Number(row.like_count ?? 0),
@@ -1714,8 +2521,13 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const visible = await env.DB.prepare(
         `SELECT s.id FROM selections s JOIN users u ON u.id = s.owner_id
           WHERE s.id = ? AND u.share_feed = 1
+            AND NOT EXISTS (
+              SELECT 1 FROM user_blocks b
+               WHERE (b.blocker_id = ? AND b.blocked_id = s.owner_id)
+                  OR (b.blocker_id = s.owner_id AND b.blocked_id = ?)
+            )
             AND (s.owner_id = ? OR s.owner_id IN (SELECT friend_id FROM friendships WHERE follower_id = ?))`
-      ).bind(id, user.id, user.id).first();
+      ).bind(id, user.id, user.id, user.id, user.id).first();
       if (!visible) throw new Error('That word is not in your feed');
       if (request.method === 'POST') {
         await env.DB.prepare('INSERT OR IGNORE INTO selection_likes (selection_id, user_id, created_at) VALUES (?, ?, ?)').bind(id, user.id, now()).run();
@@ -1725,7 +2537,24 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM selection_likes WHERE selection_id = ?').bind(id).first<any>();
       return json({ like_count: Number(count?.total ?? 0), liked: request.method === 'POST' });
     }
-    if (path === '/v1/pairings/approve' && request.method === 'POST') { const body: any = await request.json(); const row = await env.DB.prepare('SELECT * FROM device_pairings WHERE code = ?').bind(clean(body.code).toUpperCase()).first<any>(); if (!row || row.expires_at < Date.now() || row.user_id) throw new Error('Pairing code expired'); await env.DB.prepare('UPDATE device_pairings SET user_id = ?, token = ? WHERE id = ?').bind(user.id, await token(user, env.TOKEN_SECRET), row.id).run(); return json({ status: 'approved', device_name: row.device_name }); }
+    if (path === '/v1/pairings/approve' && request.method === 'POST') { const body: any = await request.json(); const row = await env.DB.prepare('SELECT * FROM device_pairings WHERE code = ?').bind(clean(body.code).toUpperCase()).first<any>(); if (!row || row.expires_at < Date.now() || row.user_id) throw new Error('Pairing code expired'); await env.DB.prepare('UPDATE device_pairings SET user_id = ?, token = ? WHERE id = ?').bind(user.id, await openDevice(env, user, row.device_name, body.replace_oldest === true), row.id).run(); return json({ status: 'approved', device_name: row.device_name }); }
+    // The devices this account is signed in on, the one asking marked, so a
+    // person can free a place without guessing which row is the phone in hand.
+    if (path === '/v1/devices' && request.method === 'GET') {
+      const rows = (await env.DB.prepare('SELECT id, name, created_at, last_seen_at FROM devices WHERE user_id = ? AND revoked_at IS NULL ORDER BY last_seen_at DESC').bind(user.id).all<any>()).results ?? [];
+      return json({ ...(await deviceUse(env, user.id)), devices: rows.map((row: any) => ({ ...row, current: row.id === user.device_id })) });
+    }
+    // Signing out gives the place back; without this, signing out and in
+    // again on the same phone would use up a free account's two.
+    if (path === '/v1/devices/leave' && request.method === 'POST') {
+      await closeDevice(env, user.device_id, user.id).run();
+      return json({ status: 'left' });
+    }
+    if (path.startsWith('/v1/devices/') && request.method === 'DELETE') {
+      const id = decodeURIComponent(path.slice('/v1/devices/'.length));
+      await closeDevice(env, id, user.id).run();
+      return json({ status: 'removed' });
+    }
     if (path === '/v1/selections' && request.method === 'GET') {
       const archived = url.searchParams.get('archived') === 'true' ? 1 : 0;
       const rows = await env.DB.prepare('SELECT * FROM selections WHERE owner_id = ? AND archived = ? ORDER BY created_at DESC LIMIT 100').bind(user.id, archived).all<any>();
@@ -1745,8 +2574,12 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       const row: any = await upsertSelection(env, user.id, input,
         await enrich(env, clean(input.selected_text), String(input.context ?? ''), language, 'quick',
           { smart: allow.smartAllowed }));
-      if (allow.smartAllowed) ctx.waitUntil(countUse(env, user.id, 'smart', !!allow.ownKey));
-      if (allow.deepAllowed) ctx.waitUntil(countUse(env, user.id, 'deep', !!allow.ownKey));
+      // Saving is not a Smart reading. `/reading` is the sole route that
+      // spends the daily Smart allowance; `/quick` and saving a phrase must
+      // never move the visible 20-per-day counter. In particular, a person
+      // who first read a subtitle carefully and then saved it used to be
+      // charged twice here.
+      if (allow.deepAllowed) await countUse(env, user.id, 'deep', !!allow.ownKey);
       ctx.waitUntil(refineCapture(env, String(row.id), language, allow.deepAllowed));
       return json(await detail(row), 201);
     }
@@ -1772,29 +2605,51 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       // A small dictionary pass gives us the actual source language before we
       // ask the model to read the line.  It also makes the panel useful when
       // Workers AI is temporarily unavailable instead of returning an error.
-      const dictionary = await translate(env, text, false, user.language || 'ru');
       const deliberatePhrase = isDeliberatePhrase(text);
       const allowance = await entitlementOf(env, user.id);
-      if (allowance.smartAllowed) ctx.waitUntil(countUse(env, user.id, 'smart', !!allowance.ownKey));
+      // Start the inexpensive dictionary lookup and the contextual model
+      // together. The old serial path is the main reason a precise reading
+      // could take around four seconds.
+      const dictionaryLookup = translate(env, text, false, user.language || 'ru');
       const smart = !allowance.smartAllowed ? null : await smartReading(
         env,
         text,
         String(input.context ?? ''),
         SMART_MODEL_FAST,
         user.language || 'ru',
-        dictionary.source,
+        'auto',
       );
+      // Once the model has answered, the dictionary is only a fallback; all
+      // it still adds is the source language for the extension's "listen".
+      // Waiting for it made a careful reading as slow as the slower of the
+      // two - and Google, rate-limiting this Worker's shared addresses, is
+      // often the slower, retrying with pauses. It gets a moment, never more.
+      const answered = Boolean(smart?.line && smart?.term);
+      const dictionary: Translation = answered
+        ? (await Promise.race([dictionaryLookup, pause(150).then(() => null)])) ??
+          { text: '', variants: [], examples: [], source: 'auto' }
+        : await dictionaryLookup;
+      if (answered) ctx.waitUntil(dictionaryLookup.then(() => undefined, () => undefined));
+      if (allowance.smartAllowed) await countUse(env, user.id, 'smart', !!allowance.ownKey);
       return json({
         term_en: smart?.english || text,
         // The subtitle is context only. Return the selected compact phrase in
         // its contextual sense; return a full sentence only when it was itself
         // selected.
-        translation: (deliberatePhrase ? smart?.term : smart?.line) || dictionary.text,
+        // The card's primary answer always mirrors the complete selected text.
+        // `term` remains available as supporting learning metadata, but using
+        // it here made a two-word selection such as “Disputed functionality”
+        // collapse to the one-word abstraction “спорность”.
+        translation: smart?.line || dictionary.text,
         // The dictionary read the whole selection. That is a meaning for the
         // expression only when the expression is what was selected; for a line
         // it is the line again, and the player would print it under the
         // headword as if it were that word's meaning.
-        focus_translation: smart?.term || (deliberatePhrase ? dictionary.text : ''),
+        // A phrase of several words is answered whole, never by the one-word
+        // headword the model may compress it to.
+        focus_translation: deliberatePhrase && wordsIn(text).length > 1
+          ? (smart?.line || dictionary.text)
+          : (smart?.term || (deliberatePhrase ? dictionary.text : '')),
         synonyms: smart?.synonyms || dictionary.variants,
         sense_note: smart?.note || null,
         source_language: dictionary.source,
@@ -1839,16 +2694,51 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     if (reenrich && request.method === 'POST') {
       const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ? AND owner_id = ?').bind(reenrich[1], user.id).first<any>();
       if (!row) throw new Error('Selection not found');
-      const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), user.language || 'ru');
+      // The model the reader is entitled to: the slow one with a plan or
+      // within the free daily readings, the fast one past them - never a
+      // cheaper one for a long text.
+      const allow = await entitlementOf(env, user.id);
+      const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), user.language || 'ru', 'full',
+        { deep: allow.deepAllowed, smart: allow.smartAllowed });
       if (!(await applyReading(env, row, data))) throw new Error('No translation answer yet, card was not changed');
       const updated = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(row.id).first<any>();
       return json(await detail(updated));
     }
 
     const match = path.match(/^\/v1\/selections\/([^/]+)(\/archive)?$/);
-    if (match) { const id = match[1]; const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ? AND owner_id = ?').bind(id, user.id).first<any>(); if (!row) throw new Error('Selection not found'); if (match[2] && request.method === 'PATCH') { const body: any = await request.json(); await env.DB.prepare('UPDATE selections SET archived = ? WHERE id = ?').bind(body.archived ? 1 : 0, id).run(); return json(await card({ ...row, archived: body.archived ? 1 : 0 })); } if (!match[2] && request.method === 'DELETE') { await env.DB.prepare('DELETE FROM selections WHERE id = ?').bind(id).run(); return new Response(null, { status: 204, headers: cors }); } if (!match[2] && request.method === 'GET') return json(await detail(row)); }
+    if (match) { const id = match[1]; const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ? AND owner_id = ?').bind(id, user.id).first<any>(); if (!row) throw new Error('Selection not found'); if (match[2] && request.method === 'PATCH') { const body: any = await request.json(); await env.DB.prepare('UPDATE selections SET archived = ? WHERE id = ?').bind(body.archived ? 1 : 0, id).run(); return json(await card({ ...row, archived: body.archived ? 1 : 0 })); } if (!match[2] && request.method === 'DELETE') { await env.DB.prepare('DELETE FROM selections WHERE id = ?').bind(id).run(); return new Response(null, { status: 204, headers: cors }); } if (!match[2] && request.method === 'GET') {
+        // Not yet read for study: either the background pass is still running
+        // or it ran out of the time a background task gets (a long passage
+        // with the slow model). The app then asks /reenrich, which reads it in
+        // the request itself, where no such limit applies.
+        const fresh = (readingOf(row)?.v ?? 0) >= READING_VERSION;
+        return json({ ...(await detail(row)), refining: !fresh && !row.needs_translation });
+      } }
     return json({ detail: 'Not found' }, 404);
-  } catch (error) { return failure(error); }
+  } catch (error) { return failure(error, request); }
 } };
 
-async function detail(row: any) { return { ...(await card(row)), variants: JSON.parse(row.variants_json ?? '[]'), examples: JSON.parse(row.examples_json ?? '[]'), context: row.context ?? null }; }
+async function detail(row: any) {
+  // Cards saved by the older build can still carry the selected subtitle as
+  // their first "example".  Filter it at the boundary as well as when new
+  // cards are written, so existing libraries become readable immediately
+  // without asking every person to re-save or re-read each card.
+  const selected = termKey(row.selected_text ?? '');
+  const phrase = termKey(row.focus_phrase ?? '');
+  const examples = JSON.parse(row.examples_json ?? '[]').filter((example: any) => {
+    // Older cards stored examples as strings, not { text, translation }.
+    // Filtering through example?.text discarded every one of those examples.
+    const text = termKey(typeof example === 'string' ? example : example?.text ?? '');
+    return Boolean(text) && text !== selected && text !== phrase;
+  });
+  const reading = readingOf(row);
+  return {
+    ...(await card(row)),
+    variants: JSON.parse(row.variants_json ?? '[]'),
+    examples,
+    context: row.context ?? null,
+    explain: reading?.explain ?? null,
+    context_translation: reading?.context_translation ?? null,
+    reading_json: undefined,
+  };
+}

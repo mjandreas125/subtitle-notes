@@ -53,7 +53,16 @@ class _ConnectSheetState extends State<ConnectSheet>
       _error = null;
     });
     try {
-      await widget.api.approvePairing(widget.code);
+      try {
+        await widget.api.approvePairing(widget.code);
+      } on ApiException catch (error) {
+        if (!error.deviceLimit ||
+            !mounted ||
+            !await askReplaceOldestDevice(context)) {
+          rethrow;
+        }
+        await widget.api.approvePairing(widget.code, replaceOldest: true);
+      }
       if (!mounted) return;
       setState(() {
         _done = true;

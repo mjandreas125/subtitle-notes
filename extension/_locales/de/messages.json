@@ -379,5 +379,79 @@
   },
   "optPickHelp": {
     "message": "Markiere etwas, und daneben erscheint ein kleines Zeichen. Ein Klick darauf liest die Zeile - ohne Tasten zu halten."
-  }
+  },
+  "optPlanTitle": {
+    "message": "Subtitle Notes Pro"
+  },
+  "optPlanFree": {
+    "message": "Kostenlos"
+  },
+  "optPlanGet": {
+    "message": "Pro ansehen"
+  },
+  "optPlanHelp": {
+    "message": "Zwanzig Lesungen pro Tag sind kostenlos. Wörter werden auch danach gespeichert - die Bedeutung kommt dann aus dem Wörterbuch statt aus dem Lesen der ganzen Zeile."
+  },
+  "optPlanOnHelp": {
+    "message": "Keine Tagesgrenze. Jedes Wort bekommt die genaue Lesung, wie viele du an einem Tag auch speicherst."
+  },
+  "optKeyHelp": {
+    "message": "Ein eigener Schlüssel hebt die Grenze auf. Er wird auf dem Server verschlüsselt, sobald er ankommt, und nie wieder angezeigt - weder hier noch anderswo."
+  },
+  "optKeySave": {
+    "message": "Schlüssel speichern"
+  },
+  "optKeyReplace": {
+    "message": "Schlüssel ersetzen"
+  },
+  "optKeyDrop": {
+    "message": "Schlüssel entfernen"
+  },
+  "optWorking": {
+    "message": "Einen Moment…"
+  },
+  "optTranslationTitle": { "message": "Schnelle und sorgfältige Übersetzung" },
+  "optTranslationHelp": { "message": "Halte Alt beim Auswählen für eine schnelle Übersetzung. Strg startet immer die sorgfältige Übersetzung mit Kontext." },
+  "optSelectionTitle": { "message": "Nach der Textauswahl" },
+  "optSelectionHelp": { "message": "Wähle, was eine normale Mausauswahl tut. Strg ist immer sorgfältig, Alt immer schnell." },
+  "optSelectionButton": { "message": "Schaltfläche zeigen" }, "optSelectionQuick": { "message": "Schnell" }, "optSelectionCareful": { "message": "Sorgfältig" },
+  "optSelectionAutoSave": { "message": "Normale Auswahlen automatisch speichern" },
+  "optSelectionAutoSaveHelp": { "message": "Wenn aktiv, wird der ausgewählte Text zusätzlich in deiner Bibliothek gespeichert." },
+  "optSelectionSideTitle": { "message": "Bei der Auswahl" }, "optSelectionSideHelp": { "message": "Lege fest, ob die Karte über oder unter dem markierten Text erscheint. Automatisch vermeidet den Bildschirmrand." },
+  "optSelectionSideAuto": { "message": "Automatisch" }, "optSelectionSideAbove": { "message": "Darüber" }, "optSelectionSideBelow": { "message": "Darunter" },
+  "optLinkTitle": {
+    "message": "Handy verbinden"
+  },
+  "optLinkHelp": {
+    "message": "Tippe auf dem Handy auf „Schon woanders angemeldet? Verwenden Sie einen Code“ und gib den angezeigten Code hier ein."
+  },
+  "optLinkButton": {
+    "message": "Verbinden"
+  },
+  "optLinkShort": {
+    "message": "Gib den ganzen Code vom Handy ein."
+  },
+  "optLinkDone": {
+    "message": "Fertig. Das Handy ist mit deinem Konto angemeldet."
+  },
+  "optLinkExpired": {
+    "message": "Dieser Code ist abgelaufen oder wurde schon benutzt. Lass dir auf dem Handy einen neuen geben."
+  },
+  "optLinkFailed": {
+    "message": "Verbinden fehlgeschlagen. Prüfe den Code und versuche es noch einmal."
+  },
+  "optLangAsk": {
+    "message": "Sollen neue Karten in dieser Sprache erklärt werden? Wähle oben eine andere oder bestätige diese."
+  },
+  "optLangConfirm": {
+    "message": "Bestätigen"
+  },
+  "optDevicesNote": {
+    "message": "Ein kostenloses Konto kann auf zwei Geräten gleichzeitig angemeldet sein, Pro auf beliebig vielen."
+  },
+  "optDeviceLimitAsk": {
+    "message": "Dieses Konto ist schon auf zwei Geräten angemeldet, mehr erlaubt ein kostenloses Konto nicht. Das am längsten nicht benutzte trennen und dieses verbinden?"
+  },
+  "optButtonModeTitle": { "message": "Beim Klick auf die Auswahlschaltfläche" },
+  "optButtonModeHelp": { "message": "Sorgfältig wartet auf eine Übersetzung mit Kontext; Schnell zeigt eine schnelle Bedeutung. Automatisches Speichern nutzt trotzdem eine Smart-Lesung." }
 }

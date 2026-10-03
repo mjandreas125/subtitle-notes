@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_service_label">Subtitle Notes : traduire dans n’importe quel lecteur</string>
+    <string name="tap_service_description">Pendant qu’une vidéo est lue à l’horizontale, maintenez le bord gauche de l’écran : l’image se fige. Passez un autre doigt sur le sous-titre pour voir sa traduction. Relâchez et la vidéo reprend.\n\nQuand vous maintenez le bord gauche sur une vidéo, ou en portrait le bord supérieur près de la caméra, Subtitle Notes utilise le service d’accessibilité pour lire le texte visible ou faire une capture d’écran et reconnaître les mots sur votre téléphone. Il vérifie aussi quelle application est ouverte, uniquement sur le téléphone, pour que le bord ne fonctionne que là où il doit. Pour traduire, les mots sélectionnés sont envoyés depuis votre téléphone à Google Traduction et au serveur Subtitle Notes. Le mode précis envoie aussi au serveur la ligne de sous-titre autour comme contexte. Sur le serveur, d’autres fournisseurs de traduction peuvent traiter ce texte. La capture d’écran reste sur votre téléphone. Si vous enregistrez une sélection, son texte, le contexte du sous-titre, la traduction et le nom de l’application source sont stockés dans votre compte. Vous pouvez vérifier avant d’enregistrer ou enregistrer automatiquement. Cet accès à l’écran n’est utilisé ni pour la publicité ni pour l’analyse. Vous pouvez refuser et continuer à utiliser votre bibliothèque. En portrait, maintenez le milieu du bord supérieur, près de la caméra, pour traduire du texte dans n’importe quelle appli. Vous pouvez le désactiver dans les réglages. Pour mettre certains lecteurs en pause sans afficher leurs commandes, Subtitle Notes peut toucher une fois la vidéo en pause, comme vous le feriez. Il ne touche rien d’autre.</string>
+    <string name="tap_secure">Cette appli ne permet pas de lire son écran.</string>
+    <string name="tap_no_text">Aucun texte ici.</string>
+    <string name="tap_sign_in">Connectez-vous d’abord à Subtitle Notes.</string>
+    <string name="tap_offline">Pas de connexion.</string>
+    <string name="tap_failed">Impossible de traduire.</string>
+    <string name="tap_save">Enregistrer</string>
+    <string name="tap_saved">Enregistré ✓</string>
+    <string name="tap_save_again">Réessayer</string>
+    <string name="media_access_label">Subtitle Notes : retour en arrière dans les lecteurs</string>
+    <string name="tap_rewind_access">Pour mettre en pause sans afficher les commandes du lecteur, autorisez l’accès aux notifications dans Subtitle Notes.</string>
+    <string name="tap_resume">Reprendre</string>
+</resources>

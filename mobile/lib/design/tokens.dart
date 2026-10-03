@@ -288,22 +288,47 @@ FontWeight _nearestWeight(double weight) {
 class AppText {
   const AppText._();
 
-  static TextStyle display(Color color) =>
-      font(size: 38, weight: 900, color: color, height: 1.08, letterSpacing: -1);
-  static TextStyle title(Color color) =>
-      font(size: 30, weight: 900, color: color, height: 1.12, letterSpacing: -.7);
-  static TextStyle heading(Color color) =>
-      font(size: 24, weight: 800, color: color, height: 1.18, letterSpacing: -.4);
-  static TextStyle word(Color color) =>
-      font(size: 20, weight: 800, color: color, height: 1.2, letterSpacing: -.2);
+  static TextStyle display(Color color) => font(
+    size: 38,
+    weight: 900,
+    color: color,
+    height: 1.08,
+    letterSpacing: -1,
+  );
+  static TextStyle title(Color color) => font(
+    size: 30,
+    weight: 900,
+    color: color,
+    height: 1.12,
+    letterSpacing: -.7,
+  );
+  static TextStyle heading(Color color) => font(
+    size: 24,
+    weight: 800,
+    color: color,
+    height: 1.18,
+    letterSpacing: -.4,
+  );
+  static TextStyle word(Color color) => font(
+    size: 20,
+    weight: 800,
+    color: color,
+    height: 1.2,
+    letterSpacing: -.2,
+  );
   static TextStyle body(Color color) =>
       font(size: 17, weight: 600, color: color, height: 1.45);
   static TextStyle bodySoft(Color color) =>
       font(size: 15, weight: 600, color: color, height: 1.5);
   static TextStyle label(Color color) =>
       font(size: 13, weight: 800, color: color, height: 1.3);
-  static TextStyle caption(Color color) =>
-      font(size: 12, weight: 700, color: color, height: 1.35, letterSpacing: .1);
+  static TextStyle caption(Color color) => font(
+    size: 12,
+    weight: 700,
+    color: color,
+    height: 1.35,
+    letterSpacing: .1,
+  );
   static TextStyle button(Color color) =>
       font(size: 18, weight: 800, color: color, height: 1.1, letterSpacing: .1);
 }
@@ -315,25 +340,32 @@ ThemeData buildTheme(AppColors colors, Brightness brightness) {
     scaffoldBackgroundColor: colors.bg,
     canvasColor: colors.bg,
     splashFactory: InkSparkle.splashFactory,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: colors.green,
-      brightness: brightness,
-    ).copyWith(
-      primary: colors.green,
-      onPrimary: colors.onGreen,
-      surface: colors.surface,
-      onSurface: colors.ink,
-      error: colors.red,
-      onError: colors.onRed,
-    ),
-    textTheme: base.textTheme.apply(fontFamily: 'Nunito').copyWith(
-      bodyLarge: AppText.body(colors.ink),
-      bodyMedium: AppText.bodySoft(colors.ink),
-      titleLarge: AppText.heading(colors.ink),
-      labelLarge: AppText.label(colors.ink),
-    ),
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: colors.green,
+          brightness: brightness,
+        ).copyWith(
+          primary: colors.green,
+          onPrimary: colors.onGreen,
+          surface: colors.surface,
+          onSurface: colors.ink,
+          error: colors.red,
+          onError: colors.onRed,
+        ),
+    textTheme: base.textTheme
+        .apply(fontFamily: 'Nunito')
+        .copyWith(
+          bodyLarge: AppText.body(colors.ink),
+          bodyMedium: AppText.bodySoft(colors.ink),
+          titleLarge: AppText.heading(colors.ink),
+          labelLarge: AppText.label(colors.ink),
+        ),
     iconTheme: IconThemeData(color: colors.ink2, size: 24),
-    dividerTheme: DividerThemeData(color: colors.line, thickness: 1.5, space: 1.5),
+    dividerTheme: DividerThemeData(
+      color: colors.line,
+      thickness: 1.5,
+      space: 1.5,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: colors.ink,
