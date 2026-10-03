@@ -8,7 +8,8 @@ editing here.
 Facts each block states, checked against the extension 2.9.16 and the server
 on 3 October 2026: Ctrl + drag in players, Alt = fast, Ctrl = careful,
 Ctrl+Alt = save, right-click in Chrome's PDF viewer, optional button by the
-selection, players YouTube / Netflix / Video.js / JW Player / Plyr / Playerjs,
+selection, subtitles in most web video players (no player names: the store
+rejected 2.9.16's list of them as keyword spam),
 ten careful readings a day free (all by the full model), Pro 3 € a month or
 24 € a year, own AI key, Android app and Windows app (VLC), 14 languages,
 https://subtitlenotes.com.
@@ -22,7 +23,7 @@ Watch series and films in the original language and understand every line. Subti
 "No one wants a record" is not about a sports record. Subtitle Notes reads the whole subtitle and answers: nobody wants a criminal record. For an idiom it also shows the literal image behind it, synonyms for that sense and a short note on why it means this here.
 
 IN VIDEO PLAYERS
-Hold Ctrl and drag across a subtitle on YouTube, Netflix and most web players (Video.js, JW Player, Plyr, Playerjs and others). The video can pause while you read. Let go of Ctrl and the player works exactly as before.
+Hold Ctrl and drag across a subtitle in most video players on the web. The video can pause while you read. Let go of Ctrl and the player works exactly as before.
 
 ON ANY PAGE AND IN PDF
 Highlight text anywhere to see what it means in context. Hold Ctrl for a careful translation of the whole line, or Alt for a quick one. In Chrome's PDF viewer, save a word from the right-click menu. Prefer the mouse? Turn on a small button that appears next to every selection.
@@ -48,7 +49,7 @@ Vaata sarju ja filme originaalkeeles ja saa aru igast repliigist. Subtitle Notes
 "No one wants a record" ei räägi spordirekordist. Subtitle Notes loeb kogu subtiitri läbi ja vastab: keegi ei taha karistusregistrisse kannet. Idioomi puhul näitab see ka sõnasõnalist kujundit, selle tähenduse sünonüüme ja lühikest selgitust, miks see siin just nii tähendab.
 
 VIDEOPLEIERITES
-Hoia Ctrl all ja tõmba üle subtiitri YouTube'is, Netflixis ja enamikus veebipleierites (Video.js, JW Player, Plyr, Playerjs ja teised). Video võib lugemise ajaks pausile minna. Lase Ctrl lahti ja pleier töötab täpselt nagu enne.
+Hoia Ctrl all ja tõmba üle subtiitri enamikus veebi videopleierites. Video võib lugemise ajaks pausile minna. Lase Ctrl lahti ja pleier töötab täpselt nagu enne.
 
 IGAL LEHEL JA PDF-IS
 Märgi tekst ükskõik kus ja näed, mida see selles kontekstis tähendab. Hoia all Ctrl konteksti arvestava täpse tõlke jaoks või Alt kiirtõlke jaoks. Chrome'i PDF-vaaturis salvesta sõna paremklõpsu menüüst. Eelistad hiirt? Lülita sisse väike nupp, mis ilmub iga valiku kõrvale.
@@ -74,7 +75,7 @@ Mira series y películas en versión original y entiende cada frase. Subtitle No
 "No one wants a record" no habla de un récord deportivo. Subtitle Notes lee todo el subtítulo y responde: nadie quiere antecedentes penales. Si es una expresión idiomática, también muestra la imagen literal, sinónimos para ese sentido y una breve nota sobre por qué aquí significa eso.
 
 EN LOS REPRODUCTORES DE VÍDEO
-Mantén Ctrl y arrastra sobre un subtítulo en YouTube, Netflix y la mayoría de reproductores web (Video.js, JW Player, Plyr, Playerjs y otros). El vídeo puede pausarse mientras lees. Suelta Ctrl y el reproductor funciona exactamente como antes.
+Mantén Ctrl y arrastra sobre un subtítulo en la mayoría de los reproductores de vídeo de la web. El vídeo puede pausarse mientras lees. Suelta Ctrl y el reproductor funciona exactamente como antes.
 
 EN CUALQUIER PÁGINA Y EN PDF
 Selecciona texto en cualquier sitio para ver qué significa en su contexto. Mantén Ctrl para una traducción precisa de toda la frase, o Alt para una rápida. En el visor de PDF de Chrome, guarda una palabra desde el menú del botón derecho. ¿Prefieres el ratón? Activa un pequeño botón que aparece junto a cada selección.
@@ -100,7 +101,7 @@ Kijk series en films in de originele taal en begrijp elke zin. Subtitle Notes ve
 "No one wants a record" gaat niet over een sportrecord. Subtitle Notes leest de hele ondertitel en antwoordt: niemand wil een strafblad. Bij een uitdrukking laat het ook het letterlijke beeld zien, synoniemen voor die betekenis en een korte uitleg waarom het hier dit betekent.
 
 IN VIDEOSPELERS
-Houd Ctrl ingedrukt en sleep over een ondertitel op YouTube, Netflix en de meeste webspelers (Video.js, JW Player, Plyr, Playerjs en andere). De video kan pauzeren terwijl je leest. Laat Ctrl los en de speler werkt precies zoals voorheen.
+Houd Ctrl ingedrukt en sleep over een ondertitel in de meeste videospelers op het web. De video kan pauzeren terwijl je leest. Laat Ctrl los en de speler werkt precies zoals voorheen.
 
 OP ELKE PAGINA EN IN PDF
 Selecteer tekst waar dan ook om te zien wat die in de context betekent. Houd Ctrl ingedrukt voor een zorgvuldige vertaling van de hele zin, of Alt voor een snelle. Bewaar in de pdf-viewer van Chrome een woord via het rechtermuisknopmenu. Liever met de muis? Zet een kleine knop aan die naast elke selectie verschijnt.
@@ -126,7 +127,7 @@ Guarda serie e film in lingua originale e capisci ogni battuta. Subtitle Notes t
 "No one wants a record" non parla di un record sportivo. Subtitle Notes legge tutto il sottotitolo e risponde: nessuno vuole la fedina penale sporca. Per un modo di dire mostra anche l'immagine letterale, i sinonimi per quel senso e una breve nota sul perché qui significa questo.
 
 NEI LETTORI VIDEO
-Tieni premuto Ctrl e trascina su un sottotitolo su YouTube, Netflix e nella maggior parte dei lettori web (Video.js, JW Player, Plyr, Playerjs e altri). Il video può mettersi in pausa mentre leggi. Rilascia Ctrl e il lettore funziona esattamente come prima.
+Tieni premuto Ctrl e trascina su un sottotitolo nella maggior parte dei lettori video sul web. Il video può mettersi in pausa mentre leggi. Rilascia Ctrl e il lettore funziona esattamente come prima.
 
 SU QUALSIASI PAGINA E NEI PDF
 Seleziona un testo ovunque per vedere cosa significa nel suo contesto. Tieni premuto Ctrl per una traduzione accurata di tutta la frase, oppure Alt per una veloce. Nel visualizzatore PDF di Chrome salva una parola dal menu del tasto destro. Preferisci il mouse? Attiva un piccolo pulsante che compare accanto a ogni selezione.
@@ -152,7 +153,7 @@ Oglądaj seriale i filmy w oryginale i rozumiej każdą kwestię. Subtitle Notes
 "No one wants a record" nie mówi o rekordzie sportowym. Subtitle Notes czyta cały napis i odpowiada: nikt nie chce być notowany. Przy idiomie pokazuje też dosłowny obraz, synonimy dla tego znaczenia i krótką notkę, dlaczego tutaj znaczy właśnie to.
 
 W ODTWARZACZACH WIDEO
-Przytrzymaj Ctrl i przeciągnij po napisach na YouTube, Netflix i w większości odtwarzaczy internetowych (Video.js, JW Player, Plyr, Playerjs i inne). Wideo może się zatrzymać, gdy czytasz. Puść Ctrl, a odtwarzacz działa dokładnie tak jak wcześniej.
+Przytrzymaj Ctrl i przeciągnij po napisach w większości odtwarzaczy wideo w internecie. Wideo może się zatrzymać, gdy czytasz. Puść Ctrl, a odtwarzacz działa dokładnie tak jak wcześniej.
 
 NA KAŻDEJ STRONIE I W PDF
 Zaznacz tekst gdziekolwiek, aby zobaczyć, co znaczy w kontekście. Przytrzymaj Ctrl, aby dostać dokładne tłumaczenie całej kwestii, albo Alt, aby dostać szybkie. W przeglądarce PDF w Chrome zapisz słowo z menu pod prawym przyciskiem myszy. Wolisz myszkę? Włącz mały przycisk, który pojawia się obok każdego zaznaczenia.
@@ -178,7 +179,7 @@ Assista a séries e filmes no idioma original e entenda cada fala. O Subtitle No
 "No one wants a record" não fala de um recorde esportivo. O Subtitle Notes lê a legenda inteira e responde: ninguém quer ter ficha criminal. Para uma expressão idiomática, ele também mostra a imagem literal, sinônimos para aquele sentido e uma nota curta sobre por que aqui significa isso.
 
 NOS PLAYERS DE VÍDEO
-Segure Ctrl e arraste sobre uma legenda no YouTube, na Netflix e na maioria dos players da web (Video.js, JW Player, Plyr, Playerjs e outros). O vídeo pode pausar enquanto você lê. Solte o Ctrl e o player funciona exatamente como antes.
+Segure Ctrl e arraste sobre uma legenda na maioria dos players de vídeo da web. O vídeo pode pausar enquanto você lê. Solte o Ctrl e o player funciona exatamente como antes.
 
 EM QUALQUER PÁGINA E EM PDF
 Selecione um texto em qualquer lugar para ver o que ele significa no contexto. Segure Ctrl para uma tradução cuidadosa da fala inteira, ou Alt para uma rápida. No leitor de PDF do Chrome, salve uma palavra pelo menu do botão direito. Prefere o mouse? Ative um pequeno botão que aparece ao lado de cada seleção.
@@ -204,7 +205,7 @@ Regardez séries et films en version originale et comprenez chaque réplique. Su
 « No one wants a record » ne parle pas d'un record sportif. Subtitle Notes lit tout le sous-titre et répond : personne ne veut de casier judiciaire. Pour une expression imagée, il montre aussi l'image littérale, des synonymes pour ce sens et une courte note qui explique pourquoi elle veut dire cela ici.
 
 DANS LES LECTEURS VIDÉO
-Maintenez Ctrl et faites glisser sur un sous-titre sur YouTube, Netflix et la plupart des lecteurs web (Video.js, JW Player, Plyr, Playerjs et d'autres). La vidéo peut se mettre en pause pendant votre lecture. Relâchez Ctrl et le lecteur fonctionne exactement comme avant.
+Maintenez Ctrl et faites glisser sur un sous-titre dans la plupart des lecteurs vidéo du web. La vidéo peut se mettre en pause pendant votre lecture. Relâchez Ctrl et le lecteur fonctionne exactement comme avant.
 
 SUR N'IMPORTE QUELLE PAGE ET DANS LES PDF
 Sélectionnez du texte n'importe où pour voir ce qu'il veut dire dans son contexte. Maintenez Ctrl pour une traduction précise de toute la réplique, ou Alt pour une traduction rapide. Dans le lecteur PDF de Chrome, enregistrez un mot depuis le menu du clic droit. Vous préférez la souris ? Activez un petit bouton qui apparaît à côté de chaque sélection.
@@ -230,7 +231,7 @@ Titta på serier och filmer på originalspråket och förstå varje replik. Subt
 "No one wants a record" handlar inte om ett idrottsrekord. Subtitle Notes läser hela undertexten och svarar: ingen vill hamna i belastningsregistret. För ett idiom visar det också den bokstavliga bilden, synonymer för just den betydelsen och en kort förklaring till varför det betyder så här.
 
 I VIDEOSPELARE
-Håll ned Ctrl och dra över en undertext på YouTube, Netflix och de flesta webbspelare (Video.js, JW Player, Plyr, Playerjs med flera). Videon kan pausas medan du läser. Släpp Ctrl så fungerar spelaren precis som förut.
+Håll ned Ctrl och dra över en undertext i de flesta videospelare på webben. Videon kan pausas medan du läser. Släpp Ctrl så fungerar spelaren precis som förut.
 
 PÅ VARJE SIDA OCH I PDF
 Markera text var som helst för att se vad den betyder i sitt sammanhang. Håll ned Ctrl för en noggrann översättning av hela repliken, eller Alt för en snabb. I Chromes PDF-läsare sparar du ett ord från högerklicksmenyn. Föredrar du musen? Slå på en liten knapp som visas bredvid varje markering.
@@ -256,7 +257,7 @@ Schau Serien und Filme im Original und versteh jede Zeile. Subtitle Notes übers
 „No one wants a record“ hat nichts mit einem Sportrekord zu tun. Subtitle Notes liest den ganzen Untertitel und antwortet: Niemand will eine Vorstrafe. Bei einer Redewendung zeigt es außerdem das wörtliche Bild, Synonyme für genau diese Bedeutung und eine kurze Erklärung, warum sie hier so gemeint ist.
 
 IN VIDEOPLAYERN
-Halte Strg gedrückt und zieh über einen Untertitel auf YouTube, Netflix und in den meisten Webplayern (Video.js, JW Player, Plyr, Playerjs und andere). Das Video kann pausieren, während du liest. Lass Strg los, und der Player funktioniert genau wie vorher.
+Halte Strg gedrückt und zieh über einen Untertitel in den meisten Videoplayern im Web. Das Video kann pausieren, während du liest. Lass Strg los, und der Player funktioniert genau wie vorher.
 
 AUF JEDER SEITE UND IN PDFS
 Markiere Text an beliebiger Stelle und sieh, was er im Zusammenhang bedeutet. Halte Strg für eine sorgfältige Übersetzung der ganzen Zeile oder Alt für eine schnelle. Im PDF-Viewer von Chrome speicherst du ein Wort über das Rechtsklickmenü. Lieber mit der Maus? Schalte einen kleinen Knopf ein, der neben jeder Markierung erscheint.
@@ -282,7 +283,7 @@ Katso sarjoja ja elokuvia alkukielellä ja ymmärrä jokainen repliikki. Subtitl
 "No one wants a record" ei puhu urheiluennätyksestä. Subtitle Notes lukee koko tekstityksen ja vastaa: kukaan ei halua merkintää rikosrekisteriin. Idiomista se näyttää myös kirjaimellisen kielikuvan, synonyymit juuri tälle merkitykselle ja lyhyen selityksen siitä, miksi se tarkoittaa tässä tätä.
 
 VIDEOSOITTIMISSA
-Pidä Ctrl pohjassa ja vedä tekstityksen yli YouTubessa, Netflixissä ja useimmissa verkkosoittimissa (Video.js, JW Player, Plyr, Playerjs ja muut). Video voi pysähtyä lukemisesi ajaksi. Päästä Ctrl irti, niin soitin toimii täsmälleen kuten ennenkin.
+Pidä Ctrl pohjassa ja vedä tekstityksen yli useimmissa verkon videosoittimissa. Video voi pysähtyä lukemisesi ajaksi. Päästä Ctrl irti, niin soitin toimii täsmälleen kuten ennenkin.
 
 MILLÄ TAHANSA SIVULLA JA PDF:SSÄ
 Valitse tekstiä missä tahansa ja näet, mitä se tarkoittaa asiayhteydessään. Pidä Ctrl pohjassa saadaksesi koko repliikin tarkan käännöksen tai Alt saadaksesi nopean. Chromen PDF-katselussa tallenna sana hiiren oikean painikkeen valikosta. Käytätkö mieluummin hiirtä? Ota käyttöön pieni painike, joka ilmestyy jokaisen valinnan viereen.
@@ -308,7 +309,7 @@ Dizileri ve filmleri orijinal dilinde izleyin ve her repliği anlayın. Subtitle
 "No one wants a record" bir spor rekorundan söz etmiyor. Subtitle Notes altyazının tamamını okur ve şöyle cevap verir: kimse sabıka kaydı istemez. Bir deyim için ayrıca kelimesi kelimesine imgeyi, o anlamdaki eş anlamlıları ve burada neden bu anlama geldiğini anlatan kısa bir notu gösterir.
 
 VİDEO OYNATICILARINDA
-YouTube, Netflix ve çoğu web oynatıcısında (Video.js, JW Player, Plyr, Playerjs ve diğerleri) Ctrl tuşunu basılı tutup bir altyazının üzerinde sürükleyin. Siz okurken video duraklayabilir. Ctrl tuşunu bırakın, oynatıcı tam olarak eskisi gibi çalışır.
+Web'deki çoğu video oynatıcıda Ctrl tuşunu basılı tutup bir altyazının üzerinde sürükleyin. Siz okurken video duraklayabilir. Ctrl tuşunu bırakın, oynatıcı tam olarak eskisi gibi çalışır.
 
 HER SAYFADA VE PDF'TE
 Bağlamdaki anlamını görmek için herhangi bir yerde metin seçin. Repliğin tamamının dikkatli çevirisi için Ctrl, hızlı çeviri için Alt tuşunu basılı tutun. Chrome'un PDF görüntüleyicisinde bir kelimeyi sağ tık menüsünden kaydedin. Fareyi mi tercih ediyorsunuz? Her seçimin yanında beliren küçük bir düğmeyi açın.
@@ -334,7 +335,7 @@ https://subtitlenotes.com
 Фраза «No one wants a record» не про спортивний рекорд. Subtitle Notes читає весь субтитр і відповідає: ніхто не хоче судимості. Для ідіоми він показує ще й буквальний образ, синоніми в цьому значенні та коротке пояснення, чому тут вона означає саме це.
 
 У ВІДЕОПЛЕЄРАХ
-Затисніть Ctrl і протягніть по субтитру на YouTube, Netflix і в більшості вебплеєрів (Video.js, JW Player, Plyr, Playerjs та інших). Відео може ставати на паузу, поки ви читаєте. Відпустіть Ctrl, і плеєр працює точно так, як раніше.
+Затисніть Ctrl і протягніть по субтитру у більшості відеоплеєрів в інтернеті. Відео може ставати на паузу, поки ви читаєте. Відпустіть Ctrl, і плеєр працює точно так, як раніше.
 
 НА БУДЬ-ЯКІЙ СТОРІНЦІ ТА В PDF
 Виділіть текст будь-де, щоб побачити, що він означає в контексті. Затисніть Ctrl для точного перекладу всієї репліки або Alt для швидкого. У переглядачі PDF у Chrome зберігайте слово через меню правої кнопки миші. Зручніше мишею? Увімкніть маленьку кнопку, що з'являється поруч із кожним виділенням.
@@ -360,7 +361,7 @@ https://subtitlenotes.com
 Фраза «No one wants a record» не про спортивный рекорд. Subtitle Notes читает весь субтитр и отвечает: никто не хочет судимости. Для идиомы он показывает ещё и буквальный образ, синонимы в этом значении и короткое объяснение, почему здесь она значит именно это.
 
 В ВИДЕОПЛЕЕРАХ
-Зажмите Ctrl и протяните по субтитру на YouTube, Netflix и в большинстве веб-плееров (Video.js, JW Player, Plyr, Playerjs и других). Видео может вставать на паузу, пока вы читаете. Отпустите Ctrl, и плеер работает точно так же, как раньше.
+Зажмите Ctrl и протяните по субтитру в большинстве видеоплееров в интернете. Видео может вставать на паузу, пока вы читаете. Отпустите Ctrl, и плеер работает точно так же, как раньше.
 
 НА ЛЮБОЙ СТРАНИЦЕ И В PDF
 Выделите текст где угодно, чтобы увидеть, что он значит в контексте. Зажмите Ctrl для точного перевода всей реплики или Alt для быстрого. В просмотрщике PDF в Chrome сохраняйте слово через меню правой кнопки мыши. Удобнее мышью? Включите маленькую кнопку, которая появляется рядом с каждым выделением.
