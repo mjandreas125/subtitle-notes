@@ -63,3 +63,5 @@ mobile/.play_verification.apk
 
 # A throwaway key for scripts/mock-play.mjs.
 cloud_api/scripts/.mock-play-account.json
+# The Google Play service account key, before it is uploaded as a Worker secret.
+cloud_api/play-service-account.json
