@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../i18n.dart';
@@ -30,6 +31,10 @@ class _ReviewPageState extends State<ReviewPage> {
   bool _revealed = false;
   bool _sending = false;
   Object? _error;
+
+  /// Cards missed in this session. They come back in their own scene, not in
+  /// a new sentence: the scene is where the meaning was learnt.
+  final Set<String> _missed = {};
 
   @override
   void initState() {
@@ -78,6 +83,7 @@ class _ReviewPageState extends State<ReviewPage> {
       // A word that would not come back goes to the end of the queue rather
       // than out of it - the point is to leave the session knowing it.
       _queue = result == 'again' ? [...rest, card] : rest;
+      if (result == 'again') _missed.add(card.id);
       if (result != 'again') _done += 1;
       _revealed = false;
       _sending = false;
@@ -138,7 +144,13 @@ class _ReviewPageState extends State<ReviewPage> {
                         onPressed: () => Navigator.pop(context, _done),
                       ),
                     )
-                  : _Card(card: card, revealed: _revealed),
+                  : _Card(
+                      card: card,
+                      revealed: _revealed,
+                      sentence: _missed.contains(card.id)
+                          ? null
+                          : card.practiceSentence,
+                    ),
             ),
             if (card != null && !_loading && _error == null)
               _Answers(
@@ -199,15 +211,26 @@ class _Bar extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.card, required this.revealed});
+  const _Card({required this.card, required this.revealed, this.sentence});
 
   final StudyCard card;
   final bool revealed;
+
+  /// A real sentence in the card's sense, shown instead of the scene: the
+  /// question becomes whether the meaning is recognised somewhere new, which
+  /// is what knowing a word is. Null shows the scene.
+  final LifeSentence? sentence;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     final accent = c.accentFor(card.mediaTitle);
+    final sentence = this.sentence;
+    final phrases = [
+      card.learningLabel,
+      card.focusPhrase ?? '',
+      card.focusWord ?? '',
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.gutter,
@@ -225,11 +248,25 @@ class _Card extends StatelessWidget {
           textAlign: TextAlign.center,
           style: font(size: 34, weight: 800, color: c.ink, height: 1.15),
         ),
-        if (card.contextLine != null) ...[
+        if (sentence != null) ...[
+          const SizedBox(height: AppSpace.lg),
+          Text(
+            context.t('In a sentence you have not seen'),
+            textAlign: TextAlign.center,
+            style: font(size: 12, weight: 800, color: c.blue),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          _ContextLine(
+            line: sentence.text,
+            phrases: phrases,
+            color: c.ink2,
+            accent: c.green,
+          ),
+        ] else if (card.contextLine != null) ...[
           const SizedBox(height: AppSpace.lg),
           _ContextLine(
             line: card.contextLine!,
-            phrases: [card.learningLabel, card.focusWord ?? ''],
+            phrases: phrases,
             color: c.ink3,
             accent: c.green,
           ),
@@ -276,6 +313,59 @@ class _Card extends StatelessWidget {
                   ).copyWith(fontStyle: FontStyle.italic),
                 ),
               ],
+              // The new sentence read out, and the scene it all started in:
+              // the answer ties the two together.
+              if (sentence != null) ...[
+                const SizedBox(height: AppSpace.xl),
+                Text(
+                  sentence.translation,
+                  textAlign: TextAlign.center,
+                  style: font(
+                    size: 15,
+                    weight: 600,
+                    color: c.ink2,
+                    height: 1.4,
+                  ),
+                ),
+                if (card.contextLine != null) ...[
+                  const SizedBox(height: AppSpace.lg),
+                  Text(
+                    context.t('In your scene'),
+                    textAlign: TextAlign.center,
+                    style: font(size: 12, weight: 800, color: c.ink3),
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                  _ContextLine(
+                    line: card.contextLine!,
+                    phrases: phrases,
+                    color: c.ink3,
+                    accent: c.green,
+                  ),
+                ],
+                const SizedBox(height: AppSpace.md),
+                Semantics(
+                  link: true,
+                  label: context.t('Open on Tatoeba'),
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    onPressed: revealed
+                        ? () => launchUrl(
+                            sentence.source,
+                            mode: LaunchMode.externalApplication,
+                          )
+                        : null,
+                    icon: Icon(
+                      Icons.north_east_rounded,
+                      size: 14,
+                      color: c.ink3,
+                    ),
+                    label: Text(
+                      context.t('Written by people · Tatoeba'),
+                      style: font(size: 12, weight: 700, color: c.ink3),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -303,21 +393,17 @@ class _ContextLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = font(size: 15, weight: 600, color: color, height: 1.4);
-    final normalizedLine = line.toLowerCase();
-    final phrase = phrases
+    // The first of the phrases found in the line, inflected or not: a new
+    // sentence says "spilled the beans" where the card says "spill".
+    final span = phrases
         .map((value) => value.trim())
-        .firstWhere(
-          (value) =>
-              value.isNotEmpty && normalizedLine.contains(value.toLowerCase()),
-          orElse: () => '',
-        );
-    final start = phrase.isEmpty
-        ? -1
-        : normalizedLine.indexOf(phrase.toLowerCase());
-    if (start < 0) {
+        .where((value) => value.isNotEmpty)
+        .map((value) => expressionSpan(line, value))
+        .firstWhere((found) => found != null, orElse: () => null);
+    if (span == null) {
       return Text(line, textAlign: TextAlign.center, style: base);
     }
-    final end = start + phrase.length;
+    final (start, end) = span;
     return Text.rich(
       TextSpan(
         style: base,

@@ -38,6 +38,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Words come back on their own: tomorrow, in three days, in a week.',
     done: 'Done for now', context: 'The line it came from', full: 'Whole line',
     variants: 'Other meanings', examples: 'Examples', synonyms: 'Close to',
+    why: 'Why it means this here', other: 'Used differently', credit: 'Sentences from Tatoeba, CC BY 2.0 FR.', real: 'Written by people · Tatoeba', newSentence: 'In a sentence you have not seen', inScene: 'In your scene', searching: 'Looking for sentences people wrote…',
     literal: 'Literally', mine: 'My own wording', mineHint: 'Write the meaning you would use',
     save: 'Save', reread: 'Read the line again', archive: 'Move to learned',
     unarchive: 'Back to saved', remove: 'Delete', removeAsk: 'Delete this word?',
@@ -81,6 +82,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Слова возвращаются сами: завтра, через три дня, через неделю.',
     done: 'На сегодня всё', context: 'Строка, из которой взято', full: 'Вся строка',
     variants: 'Другие значения', examples: 'Примеры', synonyms: 'Близко по смыслу',
+    why: 'Почему здесь так', other: 'В другом смысле', credit: 'Предложения из Tatoeba, CC BY 2.0 FR.', real: 'Написано людьми · Tatoeba', newSentence: 'В предложении, которого вы ещё не видели', inScene: 'В вашей сцене', searching: 'Ищем предложения, написанные людьми…',
     literal: 'Буквально', mine: 'Свой вариант', mineHint: 'Напишите, как перевели бы вы',
     save: 'Сохранить', reread: 'Перечитать строку', archive: 'В выученные',
     unarchive: 'Вернуть в сохранённые', remove: 'Удалить', removeAsk: 'Удалить это слово?',
@@ -128,6 +130,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Sõnad tulevad ise tagasi: homme, kolme päeva, nädala pärast.',
     done: 'Praeguseks tehtud', context: 'Rida, kust see tuli', full: 'Kogu rida',
     variants: 'Teised tähendused', examples: 'Näited', synonyms: 'Lähedased',
+    why: 'Miks see siin nii tähendab', other: 'Teises tähenduses', credit: 'Laused Tatoebast, CC BY 2.0 FR.', real: 'Inimeste kirjutatud · Tatoeba', newSentence: 'Lauses, mida sa pole varem näinud', inScene: 'Sinu stseenis', searching: 'Otsin inimeste kirjutatud lauseid…',
     literal: 'Sõna-sõnalt', mine: 'Minu variant', mineHint: 'Kirjuta, kuidas sina ütleksid',
     save: 'Salvesta', reread: 'Loe rida uuesti', archive: 'Liiguta selgeks',
     unarchive: 'Tagasi salvestatuisse', remove: 'Kustuta', removeAsk: 'Kustutada see sõna?',
@@ -175,6 +178,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Wörter kommen von selbst zurück: morgen, in drei Tagen, in einer Woche.',
     done: 'Für jetzt erledigt', context: 'Die Zeile dazu', full: 'Ganze Zeile',
     variants: 'Andere Bedeutungen', examples: 'Beispiele', synonyms: 'Ähnlich',
+    why: 'Warum es hier das bedeutet', other: 'In anderem Sinn', credit: 'Sätze von Tatoeba, CC BY 2.0 FR.', real: 'Von Menschen geschrieben · Tatoeba', newSentence: 'In einem Satz, den du noch nicht gesehen hast', inScene: 'In deiner Szene', searching: 'Suche nach Sätzen, die Menschen geschrieben haben…',
     literal: 'Wörtlich', mine: 'Meine Fassung', mineHint: 'Schreib, wie du es sagen würdest',
     save: 'Speichern', reread: 'Zeile neu lesen', archive: 'Zu gelernt',
     unarchive: 'Zurück zu gespeichert', remove: 'Löschen', removeAsk: 'Dieses Wort löschen?',
@@ -222,6 +226,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Les mots reviennent seuls : demain, dans trois jours, dans une semaine.',
     done: 'Terminé pour l’instant', context: 'La réplique d’origine', full: 'Réplique entière',
     variants: 'Autres sens', examples: 'Exemples', synonyms: 'Proche de',
+    why: 'Pourquoi ce sens ici', other: 'Dans un autre sens', credit: 'Phrases de Tatoeba, CC BY 2.0 FR.', real: 'Écrite par des personnes · Tatoeba', newSentence: 'Dans une phrase que vous n’avez jamais vue', inScene: 'Dans votre scène', searching: 'Recherche de phrases écrites par des personnes…',
     literal: 'Littéralement', mine: 'Ma version', mineHint: 'Écrivez le sens que vous emploieriez',
     save: 'Enregistrer', reread: 'Relire la réplique', archive: 'Vers appris',
     unarchive: 'Remettre en enregistrés', remove: 'Supprimer', removeAsk: 'Supprimer ce mot ?',
@@ -269,6 +274,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Las palabras vuelven solas: mañana, en tres días, en una semana.',
     done: 'Por ahora, hecho', context: 'La línea de donde viene', full: 'Línea completa',
     variants: 'Otros significados', examples: 'Ejemplos', synonyms: 'Parecido a',
+    why: 'Por qué significa esto aquí', other: 'Con otro sentido', credit: 'Frases de Tatoeba, CC BY 2.0 FR.', real: 'Escrita por personas · Tatoeba', newSentence: 'En una frase que no has visto', inScene: 'En tu escena', searching: 'Buscando frases escritas por personas…',
     literal: 'Literalmente', mine: 'Mi versión', mineHint: 'Escribe el significado que usarías',
     save: 'Guardar', reread: 'Releer la línea', archive: 'A aprendidas',
     unarchive: 'Volver a guardadas', remove: 'Eliminar', removeAsk: '¿Eliminar esta palabra?',
@@ -316,6 +322,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Le parole tornano da sole: domani, fra tre giorni, fra una settimana.',
     done: 'Per ora è tutto', context: 'La battuta da cui viene', full: 'Battuta intera',
     variants: 'Altri significati', examples: 'Esempi', synonyms: 'Vicino a',
+    why: 'Perché qui significa questo', other: 'In un altro senso', credit: 'Frasi da Tatoeba, CC BY 2.0 FR.', real: 'Scritta da persone · Tatoeba', newSentence: 'In una frase che non hai mai visto', inScene: 'Nella tua scena', searching: 'Cerco frasi scritte da persone…',
     literal: 'Alla lettera', mine: 'La mia versione', mineHint: 'Scrivi il significato che useresti',
     save: 'Salva', reread: 'Rileggi la battuta', archive: 'Fra le imparate',
     unarchive: 'Torna fra le salvate', remove: 'Elimina', removeAsk: 'Eliminare questa parola?',
@@ -363,6 +370,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'As palavras voltam sozinhas: amanhã, daqui a três dias, daqui a uma semana.',
     done: 'Por agora, feito', context: 'A fala de onde veio', full: 'Fala inteira',
     variants: 'Outros significados', examples: 'Exemplos', synonyms: 'Perto de',
+    why: 'Por que significa isso aqui', other: 'Noutro sentido', credit: 'Frases do Tatoeba, CC BY 2.0 FR.', real: 'Escrita por pessoas · Tatoeba', newSentence: 'Numa frase que ainda não viu', inScene: 'Na sua cena', searching: 'A procurar frases escritas por pessoas…',
     literal: 'Literalmente', mine: 'A minha versão', mineHint: 'Escreva o significado que usaria',
     save: 'Guardar', reread: 'Reler a fala', archive: 'Para aprendidas',
     unarchive: 'Voltar a guardadas', remove: 'Apagar', removeAsk: 'Apagar esta palavra?',
@@ -410,6 +418,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Słowa wracają same: jutro, za trzy dni, za tydzień.',
     done: 'Na teraz gotowe', context: 'Kwestia, z której pochodzi', full: 'Cała kwestia',
     variants: 'Inne znaczenia', examples: 'Przykłady', synonyms: 'Blisko',
+    why: 'Dlaczego tu znaczy właśnie to', other: 'W innym znaczeniu', credit: 'Zdania z Tatoeba, CC BY 2.0 FR.', real: 'Napisane przez ludzi · Tatoeba', newSentence: 'W zdaniu, którego jeszcze nie widziano', inScene: 'W twojej scenie', searching: 'Szukam zdań napisanych przez ludzi…',
     literal: 'Dosłownie', mine: 'Moja wersja', mineHint: 'Napisz znaczenie, którego byś użył',
     save: 'Zapisz', reread: 'Przeczytaj kwestię jeszcze raz', archive: 'Do opanowanych',
     unarchive: 'Z powrotem do zapisanych', remove: 'Usuń', removeAsk: 'Usunąć to słowo?',
@@ -457,6 +466,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Слова повертаються самі: завтра, за три дні, за тиждень.',
     done: 'На сьогодні все', context: 'Рядок, звідки взято', full: 'Весь рядок',
     variants: 'Інші значення', examples: 'Приклади', synonyms: 'Близьке за змістом',
+    why: 'Чому тут саме так', other: 'В іншому значенні', credit: 'Речення з Tatoeba, CC BY 2.0 FR.', real: 'Написано людьми · Tatoeba', newSentence: 'У реченні, якого ви ще не бачили', inScene: 'У вашій сцені', searching: 'Шукаємо речення, написані людьми…',
     literal: 'Буквально', mine: 'Свій варіант', mineHint: 'Напишіть, як переклали б ви',
     save: 'Зберегти', reread: 'Перечитати рядок', archive: 'До вивчених',
     unarchive: 'Повернути до збережених', remove: 'Видалити', removeAsk: 'Видалити це слово?',
@@ -504,6 +514,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Woorden komen vanzelf terug: morgen, over drie dagen, over een week.',
     done: 'Voor nu klaar', context: 'De zin waar het uit komt', full: 'Hele zin',
     variants: 'Andere betekenissen', examples: 'Voorbeelden', synonyms: 'Dicht bij',
+    why: 'Waarom het hier dit betekent', other: 'In een andere betekenis', credit: 'Zinnen van Tatoeba, CC BY 2.0 FR.', real: 'Geschreven door mensen · Tatoeba', newSentence: 'In een zin die je nog niet hebt gezien', inScene: 'In jouw scène', searching: 'Zoeken naar zinnen die mensen schreven…',
     literal: 'Letterlijk', mine: 'Mijn eigen woorden', mineHint: 'Schrijf de betekenis die jij zou gebruiken',
     save: 'Bewaren', reread: 'Zin opnieuw lezen', archive: 'Naar geleerd',
     unarchive: 'Terug naar bewaard', remove: 'Verwijderen', removeAsk: 'Dit woord verwijderen?',
@@ -551,6 +562,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Orden kommer tillbaka av sig själva: i morgon, om tre dagar, om en vecka.',
     done: 'Klart för nu', context: 'Repliken det kom ur', full: 'Hela repliken',
     variants: 'Andra betydelser', examples: 'Exempel', synonyms: 'Nära',
+    why: 'Varför det betyder detta här', other: 'I en annan betydelse', credit: 'Meningar från Tatoeba, CC BY 2.0 FR.', real: 'Skriven av människor · Tatoeba', newSentence: 'I en mening du inte har sett', inScene: 'I din scen', searching: 'Letar efter meningar som människor skrivit…',
     literal: 'Ordagrant', mine: 'Min egen version', mineHint: 'Skriv betydelsen du skulle använda',
     save: 'Spara', reread: 'Läs repliken igen', archive: 'Till inlärda',
     unarchive: 'Tillbaka till sparade', remove: 'Radera', removeAsk: 'Radera det här ordet?',
@@ -598,6 +610,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Sanat palaavat itsestään: huomenna, kolmen päivän päästä, viikon päästä.',
     done: 'Tältä erää valmis', context: 'Repliikki, josta se on', full: 'Koko repliikki',
     variants: 'Muut merkitykset', examples: 'Esimerkit', synonyms: 'Lähellä',
+    why: 'Miksi se tarkoittaa tässä tätä', other: 'Toisessa merkityksessä', credit: 'Lauseet Tatoebasta, CC BY 2.0 FR.', real: 'Ihmisten kirjoittama · Tatoeba', newSentence: 'Lauseessa, jota et ole nähnyt', inScene: 'Omassa kohtauksessasi', searching: 'Etsitään ihmisten kirjoittamia lauseita…',
     literal: 'Kirjaimellisesti', mine: 'Oma versio', mineHint: 'Kirjoita merkitys, jota itse käyttäisit',
     save: 'Tallenna', reread: 'Lue repliikki uudelleen', archive: 'Opittuihin',
     unarchive: 'Takaisin tallennettuihin', remove: 'Poista', removeAsk: 'Poistetaanko tämä sana?',
@@ -645,6 +658,7 @@ const SAY: Record<string, Record<string, string>> = {
     nothingDueNote: 'Kelimeler kendiliğinden döner: yarın, üç gün sonra, bir hafta sonra.',
     done: 'Şimdilik bu kadar', context: 'Geldiği replik', full: 'Repliğin tamamı',
     variants: 'Diğer anlamlar', examples: 'Örnekler', synonyms: 'Yakın anlam',
+    why: 'Burada neden bu anlama geliyor', other: 'Başka bir anlamda', credit: 'Cümleler Tatoeba’dan, CC BY 2.0 FR.', real: 'İnsanlar tarafından yazıldı · Tatoeba', newSentence: 'Daha önce görmediğiniz bir cümlede', inScene: 'Sizin sahnenizde', searching: 'İnsanların yazdığı cümleler aranıyor…',
     literal: 'Kelimesi kelimesine', mine: 'Kendi karşılığım', mineHint: 'Sizin kullanacağınız anlamı yazın',
     save: 'Kaydet', reread: 'Repliği yeniden oku', archive: 'Öğrenilenlere',
     unarchive: 'Kayıtlılara geri al', remove: 'Sil', removeAsk: 'Bu kelime silinsin mi?',
@@ -970,6 +984,22 @@ export const libraryPage = (lang: string, clientId: string) => {
                 background:var(--card); color:var(--ink); outline-color:var(--accent) }
   .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; padding-top:16px; border-top:1px solid var(--hair) }
   .note { margin-top:10px; color:var(--soft); font-size:13px }
+  /* Example sentences: the sentence loud, its reading under it; one somebody
+     wrote carries its source as a quiet link. */
+  .exs { margin:0; padding:0; list-style:none }
+  .exs li { padding:9px 0 }
+  .exs li + li { border-top:1px dashed var(--hair) }
+  .exs .tag { display:inline-block; margin-bottom:5px; padding:2px 9px; font-size:12px }
+  .exs .ex { display:block; font-weight:620; overflow-wrap:anywhere }
+  .exs .tr { display:block; margin-top:2px; color:var(--soft); font-size:14px; overflow-wrap:anywhere }
+  .exs .real { display:inline-block; margin-top:4px; color:var(--soft); font-size:12px; font-weight:700;
+               text-decoration:none }
+  .exs .real:hover, .exs .real:focus-visible { color:var(--accent); text-decoration:underline }
+  .sheet .sub { margin-top:4px; color:var(--soft) }
+  .credit { margin-top:8px; color:var(--soft); font-size:12px }
+  #study .cue { margin-top:18px; color:var(--accent); font-size:12px; font-weight:800;
+                text-transform:uppercase; letter-spacing:.07em }
+  #study .gloss { margin-top:12px; color:var(--soft) }
 
   #login { max-width:420px; margin:12dvh auto; text-align:center }
   #login h2 { font-size:27px; letter-spacing:-.03em }
@@ -1040,6 +1070,8 @@ export const libraryPage = (lang: string, clientId: string) => {
     tr: 'Türkçe', sv: 'Svenska', fi: 'Suomi',
   })};
   var cards = [], learned = [], review = [], me = null, view = 'words', filter = 'active', open = null;
+  // Cards missed in this practice: they come back in their own scene.
+  var missed = {};
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (value) {
@@ -1052,7 +1084,10 @@ export const libraryPage = (lang: string, clientId: string) => {
   // selection - useful, but not a replacement for the selection, which is why
   // a saved phrase used to turn into a single word on its own card.
   var picked = function (card) { return String(card.selected_text || '').trim(); };
-  var manyWords = function (card) { return picked(card).split(/\s+/).length > 1; };
+  // This script is a template literal, not String.raw: a backslash must be
+  // written twice to reach the browser. /\s+/ arrived as /s+/ and every word
+  // with an "s" in it counted as several words (its synonyms were hidden).
+  var manyWords = function (card) { return picked(card).split(/\\s+/).length > 1; };
   var label = function (card) {
     return picked(card) || card.focus_phrase || card.focus_word || '';
   };
@@ -1068,13 +1103,63 @@ export const libraryPage = (lang: string, clientId: string) => {
       ? candidate
       : '';
   };
-  var contextHtml = function (card) {
-    var line = contextLine(card);
-    var phrase = String(label(card)).trim();
-    var start = line.toLowerCase().indexOf(phrase.toLowerCase());
-    if (!line || !phrase || start < 0) return esc(line);
-    return esc(line.slice(0, start)) + '<mark>' + esc(line.slice(start, start + phrase.length)) +
-      '</mark>' + esc(line.slice(start + phrase.length));
+  // Where an expression stands in a sentence, inflected or not: whole words
+  // as written, or every word by its beginning, in order, at most one word
+  // apart ("spill the beans" in "he spilled the beans"). The app's
+  // expressionSpan, line for line, so both highlight the same thing.
+  var spanOf = function (sentence, expression) {
+    var lower = String(sentence || '').toLowerCase();
+    var wanted = String(expression || '').trim().toLowerCase();
+    if (!wanted) return null;
+    var letter = /[\\p{L}\\p{N}]/u;
+    var edge = function (at) { return at < 0 || at >= lower.length || !letter.test(lower[at]); };
+    for (var at = lower.indexOf(wanted); at >= 0; at = lower.indexOf(wanted, at + 1)) {
+      if (edge(at - 1) && edge(at + wanted.length)) return [at, at + wanted.length];
+    }
+    var word = /[\\p{L}\\p{N}]+(?:['’-][\\p{L}\\p{N}]+)*/gu;
+    var parts = wanted.match(word) || [];
+    var tokens = [], found;
+    while ((found = word.exec(lower))) tokens.push({ text: found[0], start: found.index, end: found.index + found[0].length });
+    if (!parts.length) return null;
+    var fits = function (token, part) {
+      if (part.length <= 3) return token === part;
+      return token.indexOf(part.slice(0, Math.max(3, part.length - 2))) === 0 && token.length <= part.length + 4;
+    };
+    for (var first = 0; first < tokens.length; first++) {
+      if (!fits(tokens[first].text, parts[0])) continue;
+      var last = first, matched = 1;
+      while (matched < parts.length) {
+        var next = [last + 1, last + 2].filter(function (index) {
+          return index < tokens.length && fits(tokens[index].text, parts[matched]);
+        })[0];
+        if (next === undefined) break;
+        last = next;
+        matched += 1;
+      }
+      if (matched === parts.length) return [tokens[first].start, tokens[last].end];
+    }
+    return null;
+  };
+  // A line with the first of the phrases found in it marked.
+  var marked = function (line, phrases) {
+    for (var i = 0; i < phrases.length; i++) {
+      var span = phrases[i] ? spanOf(line, phrases[i]) : null;
+      if (span) {
+        return esc(line.slice(0, span[0])) + '<mark>' + esc(line.slice(span[0], span[1])) + '</mark>' +
+          esc(line.slice(span[1]));
+      }
+    }
+    return esc(line);
+  };
+  var phrasesOf = function (card) { return [label(card), card.focus_phrase, card.focus_word]; };
+  var contextHtml = function (card) { return marked(contextLine(card), phrasesOf(card)); };
+  var tatoeba = function (id) { return 'https://tatoeba.org/en/sentences/show/' + encodeURIComponent(id); };
+  // The sentence a review shows instead of the scene, as in the app: none for
+  // a new card or one just missed, then another real sentence each time.
+  var practiceOf = function (card) {
+    var list = card.practice || [];
+    var step = Number(card.review_step || 0);
+    return step < 1 || !list.length || missed[card.id] ? null : list[(step - 1) % list.length];
   };
 
   var request = async function (path, method, body) {
@@ -1172,6 +1257,31 @@ export const libraryPage = (lang: string, clientId: string) => {
     open = item;
     drawSheet(item);
     $('detail').classList.add('show');
+    followExamples(id, 0);
+  }
+
+  // The real sentences are sorted on the server after the reading; while
+  // they are on their way, look again a few times as long as the same card
+  // stays open. Nothing is asked for - the server does it by itself.
+  function followExamples(id, looks) {
+    if (!open || open.id !== id || !open.examples_pending || looks >= 6) return;
+    setTimeout(async function () {
+      if (!open || open.id !== id) return;
+      try {
+        var item = await request('/selections/' + encodeURIComponent(id));
+        if (!open || open.id !== id) return;
+        if (looks + 1 >= 6) item.examples_pending = false;
+        // Redrawn under somebody writing their own wording: keep what they wrote.
+        var field = $('mine-text');
+        var typed = field ? field.value : '';
+        var typing = field && document.activeElement === field;
+        open = item;
+        drawSheet(item);
+        if (typed) $('mine-text').value = typed;
+        if (typing) $('mine-text').focus();
+        followExamples(id, looks + 1);
+      } catch (error) {}
+    }, 4000);
   }
 
   function part(title, value) {
@@ -1179,11 +1289,49 @@ export const libraryPage = (lang: string, clientId: string) => {
     return '<section><label>' + esc(title) + '</label><p>' + esc(value) + '</p></section>';
   }
 
+  // One sentence of a list: the sentence, its reading, and for one somebody
+  // wrote, where it lives on Tatoeba - which its licence asks to show.
+  function sentenceHtml(example, sense) {
+    return '<li>' + (sense ? '<span class="tag">' + esc(sense) + '</span>' : '') +
+      '<span class="ex">' + esc(example.text) + '</span>' +
+      (example.translation ? '<span class="tr">' + esc(example.translation) + '</span>' : '') +
+      (example.id ? '<a class="real" href="' + esc(tatoeba(example.id)) + '" target="_blank" rel="noopener">' +
+        esc(T.real) + ' ↗</a>' : '') + '</li>';
+  }
+
+  // The card's examples as the app shows them: real sentences in this sense
+  // first, the model's to make up three, never the same sentence twice; the
+  // same words in other senses apart.
+  function examplesHtml(item) {
+    var life = item.life || { same: [], other: [] };
+    var keyOf = function (text) { return String(text).toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim(); };
+    var seen = {}, shown = [];
+    life.same.concat((item.examples || []).map(function (example) {
+      return typeof example === 'string' ? { text: example } : example;
+    })).forEach(function (example) {
+      var key = keyOf(example.text || '');
+      if (!key || seen[key] || shown.length >= 3) return;
+      seen[key] = true;
+      shown.push(example);
+    });
+    var credit = '<p class="credit">' + esc(T.credit) + '</p>';
+    var real = shown.some(function (example) { return example.id; });
+    return (shown.length || item.examples_pending
+      ? '<section><label>' + esc(T.examples) + '</label><ul class="exs">' +
+        shown.map(function (example) { return sentenceHtml(example); }).join('') + '</ul>' +
+        (item.examples_pending ? '<p class="note">' + esc(T.searching) + '</p>' : '') +
+        (real ? credit : '') + '</section>'
+      : '') +
+      (life.other.length
+        ? '<section><label>' + esc(T.other) + '</label><ul class="exs">' +
+          life.other.map(function (sentence) { return sentenceHtml(sentence, sentence.sense); }).join('') +
+          '</ul>' + credit + '</section>'
+        : '');
+  }
+
   function drawSheet(item) {
     var synonyms = (item.synonyms || []).filter(Boolean);
-    var examples = (item.examples || []).map(function (example) {
-      return example.text + (example.translation ? '\\n' + example.translation : '');
-    }).join('\\n\\n');
+    var line = contextLine(item);
     $('sheet').innerHTML =
       '<button class="ghost close" id="close" aria-label="Close">✕</button>' +
       '<h2>' + esc(label(item)) + '</h2>' +
@@ -1191,11 +1339,16 @@ export const libraryPage = (lang: string, clientId: string) => {
       (!manyWords(item) && synonyms.length ? '<section><label>' + esc(T.synonyms) + '</label><div class="tags">' +
         synonyms.map(function (word) { return '<span class="tag">' + esc(word) + '</span>'; }).join('') +
         '</div></section>' : '') +
+      part(T.why, item.explain) +
       part(T.literal, item.sense_note) +
-      part(T.context, contextLine(item)) +
-      part(T.full, item.translation) +
+      (line ? '<section><label>' + esc(T.context) + '</label><p>' + contextHtml(item) + '</p>' +
+        (item.context_translation ? '<p class="sub">' + esc(item.context_translation) + '</p>' : '') +
+        '</section>' : '') +
+      // The whole line's reading, unless it is word for word what the card
+      // already says in large type - which, for most cards, it is.
+      part(T.full, item.translation && item.translation !== meaning(item) ? item.translation : '') +
       part(T.variants, (item.variants || []).join('\\n')) +
-      part(T.examples, examples) +
+      examplesHtml(item) +
       '<section><label>' + esc(T.mine) + '</label>' +
         '<div class="mine"><input id="mine-text" maxlength="120" placeholder="' + esc(T.mineHint) + '">' +
         '<button class="go" id="mine-save">' + esc(T.save) + '</button></div>' +
@@ -1228,6 +1381,7 @@ export const libraryPage = (lang: string, clientId: string) => {
         replaceCard(fresh);
         open = fresh;
         drawSheet(fresh);
+        followExamples(fresh.id, 0);
       } catch (error) { $('mine-note').textContent = error.message; }
     };
     $('act-archive').onclick = async function () {
@@ -1264,12 +1418,25 @@ export const libraryPage = (lang: string, clientId: string) => {
       return;
     }
     var total = review.length + session;
+    // A card already remembered once is asked in a real sentence it has not
+    // been seen in; the answer then brings its own scene back.
+    var sentence = practiceOf(item);
+    var scene = contextLine(item) ? '<div class="line">' + contextHtml(item) + '</div>' : '';
     $('study').innerHTML =
       '<div class="bar"><span style="width:' + Math.round((session / total) * 100) + '%"></span></div>' +
       '<div class="ask">' +
         '<div class="prompt">' + esc(label(item)) + '</div>' +
-        (contextLine(item) ? '<div class="line">' + contextHtml(item) + '</div>' : '') +
+        (sentence
+          ? '<div class="cue">' + esc(T.newSentence) + '</div>' +
+            '<div class="line">' + marked(sentence.text, phrasesOf(item)) + '</div>'
+          : scene) +
         (revealed ? '<div class="answer">' + esc(meaning(item)) + '</div>' : '') +
+        (revealed && sentence
+          ? '<div class="gloss">' + esc(sentence.translation) + '</div>' +
+            (scene ? '<div class="cue">' + esc(T.inScene) + '</div>' + scene : '') +
+            '<ul class="exs"><li><a class="real" href="' + esc(tatoeba(sentence.id)) +
+              '" target="_blank" rel="noopener">' + esc(T.real) + ' ↗</a></li></ul>'
+          : '') +
         '<div class="row">' + (revealed
           ? '<button class="ghost" data-result="again">' + esc(T.again) + '</button>' +
             '<button class="go" data-result="good">' + esc(T.knew) + '</button>' +
@@ -1288,6 +1455,7 @@ export const libraryPage = (lang: string, clientId: string) => {
 
   async function mark(id, result) {
     await request('/selections/' + encodeURIComponent(id) + '/review', 'POST', { result: result });
+    if (result === 'again') missed[id] = true;
     review.shift();
     revealed = false;
     session += 1;

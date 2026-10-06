@@ -52,7 +52,13 @@ for (const [i, [lang, text, context]] of CASES.entries()) {
   // Read the card again in the request itself, so an earlier run's result
   // (the same line is the same card) is replaced, not shown.
   await new Promise((r) => setTimeout(r, 3000));
-  const card = await call(lang, 'POST', `/v1/selections/${saved.id}/reenrich`);
+  let card = await call(lang, 'POST', `/v1/selections/${saved.id}/reenrich`);
+  // The reading comes back at once; a sentence sorting nobody has paid for
+  // yet follows in the background (examples_pending) - look again for it.
+  for (let look = 0; card?.examples_pending && look < 15; look++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    card = await call(lang, 'GET', `/v1/selections/${saved.id}`);
+  }
   const life = card?.life ?? null;
   results.push({ text, context, meaning: card?.focus_translation, life });
   console.log(`\n=== ${text}  [${context}]  -> ${card?.focus_translation}`);

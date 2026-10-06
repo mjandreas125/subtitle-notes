@@ -1472,8 +1472,27 @@ class StudyCard {
     required this.archived,
     required this.createdAt,
     this.context,
+    this.practice = const [],
+    this.reviewStep = 0,
   });
   final String id, mediaTitle, selectedText, translation;
+
+  /// Real sentences that use the expression in this card's sense, sent with
+  /// the practice queue: a review can then show it in a sentence never seen
+  /// before instead of the scene it was saved from.
+  final List<LifeSentence> practice;
+
+  /// How many times in a row the card has been remembered (0 = new or just
+  /// missed). Practice starts from the scene and moves to new sentences.
+  final int reviewStep;
+
+  /// The sentence a review shows instead of the scene, or null for the scene.
+  /// A new card, or one just missed, is practised in its own scene - that is
+  /// where the meaning was met. Once it has been remembered there, each later
+  /// review puts it in another real sentence, a different one each time.
+  LifeSentence? get practiceSentence => reviewStep < 1 || practice.isEmpty
+      ? null
+      : practice[(reviewStep - 1) % practice.length];
   final String? season, episode, focusWord, focusPhrase, focusTranslation;
 
   /// Other Russian words for the same sense. A translation like
@@ -1517,6 +1536,8 @@ class StudyCard {
     context: (json['context'] as String?)?.trim().isNotEmpty == true
         ? (json['context'] as String).trim()
         : null,
+    practice: LifeSentence.listFrom(json['practice']),
+    reviewStep: (json['review_step'] as num?)?.toInt() ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
@@ -1535,6 +1556,9 @@ class StudyCard {
     'archived': archived,
     'created_at': createdAt.toIso8601String(),
     'context': context,
+    if (practice.isNotEmpty)
+      'practice': [for (final sentence in practice) sentence.toJson()],
+    if (reviewStep > 0) 'review_step': reviewStep,
   };
 
   /// Season/episode/timecode as separate chips rather than one pipe-joined
@@ -1813,11 +1837,14 @@ class StudyDetail extends StudyCard {
     required super.archived,
     required super.createdAt,
     super.context,
+    super.practice,
+    super.reviewStep,
     required this.variants,
     required this.examples,
     this.explain,
     this.contextTranslation,
     this.refining = false,
+    this.examplesPending = false,
     this.lifeSame = const [],
     this.lifeOther = const [],
   });
@@ -1866,6 +1893,11 @@ class StudyDetail extends StudyCard {
   /// seconds finds the explanation and the examples.
   final bool refining;
 
+  /// The reading is there, the real sentences are being sorted right now
+  /// (they fill in after the reading, never before it). A look in a few
+  /// seconds finds them; nothing has to be asked for.
+  final bool examplesPending;
+
   factory StudyDetail.fromJson(Map<String, dynamic> json) {
     final card = StudyCard.fromJson(json);
     return StudyDetail(
@@ -1884,6 +1916,8 @@ class StudyDetail extends StudyCard {
       archived: card.archived,
       createdAt: card.createdAt,
       context: card.context,
+      practice: card.practice,
+      reviewStep: card.reviewStep,
       variants: (json['variants'] as List? ?? [])
           .map((e) => e.toString())
           .toList(),
@@ -1894,6 +1928,7 @@ class StudyDetail extends StudyCard {
       explain: _text(json['explain']),
       contextTranslation: _text(json['context_translation']),
       refining: json['refining'] == true,
+      examplesPending: json['examples_pending'] == true,
       lifeSame: LifeSentence.listFrom((json['life'] as Map?)?['same']),
       lifeOther: LifeSentence.listFrom((json['life'] as Map?)?['other']),
     );
@@ -1922,6 +1957,13 @@ class LifeSentence {
   /// Where the sentence lives on Tatoeba, which its licence asks to show.
   Uri get source => Uri.parse('https://tatoeba.org/en/sentences/show/$id');
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'text': text,
+    'translation': translation,
+    if (sense != null) 'sense': sense,
+  };
+
   static List<LifeSentence> listFrom(Object? value) =>
       (value is List ? value : const [])
           .whereType<Map>()
@@ -1942,6 +1984,61 @@ class LifeSentence {
                 item.translation.isNotEmpty,
           )
           .toList();
+}
+
+/// Where an expression stands in a sentence, as [start, end) - also when the
+/// sentence inflects it, as long as each word keeps its beginning: "spill the
+/// beans" is found in "He spilled the beans". A changed stem ("get" as "got")
+/// is not found, and the sentence is shown without a highlight. Every word
+/// of the expression must be there, in order, close together. Null when not.
+(int, int)? expressionSpan(String sentence, String expression) {
+  final lower = sentence.toLowerCase();
+  final wanted = expression.trim().toLowerCase();
+  if (wanted.isEmpty) return null;
+  // As written, but whole words only: "cord" is not in "recorder".
+  final letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+  bool edge(int at) =>
+      at < 0 || at >= lower.length || !letter.hasMatch(lower[at]);
+  for (
+    var exact = lower.indexOf(wanted);
+    exact >= 0;
+    exact = lower.indexOf(wanted, exact + 1)
+  ) {
+    if (edge(exact - 1) && edge(exact + wanted.length)) {
+      return (exact, exact + wanted.length);
+    }
+  }
+  final words = RegExp(r"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*", unicode: true);
+  final parts = words.allMatches(wanted).map((m) => m.group(0)!).toList();
+  final tokens = words.allMatches(lower).toList();
+  if (parts.isEmpty) return null;
+  // A short word must be itself; a longer one keeps its beginning and may
+  // change its last two letters or grow an ending ("spill" -> "spilled").
+  bool fits(String token, String part) {
+    if (part.length <= 3) return token == part;
+    final stem = part.substring(0, part.length - 2 < 3 ? 3 : part.length - 2);
+    return token.startsWith(stem) && token.length <= part.length + 4;
+  }
+
+  for (var first = 0; first < tokens.length; first++) {
+    if (!fits(tokens[first].group(0)!, parts[0])) continue;
+    var at = first;
+    var matched = 1;
+    // Each next word at most one word further on ("spill all the beans").
+    while (matched < parts.length) {
+      final next = [at + 1, at + 2].firstWhere(
+        (index) =>
+            index < tokens.length &&
+            fits(tokens[index].group(0)!, parts[matched]),
+        orElse: () => -1,
+      );
+      if (next < 0) break;
+      at = next;
+      matched++;
+    }
+    if (matched == parts.length) return (tokens[first].start, tokens[at].end);
+  }
+  return null;
 }
 
 String timecode(int milliseconds) {

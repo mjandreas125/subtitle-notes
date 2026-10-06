@@ -33,6 +33,9 @@ class _DetailPageState extends State<DetailPage> {
   /// writing its explanation and examples.
   int _followUps = 0;
 
+  /// The same, while only the real sentences were still on their way.
+  int _examplePolls = 0;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +59,8 @@ class _DetailPageState extends State<DetailPage> {
         } else {
           unawaited(_completeReading());
         }
+      } else {
+        _followExamples();
       }
     } catch (error) {
       // No signal. A card opened before is kept on the phone, and reading it
@@ -71,6 +76,17 @@ class _DetailPageState extends State<DetailPage> {
     if (mounted) setState(() {});
   }
 
+  /// Read already; only the real sentences are still being sorted on the
+  /// server, which does it by itself. Look again a few times - never ask for
+  /// a reading, which would read the card twice.
+  void _followExamples() {
+    if (_detail?.examplesPending != true || _examplePolls >= 6) return;
+    _examplePolls++;
+    Future<void>.delayed(const Duration(seconds: 4), () {
+      if (mounted) _load();
+    });
+  }
+
   /// Has the server finish the study reading of this card now, quietly.
   Future<void> _completeReading() async {
     if (mounted) setState(() => _rereading = true);
@@ -81,6 +97,8 @@ class _DetailPageState extends State<DetailPage> {
           _detail = fresh;
           _fromCache = false;
         });
+        _examplePolls = 0;
+        _followExamples();
       }
     } catch (_) {
       // The card on screen is still a card; the next opening tries again.
@@ -176,6 +194,8 @@ class _DetailPageState extends State<DetailPage> {
         _detail = fresh;
         _fromCache = false;
       });
+      _examplePolls = 0;
+      _followExamples();
       _tell(
         context.tf(r'Read again: “$meaning”', {
           r'$meaning': fresh.primaryMeaning,
@@ -374,10 +394,15 @@ class _DetailPageState extends State<DetailPage> {
                       ),
                     // Real sentences in this sense first, then the model's,
                     // in one block; the same words in other senses apart.
-                    if (item.shownExamples.isNotEmpty)
+                    if (item.shownExamples.isNotEmpty || item.examplesPending)
                       _ExampleSection(
                         examples: item.shownExamples,
                         color: c.green,
+                        // Only while the page is still looking again.
+                        searching:
+                            item.examplesPending &&
+                            !_fromCache &&
+                            _examplePolls < 6,
                       ),
                     if (item.lifeOther.isNotEmpty)
                       _OtherSenseSection(sentences: item.lifeOther),
@@ -802,8 +827,6 @@ class _ListSection extends StatelessWidget {
   }
 }
 
-/// Example sentences with their Russian reading underneath. The English line
-/// stays the loud one - the translation is support, not the point.
 /// The same words meaning something else, from Tatoeba: each sentence with
 /// the sense it has there. Seeing "record" as an album next to the scene's
 /// criminal record is what fixes the scene's sense in memory. A tap opens
@@ -856,12 +879,13 @@ class _LifeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    void open() =>
+        launchUrl(sentence.source, mode: LaunchMode.externalApplication);
     return Semantics(
       button: true,
       child: InkWell(
         borderRadius: AppRadius.buttonR,
-        onTap: () =>
-            launchUrl(sentence.source, mode: LaunchMode.externalApplication),
+        onTap: open,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: AppSpace.sm,
@@ -880,13 +904,17 @@ class _LifeLine extends StatelessWidget {
                     dense: true,
                   ),
                 ),
-              Text(
+              // Opens with a tap like the rest of the row; a long press
+              // copies it.
+              SelectableText(
                 sentence.text,
+                onTap: open,
                 style: font(size: 16, weight: 600, color: c.ink, height: 1.45),
               ),
               const SizedBox(height: 3),
-              Text(
+              SelectableText(
                 sentence.translation,
+                onTap: open,
                 style: font(size: 14, weight: 600, color: c.ink3, height: 1.45),
               ),
             ],
@@ -899,12 +927,20 @@ class _LifeLine extends StatelessWidget {
 
 /// Up to three sentences using the expression the way this scene does: real
 /// ones from Tatoeba first (a tap opens them there), then the model's own to
-/// make up the number.
+/// make up the number. Each sentence is the loud line; its reading underneath
+/// is support, not the point.
 class _ExampleSection extends StatelessWidget {
-  const _ExampleSection({required this.examples, required this.color});
+  const _ExampleSection({
+    required this.examples,
+    required this.color,
+    this.searching = false,
+  });
 
   final List<StudyExample> examples;
   final Color color;
+
+  /// Real sentences are being sorted on the server right now.
+  final bool searching;
 
   @override
   Widget build(BuildContext context) {
@@ -930,6 +966,28 @@ class _ExampleSection extends StatelessWidget {
                 ),
               _ExampleRow(example: examples[index], color: color),
             ],
+            if (searching) ...[
+              if (examples.isNotEmpty) const SizedBox(height: AppSpace.md),
+              Row(
+                children: [
+                  SizedBox(
+                    height: 12,
+                    width: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.8,
+                      color: c.ink3,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.sm),
+                  Expanded(
+                    child: Text(
+                      context.t('Looking for sentences people wrote…'),
+                      style: font(size: 13, weight: 600, color: c.ink3),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (anyReal) ...[
               const SizedBox(height: AppSpace.md),
               _TatoebaCredit(),
@@ -951,7 +1009,12 @@ class _ExampleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final source = example.source;
-    final row = Row(
+    // A real sentence opens on Tatoeba with a tap and is copied with a long
+    // press, like the model's; the mark under it says which is which.
+    final open = source == null
+        ? null
+        : () => launchUrl(source, mode: LaunchMode.externalApplication);
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
@@ -965,63 +1028,65 @@ class _ExampleRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // A real sentence is a link; text that is a link cannot also be
-              // selectable, so only the model's examples can be copied.
-              if (source != null)
-                Text(
-                  example.text,
-                  style: font(
-                    size: 16,
-                    weight: 600,
-                    color: c.ink,
-                    height: 1.45,
-                  ),
-                )
-              else
+              SelectableText(
+                example.text,
+                onTap: open,
+                style: font(size: 16, weight: 600, color: c.ink, height: 1.45),
+              ),
+              if (example.translation != null) ...[
+                const SizedBox(height: 3),
                 SelectableText(
-                  example.text,
+                  example.translation!,
+                  onTap: open,
                   style: font(
-                    size: 16,
+                    size: 14,
                     weight: 600,
-                    color: c.ink,
+                    color: c.ink3,
                     height: 1.45,
                   ),
                 ),
-              if (example.translation != null) ...[
-                const SizedBox(height: 3),
-                if (source != null)
-                  Text(
-                    example.translation!,
-                    style: font(
-                      size: 14,
-                      weight: 600,
-                      color: c.ink3,
-                      height: 1.45,
-                    ),
-                  )
-                else
-                  SelectableText(
-                    example.translation!,
-                    style: font(
-                      size: 14,
-                      weight: 600,
-                      color: c.ink3,
-                      height: 1.45,
-                    ),
-                  ),
               ],
+              if (open != null) _RealMark(onTap: open),
             ],
           ),
         ),
       ],
     );
-    if (source == null) return row;
+  }
+}
+
+/// Under a sentence somebody wrote: where it comes from, and the way there.
+class _RealMark extends StatelessWidget {
+  const _RealMark({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
     return Semantics(
-      button: true,
+      link: true,
+      label: context.t('Open on Tatoeba'),
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: AppRadius.buttonR,
-        onTap: () => launchUrl(source, mode: LaunchMode.externalApplication),
-        child: row,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 2, right: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.people_alt_rounded, size: 14, color: c.ink3),
+              const SizedBox(width: 4),
+              Text(
+                context.t('Written by people · Tatoeba'),
+                style: font(size: 12, weight: 700, color: c.ink3),
+              ),
+              const SizedBox(width: 2),
+              Icon(Icons.north_east_rounded, size: 13, color: c.ink3),
+            ],
+          ),
+        ),
       ),
     );
   }

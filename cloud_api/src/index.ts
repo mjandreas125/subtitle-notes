@@ -33,7 +33,11 @@ import { proPage } from './pro';
 import { localizeError, requestLanguage } from './errors';
 import { confirmPlay, paysThroughPlay, playAccountId, refreshPlay } from './play';
 import { GUIDE_LANGUAGES, guidePage, guideSitemapEntries, guidesIndexPage } from './guides';
-import { type Life, lifePrompt, pickLife, tatoebaCandidates } from './life';
+import {
+  CARD_LIFE_VERSION, type Life, type LifeInput, type LifeState, languageCode, languagePrompt, lifeAskableButSource,
+  lifeCacheRaw, lifeDone, lifeEligible, lifePrompt, lifeRetryAt, lifeRunning, pickLife, shownLife, sourceKnown,
+  tatoebaCandidates, trustCached,
+} from './life';
 import { homePage, HOME_LANGUAGES } from './home';
 
 /// The landing page lets a visitor try one reading without an account. It
@@ -572,19 +576,19 @@ const RUSSIAN_EXAMPLES = `
 
 Examples:
 Highlighted: They threw him under the bus.
-{"term_source":"threw him under the bus","line":"Они его подставили.","term":"подставили","synonyms":["предали","сдали","бросили на растерзание"],"note":"буквально: бросили под автобус"}
+{"source_language":"en","term_source":"threw him under the bus","line":"Они его подставили.","term":"подставили","synonyms":["предали","сдали","бросили на растерзание"],"note":"буквально: бросили под автобус"}
 
 Highlighted: to be exclusive
-{"term_source":"to be exclusive","line":"Быть доступным не для всех.","term":"быть исключительным","synonyms":["быть особым","быть только для избранных","быть эксклюзивным"],"note":""}
+{"source_language":"en","term_source":"to be exclusive","line":"Быть доступным не для всех.","term":"быть исключительным","synonyms":["быть особым","быть только для избранных","быть эксклюзивным"],"note":""}
 
 Highlighted: The kid doesn't need any more static.
-{"term_source":"static","line":"Парню и без того хватает нотаций.","term":"нотации","synonyms":["придирки","нравоучения","упрёки"],"note":"буквально: помехи в эфире"}`;
+{"source_language":"en","term_source":"static","line":"Парню и без того хватает нотаций.","term":"нотации","synonyms":["придирки","нравоучения","упрёки"],"note":"буквально: помехи в эфире"}`;
 
 const CONTEXTUAL_RUSSIAN_EXAMPLES = `
 
 Context: How did you get that out of Ms. Douglas? It's the cane, dude.
 Highlighted: cane
-{"term_source":"cane","line":"трость","term":"трость","synonyms":["палка для ходьбы","опора"],"note":""}`;
+{"source_language":"en","term_source":"cane","line":"трость","term":"трость","synonyms":["палка для ходьбы","опора"],"note":""}`;
 
 /// What a card kept for study needs on top of the reading: why the meaning is
 /// the right one here, two fresh sentences using it the same way, and the
@@ -604,10 +608,11 @@ Dialogue leans on figurative language. When the literal reading would puzzle a $
 Preserve every meaningful part of the highlighted text, especially its main verb or action. A fragment such as "and basically goes like this" still says that something happens or looks a certain way; translating it as only "and basically this" drops the point. If the context is incomplete, translate the visible fragment faithfully instead of inventing a missing earlier sentence.
 
 Reply with one JSON object and nothing else:
-{"term_source": "...", "line": "...", "term": "...", "synonyms": ["...", "..."], "note": "..."}
+{"source_language": "..", "term_source": "...", "line": "...", "term": "...", "synonyms": ["...", "..."], "note": "..."}
 
 A Context line may come first. It is the complete subtitle currently on screen and can contain more than one sentence or speaker turn. Context is evidence for choosing the sense only; it is never part of the answer. Translate only the exact Highlighted text in both line and term. Never repeat, translate, summarize, or add words from Context to line. Thus if Context says "It's the cane, dude" and Highlighted is "cane", line must be only the contextual Russian word "трость", not the surrounding reply. If Highlighted itself is a whole sentence, translate that selected sentence only. Use Context to decide the sense: "No one wants a record." is about a criminal record when the scene is a police station.
 
+source_language - the ISO 639-1 code (two lowercase letters) of the language the Highlighted text is written in: "en", "fr", "es", "de" and so on.
 term_source - the expression to learn, copied exactly from the highlighted $SOURCE$ text.
   If the highlighted text is a whole sentence, choose the one expression in it a $LANG$ learner would gain most from: the idiom, the phrasal verb, or the least predictable word. Never choose a name, a pronoun, possessive grammar such as "its", or an everyday word such as "kid", "need", "go", "want".
   Never cut an idiom down to one of its words: in "I'm all ears" the expression is "all ears", not "ears"; in "Bob's your uncle" it is the whole saying. term then means that whole expression, not the word.
@@ -705,7 +710,9 @@ function isBorrowing(russian: string, english: string): boolean {
 /// Only the text and its reading are stored, under a hash; nothing says who
 /// asked. Bump READING_PROMPT_VERSION whenever the prompt changes, so an old
 /// answer is never served for new instructions.
-const READING_PROMPT_VERSION = 4;
+/// 5: the reading names the source language itself (source_language) -
+/// Google, which used to name it, does not answer this Worker's addresses.
+const READING_PROMPT_VERSION = 5;
 const READING_CACHE_DAYS = 60;
 
 /// How hard the slow model thinks before it answers. Its reasoning is most of
@@ -983,43 +990,172 @@ async function deepReadingKnown(env: Env, line: string, context: string, languag
 }
 
 /// Real sentences for a card: Tatoeba's, with the expression, sorted by the
-/// model against this scene's sense. Kept in the shared cache by expression
-/// and sense, so a popular expression costs one sorting for everybody. Null
-/// when the model could not be asked; empty when Tatoeba has nothing.
-const LIFE_VERSION = 5;
+/// model against this scene's sense.
+///
+/// They are not part of the reading. A reading is what the card means; the
+/// sentences are a second, slower look (Tatoeba up to 6 s, a sorting that may
+/// wait out a rate limit) and used to hold the whole card back - in a
+/// background pass that can be cut off, taking the reading with it. Now the
+/// reading is written first and the sentences fill in after it, on their own
+/// clock: saved with the card, or when it is opened, or not at all on a day
+/// the model cannot be asked.
+///
+/// The sorting is shared by everybody (lifeCacheRaw), so a cached one costs a
+/// database read and is given to anyone, a free reader past the day's readings
+/// included. Only a new sorting needs the full model, and that only for a
+/// reader entitled to it today.
 
-async function lifeExamples(env: Env, expression: string, meaning: string, line: string, language: string, source: string): Promise<Life | null> {
-  if (!expression || !meaning || !source || source === 'auto' || source === language) return null;
-  // Kept by expression and sense, not by line: "spill the beans" meaning
-  // "to blab" sorts the same for everybody, so it is sorted once.
-  // The sense by the stems of its words: "нездоров" and "нездорова" are one
-  // sense, "судимость" and "пластинка" are two.
-  const sense = wordsIn(clean(meaning).toLowerCase()).map((word) => word.slice(0, 5)).join(' ');
-  const raw = ['life', LIFE_VERSION, language, source, clean(expression).toLowerCase(), sense].join('\u0001');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-  const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-  const known = await cachedReading(env, key);
-  if (known) return known as Life;
-  const candidates = await tatoebaCandidates(expression, source, language);
+async function lifeKey(input: LifeInput) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(lifeCacheRaw(input)));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/// What a card's sorting asks about. A card read since the sentences exist
+/// carries it in its reading; an older one is asked about its key and meaning.
+function lifeInputOf(row: any, reading: LifeState, language: string): LifeInput | null {
+  if (reading.life_for !== undefined) return reading.life_for ? { ...reading.life_for, language } : null;
+  const selected = clean(row.selected_text);
+  return {
+    expression: clean(row.focus_phrase) || clean(row.focus_word) || selected,
+    meaning: clean(row.focus_translation),
+    line: clean(row.context) || selected,
+    source: clean(row.source_lang),
+    language,
+  };
+}
+
+/// Writes a finished sorting onto the card, without touching the reading.
+async function writeLife(env: Env, id: string, life: Life) {
+  try {
+    await env.DB.prepare(`UPDATE selections SET reading_json = json_set(reading_json, '$.life', json(?), '$.lv', ?) WHERE id = ?`)
+      .bind(JSON.stringify(shownLife(life)), CARD_LIFE_VERSION, id).run();
+  } catch {
+    // The card is a card without its sentences; the next opening tries again.
+  }
+}
+
+/// The language of a card saved while nobody could tell it, asked once and
+/// written to the card, so it is never asked again. A few dozen tokens with
+/// little thought: naming a language is not a hard question.
+async function detectSource(env: Env, id: string, text: string) {
+  try {
+    const reply = await runDeep(env, {
+      messages: [{ role: 'user', content: languagePrompt(text.slice(0, 300)) }],
+      max_tokens: 400,
+      temperature: 0,
+      effort: 'low',
+    });
+    const code = languageCode(smartText(reply).match(/\b[a-zA-Z]{2}\b/)?.[0]);
+    if (!code) return '';
+    await env.DB.prepare(
+      `UPDATE selections SET source_lang = ?,
+              reading_json = CASE WHEN json_type(reading_json, '$.life_for') = 'object'
+                THEN json_set(reading_json, '$.life_for.source', ?) ELSE reading_json END
+        WHERE id = ?`
+    ).bind(code, code, id).run();
+    return code;
+  } catch {
+    return '';
+  }
+}
+
+/// The sorting that needs the model, for one card that has claimed it -
+/// after finding the card's language, when nobody recorded it.
+async function sortLife(env: Env, id: string, input: LifeInput, key: string | null) {
+  if (!key) {
+    const source = await detectSource(env, id, input.line || input.expression);
+    if (!source) return;
+    input = { ...input, source };
+    if (!lifeEligible(input)) {
+      await writeLife(env, id, { same: [], other: [] });
+      return;
+    }
+    key = await lifeKey(input);
+    const known = trustCached(await cachedReading(env, key));
+    if (known) {
+      await writeLife(env, id, known);
+      return;
+    }
+  }
+  const candidates = await tatoebaCandidates(input.expression, input.source, input.language);
+  // Tatoeba did not answer: nothing is cached, the claim's count keeps the
+  // next try from coming too soon.
+  if (!candidates) return;
   if (!candidates.length) {
-    const nothing: Life = { same: [], other: [] };
+    const nothing: Life = { same: [], other: [], found: 0 };
     await storeReading(env, key, nothing);
-    return nothing;
+    await writeLife(env, id, nothing);
+    return;
   }
   try {
     // The model thinks as long as for a reading: with little thought it put
     // a sports record beside a criminal record (tested).
     const reply = await runDeep(env, {
-      messages: [{ role: 'user', content: lifePrompt(expression, meaning, line, languageName(language), candidates) }],
+      messages: [{ role: 'user', content: lifePrompt(input.expression, input.meaning, input.line, languageName(input.language), candidates) }],
       max_tokens: 2600,
       temperature: 0,
     });
     const life = reply ? pickLife(smartText(reply), candidates) : null;
-    if (life) await storeReading(env, key, life);
-    return life;
+    if (!life) return;
+    await storeReading(env, key, life);
+    await writeLife(env, id, life);
   } catch {
-    return null;
+    // Counted by the claim; tried again later.
   }
+}
+
+/// One step towards a card's sentences, as far as can be gone right now.
+///
+/// Settles at once whatever needs no model - nothing to ask, or a sorting
+/// somebody already paid for - and returns the card's reading with it. A new
+/// sorting is claimed on the card first, so the app looking again every few
+/// seconds and the background pass never sort the same card twice, and then
+/// handed back as `task` for the caller to await or leave to waitUntil.
+/// `pending` tells the app that sentences are on their way.
+async function lifeStep(env: Env, row: any, language: string, allowModel: boolean | (() => Promise<boolean>)): Promise<{
+  reading: (LifeState & Record<string, unknown>) | null; pending: boolean; task?: Promise<void>;
+}> {
+  const reading = readingOf(row) as (LifeState & Record<string, unknown> & { v?: number }) | null;
+  // The reading comes first; until it is there, there is nothing to sort.
+  if (!reading || (reading.v ?? 0) < READING_VERSION || lifeDone(reading)) return { reading, pending: false };
+  const input = lifeInputOf(row, reading, language);
+  // A card whose language nobody recorded is not "nothing to find": its
+  // language is asked first, in the background task (key null), like a
+  // sorting - claimed, counted and paced the same way.
+  const unknownSource = lifeAskableButSource(input) && !sourceKnown(input.source);
+  if (!unknownSource && !lifeEligible(input)) {
+    const nothing: Life = { same: [], other: [] };
+    await writeLife(env, row.id, nothing);
+    return { reading: { ...reading, life: nothing, lv: CARD_LIFE_VERSION }, pending: false };
+  }
+  const key = unknownSource ? null : await lifeKey(input as LifeInput);
+  const known = key ? trustCached(await cachedReading(env, key)) : null;
+  if (known) {
+    await writeLife(env, row.id, known);
+    return { reading: { ...reading, life: shownLife(known), lv: CARD_LIFE_VERSION }, pending: false };
+  }
+  if (lifeRunning(reading)) return { reading, pending: true };
+  if (Date.now() < lifeRetryAt(reading)) return { reading, pending: false };
+  if (!(typeof allowModel === 'function' ? await allowModel() : allowModel)) return { reading, pending: false };
+  // The claim: only the first of two simultaneous openings finds life_try
+  // still as it read it.
+  const claimed = await env.DB.prepare(
+    `UPDATE selections SET reading_json = json_set(reading_json, '$.life_try', ?, '$.life_tries', ?)
+      WHERE id = ? AND COALESCE(json_extract(reading_json, '$.life_try'), '') = ?`
+  ).bind(now(), (reading.life_tries ?? 0) + 1, row.id, reading.life_try ?? '').run().then(
+    (result) => Number(result.meta?.changes ?? 0) > 0,
+    () => false,
+  );
+  if (!claimed) return { reading, pending: true };
+  return { reading, pending: true, task: sortLife(env, row.id, input as LifeInput, key) };
+}
+
+/// The sentences of a card that was just read, in the same background pass.
+async function fillLife(env: Env, id: string, language: string, allowModel: boolean) {
+  const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(id).first<any>();
+  if (!row) return;
+  const step = await lifeStep(env, row, language, allowModel);
+  await step.task;
 }
 
 async function smartReading(
@@ -1132,6 +1268,9 @@ async function readSmart(
     return {
       via,
       english,
+      // The language of the highlighted text, as the model read it: the only
+      // source of it while Google refuses this Worker's addresses.
+      source: languageCode(parsed.source_language),
       // Bounded by the selection, not by a fixed size: a long passage has a
       // long translation, and a fixed cap threw the model's away.
       line: sentence && sentence.length <= 400 + clean(line).length * 4 ? sentence : '',
@@ -1730,6 +1869,9 @@ async function card(row: any) {
     sense_note: row.sense_note ?? null,
     variants: undefined,
     examples: undefined,
+    // The study fields are the detail's. In a list they were the whole
+    // reading_json of every card, sentences and all, on every library load.
+    reading_json: undefined,
     created_at: row.created_at,
   };
 }
@@ -1991,7 +2133,11 @@ async function enrich(
       quickDeep ? { ...allow.brain, popup: true } : allow.brain,
     ),
   ]);
-  const sourceLanguage = main.source;
+  // The dictionary's detection when it has one; otherwise the model's. From
+  // this Worker Google answers rarely, and every card was being saved with
+  // the source 'auto' - which, among other things, kept every card away from
+  // real sentences (they are looked up by language) and from base forms.
+  const sourceLanguage = sourceKnown(main.source) ? main.source : (smart?.source || 'auto');
   // A reading many times shorter than what was highlighted read something
   // else: given a block of page text, a model translated its heading alone
   // ("Contributions ..." -> "Вклад") and the card kept that as the meaning
@@ -2024,12 +2170,6 @@ async function enrich(
   // source of the examples. When the model did answer and nobody is waiting on
   // examples, that round trip buys nothing, so it is not made.
   const needDictionary = full || !smart?.term;
-  // Real sentences from Tatoeba, sorted against this scene, for a card kept
-  // for study. They go out beside the dictionary, so the card waits for
-  // neither one after the other.
-  const lifeLookup: Promise<Life | null> = full && smart?.term
-    ? lifeExamples(env, phraseTerm, smart.term, clean(context) || selected, language, sourceLanguage)
-    : Promise.resolve(null);
   const [inflected, base] = await Promise.all([
     needDictionary
       ? translate(env, phraseTerm, full, language, sourceLanguage)
@@ -2073,9 +2213,14 @@ async function enrich(
   // What enough readers have already agreed this expression means, if they
   // have. Their wording wins over the model's.
   const agreed = await agreedCorrection(env, item.phrase || item.word || selected, language);
-  const life = await lifeLookup;
+  // What the card's real sentences will be sorted against (lifeStep): the
+  // expression as looked up, in the sense the model gave it here. They are
+  // not fetched here - the reading must never wait for them.
+  const lifeFor: LifeInput | null = smart?.term
+    ? { expression: phraseTerm, meaning: smart.term, line: clean(context) || selected, source: sourceLanguage, language }
+    : null;
   return {
-    source_lang: main.source || '',
+    source_lang: sourceKnown(sourceLanguage) ? sourceLanguage : '',
     corrected: Boolean(agreed),
     // Context chooses the sense, while the answer always stays scoped to the
     // exact selected word or phrase.
@@ -2117,7 +2262,7 @@ async function enrich(
     // (the day's allowance spent, a timeout) the card stays unread, so the
     // next opening reads it then instead of keeping it empty for good.
     reading: rich && smart
-      ? { v: READING_VERSION, explain: smart.explain || null, context_translation: contextTranslation || null, life }
+      ? { v: READING_VERSION, explain: smart.explain || null, context_translation: contextTranslation || null, life: null, life_for: lifeFor }
       : null,
   };
 }
@@ -2125,7 +2270,11 @@ async function enrich(
 /// Cards whose reading_json is older than this are read again the next time
 /// they are opened. 3: cards opened while the models were out on 02.10 were
 /// marked as read with nothing in them; this reads them once more.
-const READING_VERSION = 4;
+/// Not raised for the real sentences (03.10 it briefly was, 4): they have
+/// their own version, CARD_LIFE_VERSION, and fill in without reading the card
+/// again. Raising this re-reads every card in every library on its next
+/// opening, at a model call each, so it is for changes to the reading itself.
+const READING_VERSION = 3;
 
 
 /// The column for the study fields. Added by the Worker itself, once: the
@@ -2316,7 +2465,9 @@ async function refineCapture(env: Env, id: string, language: string, allowDeep =
     const row = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(id).first<any>();
     if (!row) return;
     const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), language, 'full', { deep: allowDeep, brain });
-    await applyReading(env, row, data);
+    // The reading is on the card before the sentences are looked for: if
+    // this pass runs out of time, it is only the sentences that wait.
+    if (await applyReading(env, row, data)) await fillLife(env, id, language, allowDeep);
   } catch {
     // The card the reader already has is fine. A failed second opinion is not
     // worth an error anybody sees, and the pending flag keeps whatever still
@@ -2345,8 +2496,13 @@ async function repairPending(env: Env, owner: string, language: string) {
         ORDER BY needs_translation ASC, created_at DESC LIMIT ?`
     ).bind(owner, REPAIR_TRIES, REPAIR_BATCH).all<any>();
     let repaired = 0;
+    if (!rows.results.length) return 0;
+    // The models the reader is entitled to, like any other reading: a repair
+    // used to read with the full model whatever the plan or the day's count.
+    const allow = await entitlementOf(env, owner);
     for (const row of rows.results) {
-      const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), language, 'full');
+      const data = await enrich(env, clean(row.selected_text), String(row.context ?? ''), language, 'full',
+        { deep: allow.deepAllowed, smart: allow.smartAllowed, brain: brainOf(allow) });
       if (await applyReading(env, row, data)) {
         repaired += 1;
       } else {
@@ -2575,7 +2731,17 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
       // Practising a card that never got its translation is practising
       // nothing, so this is the other good moment to go back to them.
       ctx.waitUntil(repairPending(env, user.id, user.language || 'ru'));
-      return json(await Promise.all(rows.results.map(card)));
+      // Each card with the real sentences in its sense: practice shows the
+      // expression in one of them instead of the scene, so remembering it is
+      // tested in a sentence never seen before. Sentences somebody already
+      // sorted are picked up here for free; a new sorting is never started
+      // from practice - that is the save's and the card's job.
+      const language = user.language || 'ru';
+      return json(await Promise.all(rows.results.map(async (row) => {
+        const step = await lifeStep(env, row, language, false);
+        const life = shownLife((step.reading as LifeState | null)?.life);
+        return { ...(await card(row)), review_step: Number(row.review_step ?? 0), practice: life?.same ?? [] };
+      })));
     }
 
     const review = path.match(/^\/v1\/selections\/([^/]+)\/review$/);
@@ -3082,7 +3248,9 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
           : (smart?.term || (deliberatePhrase ? dictionary.text : '')),
         synonyms: smart?.synonyms || dictionary.variants,
         sense_note: smart?.note || null,
-        source_language: dictionary.source,
+        // For the extension's "listen": the dictionary's detection, or the
+        // model's when the dictionary did not get one (it usually does not).
+        source_language: sourceKnown(dictionary.source) ? dictionary.source : (smart?.source || 'auto'),
       });
     }
     // Re-runs the current word logic over a card that was saved by an older
@@ -3138,7 +3306,11 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         { deep: allow.deepAllowed, smart: allow.smartAllowed, brain: brainOf(allow) });
       if (!(await applyReading(env, row, data))) throw new Error('No translation answer yet, card was not changed');
       const updated = await env.DB.prepare('SELECT * FROM selections WHERE id = ?').bind(row.id).first<any>();
-      return json(await detail(updated));
+      // The reading goes back now; sentences somebody already sorted come with
+      // it, a new sorting follows in the background and the app looks again.
+      const life = await lifeStep(env, updated, user.language || 'ru', allow.deepAllowed);
+      if (life.task) ctx.waitUntil(life.task);
+      return json({ ...(await detail(withReading(updated, life.reading))), examples_pending: life.pending });
     }
 
     const match = path.match(/^\/v1\/selections\/([^/]+)(\/archive)?$/);
@@ -3148,7 +3320,20 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
         // with the slow model). The app then asks /reenrich, which reads it in
         // the request itself, where no such limit applies.
         const fresh = (readingOf(row)?.v ?? 0) >= READING_VERSION;
-        return json({ ...(await detail(row)), refining: !fresh && !row.needs_translation });
+        // A read card still without its real sentences gets them now: at
+        // once when somebody already sorted them, otherwise sorted in the
+        // background while the app looks again (examples_pending).
+        let examplesPending = false;
+        let shown = row;
+        if (fresh && !lifeDone(readingOf(row) as LifeState | null)) {
+          // The plan is looked up only for a sorting nobody has paid for yet.
+          const life = await lifeStep(env, row, user.language || 'ru',
+            async () => (await entitlementOf(env, user.id)).deepAllowed);
+          if (life.task) ctx.waitUntil(life.task);
+          examplesPending = life.pending;
+          shown = withReading(row, life.reading);
+        }
+        return json({ ...(await detail(shown)), refining: !fresh && !row.needs_translation, examples_pending: examplesPending });
       } }
     return json({ detail: 'Not found' }, 404);
   } catch (error) { return failure(error, request); }
@@ -3177,7 +3362,12 @@ async function detail(row: any) {
     context_translation: reading?.context_translation ?? null,
     // Sentences people wrote, from Tatoeba: the same sense as in this scene,
     // and the same words meaning something else.
-    life: reading?.life ?? null,
-    reading_json: undefined,
+    life: shownLife((reading as LifeState | null)?.life),
   };
+}
+
+/// The row as it is now that lifeStep has moved its reading on, so the
+/// answer carries sentences that were settled during this very request.
+function withReading(row: any, reading: unknown) {
+  return reading ? { ...row, reading_json: JSON.stringify(reading) } : row;
 }

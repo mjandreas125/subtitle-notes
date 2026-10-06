@@ -35,6 +35,9 @@ export interface LifeExample {
 export interface Life {
   same: LifeExample[];
   other: LifeExample[];
+  /** How many sentences Tatoeba gave to sort; kept in the cache only. An
+   *  empty sorting with this number is a real "nothing", not an outage. */
+  found?: number;
 }
 
 /** A sentence as found, with up to three of its human translations. */
@@ -56,8 +59,12 @@ const sameText = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu
 /** Sentences containing the expression, each with human translations into
  *  the reader's language. Sentences of a natural length first: "Run!" shows
  *  nothing, and a paragraph buries the expression. Empty when either language
- *  is not on Tatoeba, nothing matches, or Tatoeba does not answer in time. */
-export async function tatoebaCandidates(expression: string, source: string, target: string): Promise<Candidate[]> {
+ *  is not on Tatoeba or nothing matches; null when Tatoeba could not be asked
+ *  (an error, a timeout, an answer of the wrong shape). The two must never be
+ *  confused: "nothing" is cached for everybody, a failure is tried again. */
+export async function tatoebaCandidates(
+  expression: string, source: string, target: string, fetcher: typeof fetch = fetch,
+): Promise<Candidate[] | null> {
   const from = TATOEBA_CODES[source];
   const to = TATOEBA_CODES[target];
   const parts = words(expression.trim());
@@ -73,15 +80,16 @@ export async function tatoebaCandidates(expression: string, source: string, targ
     limit: '40',
   });
   try {
-    const response = await fetch(`https://api.tatoeba.org/v1/sentences?${query}`, {
+    const response = await fetcher(`https://api.tatoeba.org/v1/sentences?${query}`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(6000),
     });
-    if (!response.ok) return [];
-    const body = await response.json<any>();
+    if (!response.ok) return null;
+    const body: any = await response.json();
+    if (!Array.isArray(body?.data)) return null;
     const seen = new Set<string>();
     const found: Candidate[] = [];
-    for (const sentence of Array.isArray(body?.data) ? body.data : []) {
+    for (const sentence of body.data) {
       const text = String(sentence?.text ?? '').trim();
       const key = sameText(text);
       if (!text || text.length > MAX_LENGTH || seen.has(key)) continue;
@@ -104,7 +112,7 @@ export async function tatoebaCandidates(expression: string, source: string, targ
     };
     return found.sort((a, b) => score(a) - score(b)).slice(0, 12);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -158,7 +166,11 @@ export function pickLife(reply: string, candidates: Candidate[]): Life | null {
     const candidate = candidates[index];
     if (!candidate || used.has(index)) continue;
     used.add(index);
-    const translation = candidate.translations[LETTERS.indexOf(String(item?.t ?? '').trim().toLowerCase())];
+    // Exactly one known letter. 'abc'.indexOf('') is 0, so a missing "t"
+    // used to stand for "a" - a translation nobody had vouched for.
+    const letter = String(item?.t ?? '').trim().toLowerCase();
+    if (!/^[a-z]$/.test(letter)) continue;
+    const translation = candidate.translations[LETTERS.indexOf(letter)];
     if (!translation) continue;
     const example = { id: candidate.id, text: candidate.text, translation };
     const use = String(item?.use ?? '').toLowerCase();
@@ -168,5 +180,126 @@ export function pickLife(reply: string, candidates: Candidate[]): Life | null {
       if (sense && sense.length <= 60) other.push({ ...example, sense });
     }
   }
-  return { same, other };
+  return { same, other, found: candidates.length };
+}
+
+// ---- the cache -------------------------------------------------------------
+
+/** Version of the cache key. Kept at 5 so the sortings already paid for stay
+ *  valid; an entry without `found` is checked once more (see trustCached). */
+export const LIFE_VERSION = 5;
+
+const lettersOf = (text: string) => text.match(/[\p{L}]+(?:[-'][\p{L}]+)?/gu) ?? [];
+
+/** What a sorting is kept under: the expression and the stems of its sense,
+ *  not the line. "spill the beans" meaning "to blab" sorts the same for
+ *  everybody; "нездоров" and "нездорова" are one sense, "судимость" and
+ *  "пластинка" two. */
+export function lifeCacheRaw(input: LifeInput): string {
+  const sense = lettersOf(input.meaning.trim().toLowerCase()).map((word) => word.slice(0, 5)).join(' ');
+  return ['life', LIFE_VERSION, input.language, input.source, input.expression.trim().toLowerCase(), sense].join('\u0001');
+}
+
+/** A cached sorting that can be shown. An empty one written before `found`
+ *  existed may be a Tatoeba outage that was stored as "nothing found", so it
+ *  is not trusted: the card asks Tatoeba again. */
+export function trustCached(value: unknown): Life | null {
+  const life = value as Life | null;
+  if (!life || !Array.isArray(life.same) || !Array.isArray(life.other)) return null;
+  if (!life.same.length && !life.other.length && typeof life.found !== 'number') return null;
+  return life;
+}
+
+// ---- one card's sentences ---------------------------------------------------
+
+/** A language code as a model writes it - "en", "EN", "en-US", " fr " -
+ *  made into the two letters used everywhere here; '' for anything else. */
+export function languageCode(value: unknown): string {
+  const code = String(value ?? '').trim().toLowerCase().split(/[-_\s]/)[0];
+  return /^[a-z]{2}$/.test(code) ? code : '';
+}
+
+/** A source language that was really found; 'auto' and '' mean nobody knew. */
+export const sourceKnown = (code: string | null | undefined) => Boolean(code && code !== 'auto');
+
+/** Whether a card could have sentences once its source language is known:
+ *  everything lifeEligible asks except the source itself. A card saved while
+ *  the language could not be found (all of them, for a while: Google does not
+ *  answer the Worker) must wait for it, not be written off as "nothing". */
+export function lifeAskableButSource(input: LifeInput | null): input is LifeInput {
+  if (!input) return false;
+  const count = input.expression.trim().split(/\s+/).filter(Boolean).length;
+  return count > 0 && count <= 7 && Boolean(input.meaning.trim()) && Boolean(TATOEBA_CODES[input.language]);
+}
+
+/** The question for a source language nobody recorded. */
+export const languagePrompt = (text: string) =>
+  `What language is this text written in? Reply with its ISO 639-1 code - two lowercase letters - and nothing else.\n\n${text}`;
+
+/** What the sorting of one card is asked about. */
+export interface LifeInput {
+  expression: string;
+  meaning: string;
+  /** The scene line: it tells the model which sense the meaning names. */
+  line: string;
+  /** The language of the expression, and the reader's. */
+  source: string;
+  language: string;
+}
+
+/** Whether Tatoeba can be asked at all: an expression of up to seven words
+ *  with a meaning, in a known language other than the reader's. */
+export function lifeEligible(input: LifeInput | null): input is LifeInput {
+  if (!input) return false;
+  const count = input.expression.trim().split(/\s+/).filter(Boolean).length;
+  return count > 0 && count <= 7 && Boolean(input.meaning.trim()) &&
+    input.source !== input.language && Boolean(TATOEBA_CODES[input.source]) && Boolean(TATOEBA_CODES[input.language]);
+}
+
+/** The part of a card's reading_json that tracks its sentences. */
+export interface LifeState {
+  life?: Life | null;
+  /** Version of the card's sentences; a bump fills every card once more. */
+  lv?: number;
+  /** When the last sorting started, and how many have started. */
+  life_try?: string;
+  life_tries?: number;
+  /** What the sorting is asked about, written by the reading itself. Absent on
+   *  cards read before it existed, null when there is nothing to ask. */
+  life_for?: LifeInput | null;
+}
+
+export const CARD_LIFE_VERSION = 1;
+
+/** A sorting that has not finished in this long died with its Worker. */
+export const LIFE_RUNNING_MS = 90_000;
+
+export function lifeDone(state: LifeState | null): boolean {
+  const life = state?.life;
+  return Boolean(life && Array.isArray(life.same) && Array.isArray(life.other)) &&
+    (state?.lv ?? 1) >= CARD_LIFE_VERSION;
+}
+
+/** A sorting started less than LIFE_RUNNING_MS ago is still running. */
+export function lifeRunning(state: LifeState | null, now = Date.now()): boolean {
+  const started = Date.parse(state?.life_try ?? '');
+  return Number.isFinite(started) && now - started < LIFE_RUNNING_MS;
+}
+
+/** When the next sorting may start. Every start is counted when it starts,
+ *  so a Worker cut off mid-way counts as a failure too: after the first try
+ *  the next waits the running time, then 10 min, 20, 40 ... up to six hours.
+ *  Opening a card whose sorting keeps failing costs nothing after that. */
+export function lifeRetryAt(state: LifeState | null): number {
+  const started = Date.parse(state?.life_try ?? '');
+  if (!Number.isFinite(started)) return 0;
+  const tries = state?.life_tries ?? 1;
+  const wait = tries <= 1 ? LIFE_RUNNING_MS : Math.min(6 * 3_600_000, 600_000 * 2 ** (tries - 2));
+  return started + wait;
+}
+
+/** What a card shows: the sorting without its bookkeeping. */
+export function shownLife(life: Life | null | undefined): Life | null {
+  if (!life || !Array.isArray(life.same) || !Array.isArray(life.other)) return null;
+  return { same: life.same, other: life.other };
 }
