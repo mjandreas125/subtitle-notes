@@ -142,6 +142,13 @@ export function homePage(lang: string, links: Record<string, string> = {}): stri
   const seo = SEO_TEXT[code] ?? SEO_TEXT.en;
   const e = (key: string) => escape(t[key] ?? MORE.en[key] ?? HOME_TEXT.en[key] ?? '');
   const g = (key: string) => (MORE[code] as Record<string, string>)[key] ?? (GALLERY_LINES as Record<string, string>)[key];
+  // Real sentences on the card, as they are on Tatoeba (ids 3162722 and
+  // 11215191, 11522941 and 9194449): the word the page is about, once in the
+  // scene's sense and once in another. An English reader's word is French.
+  const life = code === 'en'
+    ? { same: "Tom n'est pas dans son assiette.", other: "Il a mangé tout ce qu'il y avait dans son assiette." }
+    : { same: 'He has a clean record.', other: 'Tom broke a world record.' };
+  const lifeSentence = (sentence: string) => marked(sentence, String(t.mark ?? ''));
 
   const options = HOME_LANGUAGES.map(
     (name) => '<option value="' + name + '"' + (name === code ? ' selected' : '') + '>' +
@@ -330,6 +337,17 @@ ${structuredData(code, seo.description, links)}
     <div class="cell say">
       <div class="mine" aria-hidden="true"><span class="lbl">${e('mine')}</span><div class="field"><span class="typed">${e('right')}</span><i class="caret"></i></div></div>
       <div><h3>${e('sayT')}</h3><p>${e('sayB')}</p></div>
+    </div>
+    <div class="cell life">
+      <div><h3>${e('lifeT')}</h3><p>${e('lifeB')}</p></div>
+      <div class="life-card" aria-hidden="true">
+        <div class="hw">${e('mark')} <span>${e('lifeMean')}</span></div>
+        <p class="lbl">${e('lifeSame')}</p>
+        <p class="ex">${lifeSentence(life.same)}</p><p class="tr">${e('lifeT1')}</p>
+        <p class="lbl other">${e('lifeOther')} <span class="tag">${e('lifeSense')}</span></p>
+        <p class="ex">${lifeSentence(life.other)}</p><p class="tr">${e('lifeT2')}</p>
+        <p class="by">${e('lifeBy')} ↗</p>
+      </div>
     </div>
   </div>
 </section>
@@ -930,9 +948,29 @@ h3 { margin: 0 0 .4rem; font-size: 1.08rem; letter-spacing: -.015em; line-height
 .caret { width: 2px; height: 1.2em; background: var(--accent); margin-left: 2px; animation: blink 1s step-end infinite; }
 @keyframes type { 0%, 8% { max-width: 0; } 55%, 100% { max-width: 100%; } }
 @keyframes blink { 50% { opacity: 0; } }
+/* Real sentences: the scene's sense first, then the same words meaning
+   something else, as on the card. The two halves arrive one after the other
+   and hold; reduced motion shows them both, still. */
+.cell.life { grid-column: span 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.6rem; align-items: center; }
+.life-card { border-radius: var(--r-card); padding: 1.1rem 1.3rem; background: var(--paper); border: 1px solid var(--hair); box-shadow: 0 24px 40px -30px rgb(var(--shade) / .5); transform: rotate(1deg); }
+.life-card .hw { font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; }
+.life-card .hw span { color: var(--accent); font-weight: 650; margin-left: .35rem; }
+.life-card .lbl { margin: .85rem 0 .25rem; color: var(--soft); font-size: .72rem; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+.life-card .lbl .tag { margin-left: .35rem; padding: .1rem .55rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); text-transform: none; letter-spacing: 0; font-size: .78rem; }
+.life-card .ex { margin: 0; font-weight: 620; }
+.life-card .ex .pick { padding: 0 .15em; border-radius: 4px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; }
+.life-card .tr { margin: .1rem 0 0; color: var(--soft); font-size: .92rem; }
+.life-card .by { margin: .85rem 0 0; color: var(--soft); font-size: .75rem; font-weight: 700; }
+.life-card .lbl, .life-card .ex, .life-card .tr { animation: life-in 9s var(--ease) infinite; }
+.life-card .lbl.other, .life-card .lbl.other ~ .ex, .life-card .lbl.other ~ .tr { animation-name: life-in-late; }
+@keyframes life-in { 0% { opacity: 0; transform: translateY(6px); } 8%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes life-in-late { 0%, 30% { opacity: 0; transform: translateY(6px); } 40%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .life-card .lbl, .life-card .ex, .life-card .tr { animation: none; }
+}
 @media (max-width: 860px) {
   .bento { grid-template-columns: minmax(0, 1fr); }
-  .cell.keep, .cell.say { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .cell.keep, .cell.say, .cell.life { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- where to get it */

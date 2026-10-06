@@ -46,6 +46,9 @@ void main() {
     expect(find.text('Useful expression'), findsOneWidget);
     expect(find.text('give up'), findsOneWidget);
     expect(find.text('сдаться'), findsOneWidget);
+    // "give" alone has no meaning of its own here - "сдаться" is the
+    // expression's - so it is not shown as a bare, untranslated key word.
+    expect(find.text('Key word'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Never give up.'),
       200,
@@ -69,7 +72,7 @@ void main() {
     expect(find.text('сдаться'), findsOneWidget);
   });
 
-  testWidgets('replacement for a stop word does not inherit its meaning', (
+  testWidgets('a stand-in for a stop word is not shown without a meaning', (
     tester,
   ) async {
     final detail = StudyDetail.fromJson({..._card(), 'focus_word': 'and'});
@@ -79,7 +82,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Key word'), findsOneWidget);
+    // The word chosen in place of "and" never had a meaning read for it:
+    // neither the glue word's meaning nor a bare word is shown.
+    expect(find.text('Key word'), findsNothing);
     expect(find.text('сдаться'), findsNothing);
+  });
+
+  testWidgets('a key word that only repeats the card meaning is left out', (
+    tester,
+  ) async {
+    final detail = StudyDetail.fromJson({
+      ..._card(),
+      'selected_text': 'the cane',
+      'translation': 'трость',
+      'focus_word': 'cane',
+      'focus_translation': 'трость',
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DetailPage(api: _DetailApi(detail), card: detail),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Key word'), findsNothing);
   });
 }

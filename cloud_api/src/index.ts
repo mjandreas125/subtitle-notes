@@ -776,8 +776,9 @@ const DEEP_HOSTS: { route: string; url: string; model: string; key: (env: Env) =
 async function callHost(env: Env, host: (typeof DEEP_HOSTS)[number], key: string, input: ModelInput) {
   let outcome = 'fail';
   let wait = Infinity;
-  const { effort, ...request } = input;
+  const { effort, purpose, ...request } = input;
   const reasoning = effort ?? DEEP_REASONING;
+  const route = purpose ? `${host.route}:${purpose}` : host.route;
   try {
     const response = await fetch(host.url, {
       method: 'POST',
@@ -800,7 +801,7 @@ async function callHost(env: Env, host: (typeof DEEP_HOSTS)[number], key: string
       const reply = await response.json<any>();
       // An answer cut off at the token budget is no answer.
       if (smartText(reply) && reply?.choices?.[0]?.finish_reason !== 'length') {
-        await recordCall(env, host.route, 'ok');
+        await recordCall(env, route, 'ok', reply?.usage);
         return { reply, wait };
       }
       outcome = 'fail-cut';
@@ -808,7 +809,7 @@ async function callHost(env: Env, host: (typeof DEEP_HOSTS)[number], key: string
   } catch {
     outcome = 'fail-network';
   }
-  await recordCall(env, host.route, outcome);
+  await recordCall(env, route, outcome);
   return { reply: null, wait: Number.isFinite(wait) ? wait : Infinity };
 }
 
@@ -833,9 +834,9 @@ async function runDeep(env: Env, input: ModelInput, popup = false) {
   // Cloudflare reads a card in 15-30 s: fine for a card that improves itself
   // in the background, not for a popup over a paused film.
   if (popup) return null;
-  const { effort, ...request } = input;
+  const { effort, purpose, ...request } = input;
   const reasoning = effort ?? DEEP_REASONING;
-  return runCloudflare(env, 'cloudflare-deep', SMART_MODEL_DEEP, {
+  return runCloudflare(env, purpose ? `cloudflare-deep:${purpose}` : 'cloudflare-deep', SMART_MODEL_DEEP, {
     ...request,
     ...(reasoning ? { reasoning: { effort: reasoning } } : {}),
   });
@@ -843,9 +844,12 @@ async function runDeep(env: Env, input: ModelInput, popup = false) {
 
 /// A Workers AI call, counted. Its failures still throw, as before.
 async function runCloudflare(env: Env, route: string, model: string, input: unknown) {
+  // What a call is for is ours to count, never a field to send.
+  const { purpose, ...request } = (input ?? {}) as Record<string, unknown>;
+  if (purpose && !route.includes(':')) route = `${route}:${String(purpose)}`;
   try {
-    const reply = await env.AI.run(model, input);
-    await recordCall(env, route, 'ok');
+    const reply = await env.AI.run(model as any, request as any);
+    await recordCall(env, route, 'ok', (reply as any)?.usage);
     return reply;
   } catch (error) {
     // 4006: the account's daily neurons are spent.
@@ -860,6 +864,8 @@ type ModelInput = {
   temperature: number;
   /** How hard the deep model thinks; DEEP_REASONING when absent. */
   effort?: 'low' | 'medium' | 'high';
+  /** What the call is for (reading, examples, language), for the counts. */
+  purpose?: string;
 };
 
 /// Who may answer one reading. The reader's own key comes first when they
@@ -1044,6 +1050,7 @@ async function detectSource(env: Env, id: string, text: string) {
       max_tokens: 400,
       temperature: 0,
       effort: 'low',
+      purpose: 'language',
     });
     const code = languageCode(smartText(reply).match(/\b[a-zA-Z]{2}\b/)?.[0]);
     if (!code) return '';
@@ -1094,6 +1101,7 @@ async function sortLife(env: Env, id: string, input: LifeInput, key: string | nu
       messages: [{ role: 'user', content: lifePrompt(input.expression, input.meaning, input.line, languageName(input.language), candidates) }],
       max_tokens: 2600,
       temperature: 0,
+      purpose: 'examples',
     });
     const life = reply ? pickLife(smartText(reply), candidates) : null;
     if (!life) return;
@@ -1209,6 +1217,7 @@ async function readSmart(
           12 * (wordsIn(line).length + (rich ? wordsIn(around).length : 0)),
       ),
       temperature: 0,
+      purpose: rich ? 'card' : 'reading',
     };
     const answer = await askModel(env, model, input, brain);
     if (!answer) return null;
@@ -2287,7 +2296,12 @@ function ensureReadingColumn(env: Env) {
     quietly('ALTER TABLE selections ADD COLUMN reading_json TEXT'),
     quietly('CREATE TABLE IF NOT EXISTS reading_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at TEXT NOT NULL)'),
     quietly(`CREATE TABLE IF NOT EXISTS model_calls (day TEXT NOT NULL, route TEXT NOT NULL, outcome TEXT NOT NULL,
-      calls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, route, outcome))`),
+      calls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, route, outcome))`)
+      // Tokens as the host billed them, once the table is there.
+      .then(() => Promise.all([
+        quietly('ALTER TABLE model_calls ADD COLUMN tokens_in INTEGER NOT NULL DEFAULT 0'),
+        quietly('ALTER TABLE model_calls ADD COLUMN tokens_out INTEGER NOT NULL DEFAULT 0'),
+      ])),
   ]).then(() => undefined);
   return readingColumn;
 }
@@ -2295,15 +2309,27 @@ function ensureReadingColumn(env: Env) {
 /// One model call, counted by where it went and how it ended - no text, no
 /// account. The only way to see that a free allowance ran out is to count:
 /// the cards themselves fall back to the dictionary without a word.
-async function recordCall(env: Env, route: string, outcome: string) {
+async function recordCall(env: Env, route: string, outcome: string, usage?: any) {
+  // The tokens the host says it billed: what the free allowances are counted in.
+  const tokensIn = Number(usage?.prompt_tokens ?? usage?.input_tokens ?? 0) || 0;
+  const tokensOut = Number(usage?.completion_tokens ?? usage?.output_tokens ?? 0) || 0;
   try {
     await ensureReadingColumn(env);
     await env.DB.prepare(
-      `INSERT INTO model_calls (day, route, outcome, calls) VALUES (?, ?, ?, 1)
-       ON CONFLICT(day, route, outcome) DO UPDATE SET calls = calls + 1`
-    ).bind(now().slice(0, 10), route, outcome).run();
+      `INSERT INTO model_calls (day, route, outcome, calls, tokens_in, tokens_out) VALUES (?, ?, ?, 1, ?, ?)
+       ON CONFLICT(day, route, outcome) DO UPDATE SET calls = calls + 1,
+         tokens_in = tokens_in + excluded.tokens_in, tokens_out = tokens_out + excluded.tokens_out`
+    ).bind(now().slice(0, 10), route, outcome, tokensIn, tokensOut).run();
   } catch {
-    // A count that could not be written changes nothing for the reader.
+    // Without the token columns (not added yet) the call is still counted.
+    try {
+      await env.DB.prepare(
+        `INSERT INTO model_calls (day, route, outcome, calls) VALUES (?, ?, ?, 1)
+         ON CONFLICT(day, route, outcome) DO UPDATE SET calls = calls + 1`
+      ).bind(now().slice(0, 10), route, outcome).run();
+    } catch {
+      // A count that could not be written changes nothing for the reader.
+    }
   }
 }
 
@@ -2312,12 +2338,17 @@ async function statsPage(env: Env) {
   await ensureReadingColumn(env);
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
   const rows = (await env.DB.prepare(
-    'SELECT day, route, outcome, calls FROM model_calls WHERE day >= ? ORDER BY day DESC, route, outcome'
+    'SELECT day, route, outcome, calls, tokens_in, tokens_out FROM model_calls WHERE day >= ? ORDER BY day DESC, route, outcome'
   ).bind(since).all<any>()).results;
   const days = [...new Set(rows.map((row) => String(row.day)))];
   const routes = [...new Set(rows.map((row) => `${row.route} ${row.outcome}`))].sort();
-  const cell = (day: string, column: string) =>
-    rows.find((row) => row.day === day && `${row.route} ${row.outcome}` === column)?.calls ?? '';
+  const thousands = (value: number) => value >= 10_000 ? `${Math.round(value / 1000)}k` : value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value);
+  const cell = (day: string, column: string) => {
+    const row = rows.find((item) => item.day === day && `${item.route} ${item.outcome}` === column);
+    if (!row) return '';
+    const tokens = Number(row.tokens_in ?? 0) + Number(row.tokens_out ?? 0);
+    return tokens ? `${row.calls}<small> · ${thousands(Number(row.tokens_in))}+${thousands(Number(row.tokens_out))}</small>` : String(row.calls);
+  };
   const esc = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Model calls</title>
@@ -2327,7 +2358,9 @@ th:first-child,td:first-child{text-align:left}.fail{color:#b00020}
 @media (prefers-color-scheme:dark){body{background:#111;color:#eee}td,th{border-color:#333}.fail{color:#ff8a80}}</style>
 <h1>Model calls, UTC days</h1>
 <p>cerebras / groq / cloudflare-deep: the full model. cloudflare-fast: the quick one. own: readers' own keys.
-"fail" means that route said no and the next one was tried.</p>
+After the colon, what the call was for: card (a reading kept for study), reading (a popup), examples
+(sorting real sentences), language (naming an unknown source language).
+"fail" means that route said no and the next one was tried. A cell is calls · tokens in+out.</p>
 <div style="overflow-x:auto"><table><tr><th>Day</th>${routes.map((r) => `<th class="${r.endsWith('ok') ? '' : 'fail'}">${esc(r)}</th>`).join('')}</tr>
 ${days.map((day) => `<tr><td>${esc(day)}</td>${routes.map((r) => `<td>${cell(day, r)}</td>`).join('')}</tr>`).join('\n')}
 </table></div>${days.length ? '' : '<p>No calls yet.</p>'}`;
@@ -2636,6 +2669,16 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     if (path === '/stats') {
       const given = url.searchParams.get('key') ?? '';
       if (!env.STATS_KEY || !sameSecret(given, env.STATS_KEY)) return new Response('Not found', { status: 404 });
+      // The same counts as data, for scripts that measure what a run cost.
+      if (url.searchParams.get('format') === 'json') {
+        await ensureReadingColumn(env);
+        const rows = (await env.DB.prepare(
+          'SELECT day, route, outcome, calls, tokens_in, tokens_out FROM model_calls ORDER BY day DESC, route, outcome LIMIT 2000'
+        ).all<any>()).results;
+        return new Response(JSON.stringify(rows), {
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+        });
+      }
       return new Response(await statsPage(env), {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
       });

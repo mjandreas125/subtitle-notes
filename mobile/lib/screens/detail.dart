@@ -358,18 +358,25 @@ class _DetailPageState extends State<DetailPage> {
                         color: c.purple,
                         emphasise: true,
                       ),
+                    // A key word only with its own meaning in this line. The
+                    // card's meaning belongs to the word only when the word is
+                    // what was read - not a word picked out of an expression
+                    // ("beans" in "spill the beans", whose meaning is the
+                    // expression's), and not a stand-in for a glue word. A
+                    // word shown bare teaches nothing, and the expression
+                    // above already carries the meaning.
                     if (item.usefulKeyword != null &&
                         !_same(item.usefulKeyword, card.cardTitle) &&
-                        !_same(item.focusPhrase, item.selectedText))
+                        !_same(item.focusPhrase, item.selectedText) &&
+                        _same(item.usefulKeyword, item.focusWord) &&
+                        !(item.focusPhrase?.isNotEmpty == true &&
+                            !_same(item.focusPhrase, item.focusWord)) &&
+                        item.focusTranslation?.trim().isNotEmpty == true &&
+                        !_same(item.focusTranslation, item.primaryMeaning))
                       _TextSection(
                         title: context.t('Key word'),
                         value: item.usefulKeyword!,
-                        translation:
-                            !_same(item.usefulKeyword, item.focusWord) ||
-                                (item.focusPhrase?.isNotEmpty == true &&
-                                    !_same(item.focusPhrase, item.focusWord))
-                            ? null
-                            : item.focusTranslation,
+                        translation: item.focusTranslation,
                         icon: Icons.key_rounded,
                         color: c.amber,
                         emphasise: true,
