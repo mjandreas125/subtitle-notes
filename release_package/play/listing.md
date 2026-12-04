@@ -11,7 +11,7 @@ Main store listing. `en-US` — язык по умолчанию, `ru-RU` и `et
 «купить» — Google запрещает уводить из приложения на свою оплату цифровых
 товаров. Сказано только то, что можно: сколько даётся бесплатно и что есть
 платный план. В разделе «Ads / In-app purchases» отвечать: реклама — нет,
-внутренние покупки — нет (оплата идёт вне приложения, через сайт).
+внутренние покупки — да (подписка Director’s Cut через Google Play Billing, с версии 1.13.0).
 
 ---
 
@@ -56,7 +56,7 @@ FRIENDS, IF YOU WANT THEM
 You can let friends see what you are saving, and see theirs. Off by one switch, and off is a perfectly good answer.
 
 FREE, AND PRO
-Ten careful readings a day are free. Words still save after that - the meaning simply comes from the dictionary rather than from a reading of the whole line. Subtitle Notes Pro lifts that ceiling. You can also read on an AI key of your own instead: it is encrypted on the server the moment it arrives and is never shown again, here or anywhere else.
+Ten careful readings a day are free. Words still save after that - the meaning simply comes from the dictionary rather than from a reading of the whole line. Subtitle Notes Director’s Cut lifts that ceiling. You can also read on an AI key of your own instead: it is encrypted on the server the moment it arrives and is never shown again, here or anywhere else.
 
 Your words are yours. Deleting your account erases them from the server for good.
 ```
@@ -104,7 +104,7 @@ Subtitle Notes
 Можно показывать друзьям, что вы сохраняете, и видеть их слова. Выключается одним переключателем, и выключить - совершенно нормальный ответ.
 
 БЕСПЛАТНО И PRO
-Двадцать пять разборов в день бесплатны. Слова сохраняются и дальше - просто смысл берётся из словаря, а не из чтения всей фразы. Subtitle Notes Pro снимает этот потолок. Можно вместо этого читать на своём ключе: он шифруется на сервере в момент, когда приходит, и больше нигде не показывается.
+Десять внимательных разборов в день бесплатны. Слова сохраняются и дальше - просто смысл берётся из словаря, а не из чтения всей фразы. Subtitle Notes Director’s Cut снимает этот потолок. Можно вместо этого читать на своём ключе: он шифруется на сервере в момент, когда приходит, и больше нигде не показывается.
 
 Ваши слова принадлежат вам. Удаление аккаунта стирает их с сервера навсегда.
 ```
@@ -152,7 +152,7 @@ SÕBRAD, KUI SOOVID
 Võid lasta sõpradel näha, mida salvestad, ja näha nende omi. Käib välja ühe lülitiga, ja väljas on täiesti korralik vastus.
 
 TASUTA JA PRO
-Kakskümmend viis lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis lihtsalt sõnastikust, mitte terve rea lugemisest. Subtitle Notes Pro võtab selle lae maha. Võid selle asemel lugeda ka oma võtmega: see krüpteeritakse serveris kohe saabudes ja seda ei näidata enam kusagil.
+Kümme hoolikat lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis lihtsalt sõnastikust, mitte terve rea lugemisest. Subtitle Notes Director’s Cut võtab selle lae maha. Võid selle asemel lugeda ka oma võtmega: see krüpteeritakse serveris kohe saabudes ja seda ei näidata enam kusagil.
 
 Sinu sõnad on sinu omad. Konto kustutamine kustutab need serverist jäädavalt.
 ```
@@ -169,7 +169,7 @@ Sinu sõnad on sinu omad. Konto kustutamine kustutab need serverist jäädavalt.
 | Website | https://subtitlenotes.com |
 | Privacy policy | https://subtitlenotes.com/privacy |
 | Contains ads | Нет |
-| In-app purchases | Нет (оплата на сайте, не в приложении) |
+| In-app purchases | Да: подписка Subtitle Notes Director’s Cut через Google Play Billing (с версии 1.13.0) |
 | Target audience | 13+ |
 | Data safety | Собирается: адрес почты и имя из Google-входа (аккаунт); App activity → Other user-generated content (выделенный текст, строка-контекст, перевод, сохранённые слова); App activity → Installed apps (название приложения-источника у сохранённого слова). Не «передаётся»: переводчики обрабатывают текст по нашему поручению. Шифрованный канал — да. Удаление по запросу — да, в приложении есть удаление аккаунта. Должно совпадать с декларацией AccessibilityServices ниже. |
 | Sensitive permissions → AccessibilityServices | Цель: только App functionality. Личные/чувствительные данные — Да. Типы: Other user-generated content + Installed apps. Collected — да, Shared — нет, ephemeral — нет, optional — да. `isAccessibilityTool=false` (не инструмент для людей с инвалидностью) — так и должно быть. Видео: экран «Why screen access is needed» целиком → «I agree» → включение в Спец. возможностях → функция в YouTube; ставить APK через adb, чтобы не было шага с «ограниченными настройками». Текст согласия = privacy (обновлены 02.10.2026: слова идут с телефона в Google Translate и на сервер; верхний край в портрете; проверка открытого приложения только на телефоне). |

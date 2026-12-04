@@ -174,10 +174,10 @@
     "message": "Wanneer je een woord uit een ondertitel kiest."
   },
   "optSpeak": {
-    "message": "Woord voorlezen"
+    "message": "Meteen voorlezen"
   },
   "optSpeakHelp": {
-    "message": "Spreekt het Engelse woord uit wanneer de kaart opent."
+    "message": "Spreekt de geselecteerde woorden uit zodra de kaart opengaat."
   },
   "optBlocked": {
     "message": "Niet werken op deze sites"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Instellingen"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Hoe het werkt"
-  },
-  "tourMeaning": {
-    "message": "a record - strafblad"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Niemand wil een strafblad.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Bewaard in je bibliotheek"
-  },
-  "tourStep1": {
-    "message": "Houd Ctrl ingedrukt en sleep over de ondertitel"
-  },
-  "tourStep1Body": {
-    "message": "Zonder de toets blijft de speler ongemoeid: de regel sleept, een klik pauzeert."
-  },
-  "tourStep2": {
-    "message": "Overal elders gewoon selecteren"
-  },
-  "tourStep2Body": {
-    "message": "Een pagina, een pdf, een reactie. Met Ctrl+Alt wordt het meteen bewaard."
-  },
-  "tourStep3": {
-    "message": "Alles komt in één bibliotheek"
-  },
-  "tourStep3Body": {
-    "message": "Hetzelfde Google-account op de telefoon, in de browser en op de computer."
-  },
-  "tourConnect": {
-    "message": "Account verbinden"
-  },
-  "tourLater": {
-    "message": "Later"
-  },
   "optDesktopTitle": {
     "message": "Op de computer"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Downloaden voor Android",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Ook voor de computer"
-  },
-  "tourPhone": {
-    "message": "En op de telefoon",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Korte kaart"
@@ -381,19 +326,19 @@
     "message": "Selecteer iets en er verschijnt een klein teken ernaast. Klik erop en de zin wordt gelezen - zonder toetsen ingedrukt te houden."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Gratis"
   },
   "optPlanGet": {
-    "message": "Bekijk Pro"
+    "message": "Bekijk Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Tien lezingen per dag zijn gratis. Woorden blijven daarna ook bewaard - de betekenis komt dan uit het woordenboek in plaats van uit een lezing van de hele regel."
+    "message": "Tien lezingen per dag zijn gratis. Woorden blijven daarna ook bewaard - de betekenis komt dan uit het woordenboek in plaats van uit een lezing van de hele regel. Director’s Cut spreekt ook elk woord uit met de natuurlijke stem van Microsoft, in elke browser."
   },
   "optPlanOnHelp": {
-    "message": "Geen daglimiet. Elk woord krijgt de zorgvuldige lezing, hoeveel je er op een dag ook opslaat."
+    "message": "Geen daglimiet. Elk woord krijgt de zorgvuldige lezing, hoeveel je er op een dag ook opslaat. Director’s Cut spreekt ook elk woord uit met de natuurlijke stem van Microsoft, in elke browser."
   },
   "optKeyHelp": {
     "message": "Een eigen sleutel haalt de limiet weg. Hij wordt op de server versleuteld zodra hij binnenkomt en wordt nooit meer getoond - hier niet en nergens anders."
@@ -410,13 +355,48 @@
   "optWorking": {
     "message": "Een moment…"
   },
-  "optTranslationTitle": { "message": "Snelle en zorgvuldige vertaling" },
-  "optTranslationHelp": { "message": "Houd Alt ingedrukt tijdens het selecteren voor een snelle vertaling. Ctrl start altijd een zorgvuldige vertaling met context." },
-  "optSelectionTitle": { "message": "Na het selecteren van tekst" }, "optSelectionHelp": { "message": "Kies wat een gewone muisselectie doet. Ctrl is altijd zorgvuldig; Alt is altijd snel." },
-  "optSelectionButton": { "message": "Knop tonen" }, "optSelectionQuick": { "message": "Snel" }, "optSelectionCareful": { "message": "Zorgvuldig" },
-  "optSelectionAutoSave": { "message": "Gewone selecties automatisch opslaan" }, "optSelectionAutoSaveHelp": { "message": "Als dit aan staat, wordt de geselecteerde tekst ook in je bibliotheek opgeslagen." },
-  "optSelectionSideTitle": { "message": "Bij de selectie" }, "optSelectionSideHelp": { "message": "Kies of de kaart boven of onder de geselecteerde tekst verschijnt. Automatisch vermijdt de schermrand." },
-  "optSelectionSideAuto": { "message": "Automatisch" }, "optSelectionSideAbove": { "message": "Boven" }, "optSelectionSideBelow": { "message": "Onder" },
+  "optTranslationTitle": {
+    "message": "Snelle en zorgvuldige vertaling"
+  },
+  "optTranslationHelp": {
+    "message": "Houd Alt ingedrukt tijdens het selecteren voor een snelle vertaling. Ctrl start altijd een zorgvuldige vertaling met context."
+  },
+  "optSelectionTitle": {
+    "message": "Na het selecteren van tekst"
+  },
+  "optSelectionHelp": {
+    "message": "Kies wat een gewone muisselectie doet. Ctrl is altijd zorgvuldig; Alt is altijd snel."
+  },
+  "optSelectionButton": {
+    "message": "Knop tonen"
+  },
+  "optSelectionQuick": {
+    "message": "Snel"
+  },
+  "optSelectionCareful": {
+    "message": "Zorgvuldig"
+  },
+  "optSelectionAutoSave": {
+    "message": "Gewone selecties automatisch opslaan"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Als dit aan staat, wordt de geselecteerde tekst ook in je bibliotheek opgeslagen."
+  },
+  "optSelectionSideTitle": {
+    "message": "Bij de selectie"
+  },
+  "optSelectionSideHelp": {
+    "message": "Kies of de kaart boven of onder de geselecteerde tekst verschijnt. Automatisch vermijdt de schermrand."
+  },
+  "optSelectionSideAuto": {
+    "message": "Automatisch"
+  },
+  "optSelectionSideAbove": {
+    "message": "Boven"
+  },
+  "optSelectionSideBelow": {
+    "message": "Onder"
+  },
   "optLinkTitle": {
     "message": "Telefoon koppelen"
   },
@@ -445,11 +425,155 @@
     "message": "Bevestigen"
   },
   "optDevicesNote": {
-    "message": "Een gratis account kan op twee apparaten tegelijk ingelogd zijn; Pro op zoveel als je wilt."
+    "message": "Een gratis account kan op twee apparaten tegelijk ingelogd zijn; Director’s Cut op zoveel als je wilt."
   },
   "optDeviceLimitAsk": {
     "message": "Dit account is al op twee apparaten ingelogd, het maximum voor een gratis account. Het langst niet gebruikte loskoppelen en dit koppelen?"
   },
-  "optButtonModeTitle": { "message": "Bij klikken op de selectieknop" },
-  "optButtonModeHelp": { "message": "Zorgvuldig wacht op een vertaling met context; Snel toont een snelle betekenis. Automatisch opslaan gebruikt nog steeds een Smart-lezing." }
+  "optButtonModeTitle": {
+    "message": "Bij klikken op de selectieknop"
+  },
+  "optButtonModeHelp": {
+    "message": "Zorgvuldig wacht op een vertaling met context; Snel toont een snelle betekenis. Automatisch opslaan gebruikt nog steeds een Smart-lezing."
+  },
+  "quickTranslation": {
+    "message": "Vertaling"
+  },
+  "quickListen": {
+    "message": "Knop Beluisteren"
+  },
+  "quickSpeak": {
+    "message": "Meteen voorlezen"
+  },
+  "quickAutoSave": {
+    "message": "Meteen opslaan"
+  },
+  "quickSite": {
+    "message": "Op deze site"
+  },
+  "popupTune": {
+    "message": "Dit menu aanpassen"
+  },
+  "listenAgain": {
+    "message": "Druk nog eens om het langzaam te horen"
+  },
+  "listenNoVoice": {
+    "message": "Deze browser heeft geen stem voor deze taal"
+  },
+  "optMenuTitle": {
+    "message": "Menu in de werkbalk"
+  },
+  "optMenuHelp": {
+    "message": "Kies welke instellingen je ziet als je op het pictogram van Subtitle Notes klikt, en sleep ze in de volgorde die je wilt."
+  },
+  "optMenuUp": {
+    "message": "Omhoog"
+  },
+  "optMenuDown": {
+    "message": "Omlaag"
+  },
+  "optVoiceTitle": {
+    "message": "Uitspraak"
+  },
+  "optListen": {
+    "message": "Knop Beluisteren"
+  },
+  "optListenHelp": {
+    "message": "Een kleine luidspreker op de kaart spreekt de geselecteerde woorden uit in hun eigen taal. Druk nog eens voor een langzamere versie."
+  },
+  "optVoice": {
+    "message": "Stem"
+  },
+  "optVoiceHelp": {
+    "message": "De beste stem voor elke taal wordt automatisch gekozen: eerst natuurlijke stemmen, dan die van Google. Hier kun je voor elke taal een andere kiezen."
+  },
+  "optVoiceAuto": {
+    "message": "Automatisch: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Translate (online)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "De meest levensechte stemmen, de natuurlijke van Microsoft, zitten in de browser Edge voor bijna elke taal, en Subtitle Notes werkt daar ook."
+  },
+  "optVoiceLanguage": {
+    "message": "Taal"
+  },
+  "welSkip": {
+    "message": "Overslaan"
+  },
+  "welNext": {
+    "message": "Verder"
+  },
+  "welBegin": {
+    "message": "Beginnen"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Houd Ctrl ingedrukt boven een ondertitel"
+  },
+  "welVideoBody": {
+    "message": "Terwijl een video speelt, houd je Ctrl ingedrukt en sleep je met de muis over de woorden van een ondertitel. Het beeld staat stil op dat moment, en vlak erboven verschijnt wat de woorden in deze scène betekenen, klaar om te bewaren. Eén klik op de video en hij speelt verder."
+  },
+  "welVideoNote": {
+    "message": "Zonder Ctrl blijft de speler zoals hij is. Alt in plaats van Ctrl geeft een snel antwoord uit het woordenboek."
+  },
+  "welPageTitle": {
+    "message": "Op elke pagina: gewoon selecteren"
+  },
+  "welPageBody": {
+    "message": "Selecteer woorden in een artikel, een reactie of een pdf en klik op het kleine groene teken aan het eind. De luidspreker spreekt ze uit in hun eigen taal."
+  },
+  "welPageNote": {
+    "message": "Het pictogram van Subtitle Notes in de werkbalk houdt de instellingen die je het vaakst wisselt op één klik afstand."
+  },
+  "welRepeatTitle": {
+    "message": "Woorden komen terug tot ze blijven"
+  },
+  "welRepeatBody": {
+    "message": "Eerst na een dag, dan na drie, dan na een week. Wat je vergeet, komt vaker terug."
+  },
+  "welDays": {
+    "message": "dagen tussen herhalingen"
+  },
+  "welMeaning": {
+    "message": "niemand wil een strafblad"
+  },
+  "optHowItWorks": {
+    "message": "Zo werkt het"
+  },
+  "optCarefulKey": {
+    "message": "Toets voor de zorgvuldige vertaling"
+  },
+  "optDevicesTitle": {
+    "message": "Andere apparaten"
+  },
+  "optNavLabel": {
+    "message": "Onderdelen van de instellingen"
+  },
+  "optVoicePremium": {
+    "message": "Natuurlijke stem van Microsoft (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Met Director’s Cut krijgt elke taal de natuurlijke stem van Microsoft in elke browser – ook talen waarvoor deze browser geen stem heeft."
+  },
+  "voiceDayFull": {
+    "message": "De natuurlijke stemmen rusten tot morgen – dit is de standaardstem."
+  },
+  "voiceUnavailable": {
+    "message": "De natuurlijke stem is nu niet beschikbaar – dit is de standaardstem."
+  },
+  "voiceNoNatural": {
+    "message": "Er is geen natuurlijke stem voor deze taal – dit is de standaardstem."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut is afgelopen – dit is de standaardstem."
+  }
 }

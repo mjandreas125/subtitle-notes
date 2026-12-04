@@ -479,15 +479,15 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     final spent = usage?.smart ?? 0;
 
     return _Section(
-      title: 'Subtitle Notes Pro',
+      title: 'Subtitle Notes Director’s Cut',
       icon: Icons.auto_awesome_rounded,
       color: pro ? c.amber : c.green,
       children: [
         Row(
           children: [
             Pill(
-              label: pro ? 'Pro' : context.t('Free'),
-              icon: pro ? Icons.workspace_premium_rounded : Icons.eco_outlined,
+              label: pro ? 'Director’s Cut' : context.t('Free'),
+              icon: pro ? Icons.movie_filter_rounded : Icons.eco_outlined,
               color: pro ? c.onAmber : c.ink2,
               background: pro ? c.amber : null,
               dense: true,
@@ -547,7 +547,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
           const SizedBox(height: AppSpace.md),
           Text(
             context.t(
-              'The payment is being processed. Pro turns on as soon as Google confirms it.',
+              'The payment is being processed. Director’s Cut turns on as soon as Google confirms it.',
             ),
             style: font(size: 13, weight: 700, color: c.amber, height: 1.45),
           ),
@@ -1389,7 +1389,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
               color: pro ? c.amber : c.blue,
               title: context.t('Account and devices'),
               summary: [
-                pro ? 'Pro' : context.t('Free'),
+                pro ? 'Director’s Cut' : context.t('Free'),
                 context.t('Connected devices'),
               ].join(' · '),
               onTap: () => _open(_Page.account),
@@ -1761,8 +1761,8 @@ class _DeviceListViewState extends State<_DeviceListView> {
       );
     }
     final summary = list.limit == null
-        ? context.t('Pro: any number of devices.')
-        : context.tf(r'In use: $used of $limit. Pro has no limit.', {
+        ? context.t('Director’s Cut: any number of devices.')
+        : context.tf(r'In use: $used of $limit. Director’s Cut has no limit.', {
             r'$used': list.used,
             r'$limit': list.limit!,
           });

@@ -2,233 +2,385 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Subtitle Notes</title>
     <style>
-      /* An animation rather than a video: three moments, drawn in the same
-         warm paper and single accent as the rest, so the first thing a person
-         sees is the thing they are about to use. Nothing is loaded from
-         anywhere, and it plays the same on a slow machine. */
+      /* The phone app's first run, told in a browser. Same paper, same green,
+         same lip under everything that can be pressed, same Nunito - so the
+         two parts of Subtitle Notes feel like one thing from the first screen. */
+      @font-face {
+        font-family: "Nunito"; src: url("fonts/Nunito.ttf") format("truetype");
+        font-weight: 200 1000; font-display: swap;
+      }
       :root {
         color-scheme: light dark;
-        --paper: #ffffff; --page: #faf8f4; --ink: #14201c; --soft: #6b7a74;
-        --hair: #e2ddd3; --accent: #1e7a4c; --accent-deep: #17603b; --wash: #e7f2ea;
-        --shade: 12 32 24;
+        --bg: #f3f6f2; --surface: #ffffff; --line: #e1e7de; --lip: #d2dacf;
+        --ink: #20302a; --ink2: #63756d; --ink3: #93a29a;
+        --green: #2ba84a; --green-lip: #1e7f36; --green-wash: #e6f7ea; --on-green: #ffffff;
+        /* The drawn browser follows the page's theme, the sites inside it do not. */
+        --chrome: #e9eee8; --chrome-line: #d5ddd3; --toolbar: #ffffff; --omni: #eef2ed; --chrome-ink: #4d5f57;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #182020; --page: #121816; --ink: #eaf1ed; --soft: #93a49c;
-          --hair: #2a3733; --accent: #64c795; --accent-deep: #7ad6a8; --wash: #1d2a25;
-          --shade: 0 0 0;
+          --bg: #101a1e; --surface: #18262b; --line: #2c4149; --lip: #0c161a;
+          --ink: #eaf3f0; --ink2: #92a7ad; --ink3: #6b8188;
+          --green: #35be58; --green-lip: #1d7c37; --green-wash: #17342a; --on-green: #081410;
+          --chrome: #1b2a30; --chrome-line: #2c4149; --toolbar: #223238; --omni: #18262b; --chrome-ink: #a9bcc1;
         }
       }
       * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
       body {
-        margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px 56px;
-        background: var(--page); color: var(--ink);
-        font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        -webkit-font-smoothing: antialiased;
+        background: var(--bg); color: var(--ink);
+        font-family: "Nunito", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+        display: flex; flex-direction: column; min-height: 100vh;
       }
-      main { width: 100%; max-width: 33rem; }
+      body.loading { visibility: hidden; }
 
+      .top {
+        display: flex; align-items: center; justify-content: space-between;
+        width: 100%; max-width: 640px; margin: 0 auto; padding: 18px 20px 0;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; letter-spacing: -.01em; }
+      .brand img { width: 28px; height: 28px; display: block; }
+      .skip {
+        border: 0; background: none; cursor: pointer; padding: 8px 10px; border-radius: 10px;
+        color: var(--ink2); font: 800 15px "Nunito", sans-serif; transition: opacity .2s ease, background-color .15s ease;
+      }
+      .skip:hover { background: var(--surface); color: var(--ink); }
+      .skip[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+
+      main {
+        flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 18px 20px 28px;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+
+      /* ---- the stage: laid out at 480 x 300 and scaled to the column ---- */
+      .stage-box { position: relative; width: 100%; max-width: 560px; margin: 0 auto 30px; }
+      .stage { position: absolute; left: 0; top: 0; width: 480px; height: 300px; transform-origin: 0 0; }
+      .layer { position: absolute; inset: 0; will-change: transform, opacity; }
+
+      .win {
+        position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+        background: var(--chrome); border: 1.2px solid var(--chrome-line);
+        box-shadow: 0 4px 0 var(--lip);
+      }
+      .tabs { position: absolute; left: 0; right: 0; top: 0; height: 32px; display: flex; align-items: flex-end; padding: 0 0 0 10px; }
+      .tab {
+        position: relative; height: 26px; width: 168px; padding: 0 10px; display: flex; align-items: center; gap: 7px;
+        background: var(--toolbar); border-radius: 9px 9px 0 0; color: var(--chrome-ink);
+        font: 700 11px ui-sans-serif, system-ui, "Segoe UI", sans-serif; white-space: nowrap; overflow: hidden;
+      }
+      .tab i { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; background: #e33; }
+      .tab i.blog { background: #3b7be0; }
+      .tab span { overflow: hidden; text-overflow: ellipsis; }
+      .tab-plus { margin: 0 0 5px 10px; color: var(--chrome-ink); opacity: .6; font: 400 16px sans-serif; }
+      .controls { margin-left: auto; align-self: center; display: flex; gap: 16px; padding-right: 14px; color: var(--chrome-ink); opacity: .7; }
+      .controls b { display: block; width: 10px; height: 10px; position: relative; }
+      .controls b:nth-child(1)::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.4px; background: currentColor; }
+      .controls b:nth-child(2) { border: 1.4px solid currentColor; border-radius: 1px; }
+      .controls b:nth-child(3)::before, .controls b:nth-child(3)::after {
+        content: ""; position: absolute; left: -1px; right: -1px; top: 4.3px; height: 1.4px; background: currentColor; transform: rotate(45deg);
+      }
+      .controls b:nth-child(3)::after { transform: rotate(-45deg); }
+      .bar {
+        position: absolute; left: 0; right: 0; top: 32px; height: 30px; background: var(--toolbar);
+        display: flex; align-items: center; gap: 10px; padding: 0 10px; border-bottom: 1px solid var(--chrome-line);
+      }
+      .nav { display: flex; gap: 10px; color: var(--chrome-ink); opacity: .65; }
+      .nav svg { width: 13px; height: 13px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .omni {
+        flex: 1; height: 21px; border-radius: 999px; background: var(--omni); display: flex; align-items: center; gap: 6px; padding: 0 10px;
+        color: var(--chrome-ink); font: 600 10.5px ui-sans-serif, system-ui, "Segoe UI", sans-serif; white-space: nowrap; overflow: hidden;
+      }
+      .omni svg { width: 9px; height: 9px; flex: 0 0 auto; fill: currentColor; opacity: .7; }
+      .ext {
+        width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: #fff;
+        background: linear-gradient(145deg, #27a96d, #087040);
+      }
+      .ext svg { width: 12px; height: 12px; display: block; }
+      .content { position: absolute; left: 0; right: 0; top: 62px; bottom: 0; overflow: hidden; background: #000; }
+
+      /* ---- the film ---- */
+      .video { position: absolute; inset: 0; }
+      .video canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+      .progress { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.25); }
+      .progress i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #f2333a; }
+      .flash {
+        position: absolute; left: 50%; top: 44%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+        background: rgba(0,0,0,.5); display: grid; place-items: center; opacity: 0;
+      }
+      .flash svg { width: 18px; height: 18px; fill: #fff; display: block; }
+      .cap {
+        position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+        padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,.63); white-space: nowrap;
+        color: #fff; font: 600 15px/1.2 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+        outline: 1.4px solid rgba(70,214,143,0); outline-offset: 2px;
+      }
+      /* Each word carries the space after it, so a highlight is one band and
+         not a row of separate boxes. */
+      .cap span, .sentence span { position: relative; }
+      .cap span, .sentence span { z-index: 1; }
+      .band { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; opacity: 0; z-index: 0; border-radius: 3px; pointer-events: none; }
+      .cap .band { background: rgba(70,214,143,.4); box-shadow: inset 0 -1.5px 0 rgba(70,214,143,.95); }
+      .sentence { position: relative; }
+      .sentence .band { top: 0; bottom: 0; background: rgba(51,144,255,.3); border-radius: 2px; }
+
+      /* ---- an ordinary page ---- */
+      .page { position: absolute; inset: 0; background: #fbfaf7; color: #1d2320; opacity: 0; }
+      .site { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 24px; border-bottom: 1px solid #ebe6dc; }
+      .site b { font: 900 12px Georgia, serif; letter-spacing: .02em; }
+      .site i { display: block; height: 6px; width: 34px; border-radius: 3px; background: #e5e0d6; }
+      .site i:first-of-type { margin-left: auto; }
+      .article { padding: 16px 24px 0 24px; }
+      .bars i { display: block; height: 7px; border-radius: 4px; background: #e2ddd2; margin: 0 0 11px; }
+      .bars.h i { height: 13px; background: #cfc9bd; margin-bottom: 9px; }
+      .sentence-row { display: flex; align-items: center; gap: 6px; margin: 0 0 11px; }
+      .sentence { font: 500 15.5px/1.35 Georgia, "Times New Roman", serif; white-space: nowrap; color: #1d2320; }
+      .sentence-row i { flex: 1; height: 7px; border-radius: 4px; background: #e2ddd2; }
       .mark {
-        display: flex; align-items: center; gap: 9px; margin-bottom: 20px;
-        font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+        position: absolute; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+        background: #1e7a4c; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .18), 0 8px 20px -10px rgb(0 0 0 / .45);
+        opacity: 0; transform: scale(.82);
       }
-      .mark i { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); position: relative; }
-      .mark i::after {
-        content: ""; position: absolute; inset: 4px 4px auto 4px; height: 2px;
-        background: var(--page); box-shadow: 0 5px 0 var(--page);
-      }
-      h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.15; letter-spacing: -.028em; font-weight: 660; }
-      .lede { margin: 0 0 26px; color: var(--soft); text-wrap: pretty; }
+      .mark svg { width: 14px; height: 14px; display: block; }
 
-      /* The stage: a still of a film with a caption, which is where all three
-         steps happen. */
-      .stage {
-        position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
-        background: linear-gradient(160deg, #24313c, #131a20 60%, #0d1216);
-        box-shadow: 0 1px 2px rgb(var(--shade) / .14), 0 18px 40px -20px rgb(var(--shade) / .5);
-      }
-      .stage::after {
-        content: ""; position: absolute; inset: 0;
-        background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.07), transparent 60%);
-      }
-      /* Scoped to the stage on purpose. The caption also carries `pick` now,
-         and `.pick` is declared after it with `position: relative` - one class
-         each, so the later one won and the subtitle stopped being positioned
-         inside the picture at all. It rendered above the film, which is why
-         the stage looked like a still with no subtitle on it. */
-      .stage .caption {
-        position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
-        padding: 7px 12px; border-radius: 5px; background: rgba(0, 0, 0, .72);
-        color: #ffffff; font-size: clamp(13px, 2.6vw, 18px); font-weight: 600; white-space: nowrap;
-      }
-      .pick {
-        position: relative; border-radius: 6px; padding: 1px 2px;
-        background: transparent; transition: background .25s ease;
-      }
-      .cursor {
-        position: absolute; width: 15px; height: 22px; pointer-events: none;
-        left: 30%; bottom: 17%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6));
-      }
-      .key {
-        position: absolute; left: 6%; bottom: 15%; padding: 5px 11px; border-radius: 8px;
-        background: rgba(255,255,255,.92); color: #10201a; font: 700 12px ui-monospace, Consolas, monospace;
-        opacity: 0; transform: translateY(6px);
-      }
-      /* The panel that answers, drawn the way the real one is. */
+      /* ---- the extension's own card, as it really looks ---- */
       .card {
-        position: absolute; right: 5%; top: 12%; width: 46%; padding: 12px 13px;
-        border-radius: 12px; border: 1px solid var(--hair); border-left: 3px solid var(--accent);
-        background: var(--paper); opacity: 0; transform: translateY(8px) scale(.97);
-        box-shadow: 0 12px 30px -12px rgb(var(--shade) / .55);
+        position: absolute; min-width: 150px; max-width: 290px; padding: 9px 11px 10px;
+        border-radius: 11px; border: 1px solid #e2ddd3; border-left: 2px solid #1e7a4c;
+        background: #faf8f4; color: #14201c; box-shadow: 0 6px 22px -10px rgb(12 32 24 / .55);
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; opacity: 0;
+        --accent: #1e7a4c; --wash: #e7f2ea; --soft: #6b7a74; --btn-ink: #fff;
       }
-      .card b { display: block; font-size: 15px; font-weight: 640; letter-spacing: -.02em; }
-      .card u {
-        display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair);
-        text-decoration: none; font-size: 13px; font-weight: 600; color: var(--accent);
+      .card.dark {
+        background: #151b19; color: #eaf1ed; border-color: #2a3733; border-left-color: #64c795;
+        --accent: #64c795; --wash: #1d2a25; --soft: #93a49c; --btn-ink: #062115;
       }
-      .card em { display: block; margin-top: 6px; font-size: 11.5px; color: var(--soft); font-style: normal; }
+      .card .wait { display: flex; flex-direction: column; gap: 6px; padding: 3px 0 2px; }
+      .card .wait span { display: block; height: 10px; border-radius: 5px; background: var(--accent); opacity: .25; }
+      .card .wait span:first-child { width: 120px; }
+      .card .wait span:last-child { width: 72px; }
+      /* Both states are always there: the card's size eases from one to the
+         other while they crossfade, so the answer never replaces the waiting
+         shape in a single frame. */
+      .card { overflow: hidden; will-change: width, height, transform, opacity; }
+      .card .wait { position: absolute; left: 12px; top: 12px; }
+      .card .answer { width: max-content; max-width: 266px; }
+      .term-row { display: flex; align-items: center; gap: 9px; }
+      .term { flex: 1; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; color: var(--accent); line-height: 1.28; }
+      .say {
+        flex: 0 0 auto; width: 27px; height: 27px; border-radius: 8px; display: grid; place-items: center;
+        background: var(--wash); color: var(--accent); position: relative;
+      }
+      .say svg { width: 19px; height: 19px; display: block; }
+      .say .wave2 { opacity: .55; }
+      .say.playing .wave2 { animation: wave .7s ease-in-out infinite alternate; }
+      .say::after {
+        content: ""; position: absolute; inset: -2px; border-radius: 10px; border: 2px solid var(--accent); opacity: 0;
+      }
+      .say.playing::after { animation: ring 1s ease-out infinite; }
+      @keyframes wave { from { opacity: .15; } to { opacity: 1; } }
+      @keyframes ring { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+      .row { display: flex; gap: 8px; margin-top: 9px; }
+      .row b {
+        padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 650; white-space: nowrap;
+        background: var(--accent); color: var(--btn-ink);
+      }
+      .row b.ghost { background: transparent; color: var(--soft); transition: opacity .3s ease; }
+      #saveBtn { display: grid; transition: background-color .3s ease, color .3s ease; }
+      #saveBtn span { grid-area: 1 / 1; transition: opacity .25s ease; }
+      #saveBtn .s2 { opacity: 0; }
+      .card.saved #saveBtn { background: transparent; color: var(--accent); }
+      .card.saved #saveBtn .s1 { opacity: 0; }
+      .card.saved #saveBtn .s2 { opacity: 1; }
+      .card.saved #closeBtn { opacity: 0; }
 
-      /* Three steps, on a loop. Each one is a keyframe track of its own so the
-         timings stay readable. */
-      .stage.play .pick { animation: pick 9s infinite; }
-      .stage.play .cursor { animation: sweep 9s infinite; }
-      .stage.play .key { animation: press 9s infinite; }
-      .stage.play .card { animation: answer 9s infinite; }
+      /* ---- the hand: a pointer, a key ---- */
+      .cursor { position: absolute; left: 0; top: 0; width: 14px; height: 21px; opacity: 0; pointer-events: none; }
+      .cursor svg { position: absolute; left: 0; top: 0; display: block; }
+      .cursor .beam { display: none; left: -4px; top: -10px; }
+      .cursor.text .arrow { display: none; }
+      .cursor.text .beam { display: block; }
+      .click {
+        position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.18); opacity: 0; pointer-events: none;
+      }
+      .click.on-light { border-color: rgba(30,122,76,.75); box-shadow: none; }
+      .key {
+        position: absolute; left: -14px; bottom: -18px; min-width: 62px; height: 40px; padding: 0 14px;
+        display: grid; place-items: center; border-radius: 10px;
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+        box-shadow: 0 4px 0 var(--lip); font: 900 15px "Nunito", sans-serif; letter-spacing: .02em; opacity: 0;
+        transition: transform .14s ease, box-shadow .14s ease, border-color .25s ease, color .25s ease;
+      }
+      .key.down { transform: translateY(3px); box-shadow: 0 1px 0 var(--lip); border-color: var(--green); color: var(--green); }
 
-      @keyframes sweep {
-        0%, 8% { left: 30%; opacity: 0; }
-        12% { left: 30%; opacity: 1; }
-        30% { left: 52%; opacity: 1; }
-        62% { left: 52%; opacity: 1; }
-        70%, 100% { left: 52%; opacity: 0; }
+      /* ---- where the word goes: the library and its days ---- */
+      .library { opacity: 0; }
+      .lib-card {
+        position: absolute; left: 70px; right: 70px; top: 26px; padding: 15px 18px 15px; border-radius: 16px;
+        background: var(--surface); border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--lip);
       }
-      @keyframes press {
-        0%, 8% { opacity: 0; transform: translateY(6px); }
-        14%, 60% { opacity: 1; transform: none; }
-        68%, 100% { opacity: 0; transform: translateY(6px); }
+      .lib-line { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+      .lib-line span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lib-line svg { width: 20px; height: 20px; fill: var(--green); flex: 0 0 auto; }
+      .lib-meaning { margin-top: 4px; color: var(--green); font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .lib-source { margin-top: 10px; display: flex; align-items: center; gap: 6px; color: var(--ink3); font-weight: 700; font-size: 13px; }
+      .lib-source svg { width: 16px; height: 16px; fill: currentColor; }
+      .track { position: absolute; left: 92px; right: 92px; top: 196px; height: 2px; background: var(--line); }
+      .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); width: 0; }
+      .day { position: absolute; top: 189px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--line); }
+      .day-n { position: absolute; top: 214px; width: 40px; margin-left: -20px; text-align: center; font-weight: 900; font-size: 16px; color: var(--ink3); }
+      .walker { position: absolute; top: 183px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; border: 2.5px solid var(--green); opacity: 0; }
+      .days-cap { position: absolute; left: 0; right: 0; top: 250px; text-align: center; color: var(--ink3); font-weight: 700; font-size: 14px; }
+
+      /* ---- the words under the stage ---- */
+      .words { position: relative; max-width: 470px; margin: 0 auto; text-align: center; }
+      .words article { position: absolute; left: 0; right: 0; top: 0; }
+      .words article:first-child { position: relative; }
+      .words h1 { margin: 0 0 12px; font-size: 27px; line-height: 1.15; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
+      .words p { margin: 0; color: var(--ink2); font-size: 16.5px; line-height: 1.5; font-weight: 600; text-wrap: pretty; }
+      .words .note {
+        display: inline-flex; gap: 7px; align-items: flex-start; margin-top: 14px; text-align: left;
+        color: var(--ink2); font-size: 14px; font-weight: 700; line-height: 1.4;
       }
-      @keyframes pick {
-        0%, 14% { background: transparent; }
-        30%, 96% { background: rgba(70, 214, 143, .34); }
-        100% { background: transparent; }
+      .words .note svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 1px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      .foot { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 20px 34px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+      .dots { display: flex; gap: 6px; }
+      .dots button { height: 6px; width: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; }
+      .push {
+        width: 100%; max-width: 380px; height: 54px; border: 0; border-radius: 16px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        background: var(--green); color: var(--on-green); box-shadow: 0 4px 0 var(--green-lip);
+        font: 900 17px "Nunito", sans-serif; letter-spacing: .01em; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
       }
-      @keyframes answer {
-        0%, 34% { opacity: 0; transform: translateY(8px) scale(.97); }
-        44%, 92% { opacity: 1; transform: none; }
-        100% { opacity: 0; transform: translateY(8px) scale(.97); }
-      }
-      /* With animations turned off in the operating system - and plenty of
-         people have them off - this picture is all anybody sees, so it has to
-         be the finished state and not a half-drawn one: line marked, card up,
-         key held. Scoped past `.stage .caption`, which would otherwise keep
-         its own black. */
+      .push:hover { filter: brightness(1.05); }
+      .push:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-lip); }
+      .push svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      button:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 50%, transparent); outline-offset: 3px; }
+
       @media (prefers-reduced-motion: reduce) {
-        .stage.play * { animation: none !important; }
-        .card, .key { opacity: 1; transform: none; }
-        .pick, .stage .caption.pick { background: rgba(70, 214, 143, .34); }
+        .say.playing .wave2, .say.playing::after { animation: none; }
+        .push { transition: none; }
       }
-
-      ol { counter-reset: step; list-style: none; margin: 26px 0 0; padding: 0; }
-      li {
-        counter-increment: step; position: relative; padding: 13px 0 13px 42px;
-        border-top: 1px solid var(--hair);
+      @media (max-width: 520px) {
+        .words h1 { font-size: 23px; }
+        .words p { font-size: 15.5px; }
+        .stage-box { margin-bottom: 26px; }
       }
-      li::before {
-        content: counter(step); position: absolute; left: 0; top: 13px;
-        width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-        background: var(--wash); color: var(--accent); font-size: 12.5px; font-weight: 700;
+      @media (max-height: 760px) {
+        .words h1 { font-size: 24px; }
+        .stage-box { max-width: 500px; margin-bottom: 22px; }
       }
-      li b { display: block; font-size: 15px; font-weight: 640; letter-spacing: -.01em; }
-      li span { color: var(--soft); font-size: 13.5px; }
-
-      .actions { display: flex; gap: 12px; align-items: center; margin-top: 26px; }
-      button {
-        padding: 12px 20px; border: 1px solid transparent; border-radius: 12px; cursor: pointer;
-        background: var(--accent); color: #ffffff; font: 680 14.5px inherit;
-        transition: background-color .14s ease;
-      }
-      button:hover { background: var(--accent-deep); }
-      button.quiet { background: transparent; color: var(--soft); border-color: var(--hair); }
-      button.quiet:hover { background: var(--wash); color: var(--ink); }
-
-      /* The explanation is a small, responsive filmstrip rather than a wall
-         of instructions. It advances on its own, but arrows, dots and a swipe
-         all give the reader control. */
-      .tour-deck { margin-top: 6px; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; background: var(--paper); box-shadow: 0 18px 42px -30px rgb(var(--shade) / .62); }
-      .tour-window { overflow: hidden; }
-      .tour-track { display: flex; transition: transform 460ms cubic-bezier(.22,.8,.28,1); touch-action: pan-y; }
-      .tour-slide { flex: 0 0 100%; min-width: 0; padding: 20px; display: grid; gap: 16px; align-content: center; min-height: 300px; }
-      .tour-copy { text-align: center; max-width: 29rem; margin: 0 auto; }
-      .tour-copy b { display: block; font-size: 17px; line-height: 1.2; letter-spacing: -.018em; }
-      .tour-copy span { display: block; margin-top: 6px; color: var(--soft); font-size: 13px; }
-      .tour-slide:not(.is-active) .stage.play * { animation-play-state: paused; }
-      .tour-slide .stage { max-width: 29rem; width: 100%; margin: 0 auto; }
-      .tour-answers { width: min(100%, 29rem); margin: 0 auto; display: grid; gap: 8px; }
-      .tour-answer { padding: 12px 14px; border-radius: 12px; background: var(--wash); color: var(--accent); border-left: 3px solid var(--accent); font-weight: 700; }
-      .tour-answer.muted { background: color-mix(in srgb, var(--paper) 75%, var(--hair)); color: var(--soft); border-left-color: var(--hair); text-decoration: line-through; }
-      .tour-devices { width: min(100%, 29rem); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-      .tour-device { padding: 14px 8px; border: 1px solid var(--hair); border-radius: 12px; text-align: center; color: var(--soft); font-size: 12px; font-weight: 700; }
-      .tour-device i { display: block; margin-bottom: 7px; color: var(--accent); font-size: 23px; font-style: normal; }
-      .tour-library { grid-column: 1 / -1; padding: 11px; border-radius: 11px; background: var(--wash); color: var(--accent); text-align: center; font-size: 13px; font-weight: 800; }
-      .tour-repeat { width: min(100%, 29rem); margin: 0 auto; padding: 20px 8px 12px; }
-      .tour-word { width: 86px; margin: 0 auto 22px; padding: 8px 10px; border-radius: 8px; background: var(--accent); color: #fff; text-align: center; font-size: 13px; font-weight: 800; animation: hop 4s ease-in-out infinite; }
-      .tour-days { display: flex; align-items: center; justify-content: space-between; border-top: 2px solid var(--hair); padding-top: 10px; color: var(--soft); font-size: 12px; font-weight: 700; }
-      .tour-days i { width: 10px; height: 10px; margin-top: -16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--paper); }
-      @keyframes hop { 0%, 12% { transform: translateX(-96px); } 27% { transform: translateX(-32px) translateY(-16px); } 43% { transform: translateX(-32px); } 58% { transform: translateX(32px) translateY(-16px); } 74% { transform: translateX(32px); } 89%, 100% { transform: translateX(96px); } }
-      .tour-controls { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; border-top: 1px solid var(--hair); min-height: 50px; }
-      .tour-arrow { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 0; color: var(--ink); background: transparent; font-size: 23px; }
-      .tour-arrow:hover { background: var(--wash); }
-      .tour-dots { display: flex; justify-content: center; gap: 7px; }
-      .tour-dot { width: 7px; height: 7px; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: var(--hair); transition: width .2s ease, background .2s ease; }
-      .tour-dot[aria-current="true"] { width: 22px; background: var(--accent); }
-      @media (max-width: 360px) { .tour-slide { padding: 14px; min-height: 278px; } .tour-copy b { font-size: 16px; } .stage .card { width: 54%; padding: 9px; } }
-      @media (prefers-reduced-motion: reduce) { .tour-track { transition: none; } .tour-word { animation: none; } }
     </style>
   </head>
-  <body>
+  <body class="loading">
+    <div class="top">
+      <div class="brand"><img src="icons/icon-48.png" alt="" /><span data-i18n="appName">Subtitle Notes</span></div>
+      <button class="skip" id="skip" type="button" data-i18n="welSkip">Skip</button>
+    </div>
+
     <main>
-      <div class="mark"><i></i><span data-i18n="appName">Subtitle Notes</span></div>
-      <h1 data-i18n="tourTitle">Any word, the way it is meant here</h1>
-      <p class="lede" data-i18n="tourLede">Three seconds of it, then you can go.</p>
-
-      <section class="tour-deck" id="tour" aria-roledescription="carousel">
-        <div class="tour-window">
-          <div class="tour-track" id="tourTrack">
-            <article class="tour-slide is-active">
-              <div class="stage play" id="stage">
-                <div class="caption" id="caption"></div>
-                <div class="key">Ctrl</div>
-                <svg class="cursor" viewBox="0 0 12 18" aria-hidden="true"><path d="M1 1l9.5 9.5H6.2l2.4 5.2-2 .9-2.4-5.3L1 14.6z" fill="#fff" stroke="#111" stroke-width="1"/></svg>
-                <div class="card"><b data-i18n="tourLine">Nobody wants a criminal record.</b><u data-i18n="tourMeaning">a record - a criminal record</u><em data-i18n="tourSaved">Saved to your library</em></div>
+      <div class="stage-box" id="stageBox" aria-hidden="true">
+        <div class="stage" id="stage">
+          <!-- One browser window for the first two pages: the film in one tab,
+               an ordinary page in the next. -->
+          <div class="layer" id="browser">
+            <div class="win">
+              <div class="tabs">
+                <div class="tab"><i id="tabIcon"></i><span id="tabTitle">S1 · E2</span></div>
+                <div class="tab-plus">+</div>
+                <div class="controls"><b></b><b></b><b></b></div>
               </div>
-              <div class="tour-copy"><b>Hold Ctrl for a careful reading, Alt for a quick one</b><span>Ctrl reads the selected subtitle in its scene. Alt gives a fast dictionary translation. Without either key the player is untouched: the line still drags, a click still pauses.</span></div>
-            </article>
-            <article class="tour-slide">
-              <div class="tour-answers"><div class="tour-answer muted" data-i18n="tourSubtitle">No one wants a record.</div><div class="tour-answer" data-i18n="tourLine">Nobody wants a criminal record.</div></div>
-              <div class="tour-copy"><b>Anywhere else, just highlight</b><span>A page, a PDF or a comment: use Ctrl for context, Alt for speed, then save only the words you want in your library.</span></div>
-            </article>
-            <article class="tour-slide">
-              <div class="tour-devices"><div class="tour-device"><i>⌕</i>Browser</div><div class="tour-device"><i>▣</i>Phone</div><div class="tour-device"><i>▤</i>Computer</div><div class="tour-library" data-i18n="tourSaved">Saved to your library</div></div>
-              <div class="tour-copy"><b data-i18n="tourStep3">Everything lands in one library</b><span data-i18n="tourStep3Body">The same Google account on the phone, in the browser and on the computer.</span></div>
-            </article>
-            <article class="tour-slide">
-              <div class="tour-repeat"><div class="tour-word" data-i18n="tourPick">a record</div><div class="tour-days"><i></i><span>1</span><i></i><span>3</span><i></i><span>7</span><i></i><span>16</span></div></div>
-              <div class="tour-copy"><b data-i18n="tourDesktop">Also for the computer</b><span data-i18n="tourStep3Body">The same Google account on the phone, in the browser and on the computer.</span></div>
-            </article>
+              <div class="bar">
+                <div class="nav">
+                  <svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg>
+                  <svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg>
+                  <svg viewBox="0 0 14 14"><path d="M12 7a5 5 0 1 1-1.5-3.6M12 1.5V4H9.5"/></svg>
+                </div>
+                <div class="omni"><svg viewBox="0 0 10 10"><path d="M2.5 4.5V3.4a2.5 2.5 0 0 1 5 0v1.1h.6v4.8H1.9V4.5zm1.3 0h2.4V3.4a1.2 1.2 0 0 0-2.4 0z"/></svg><span id="url">youtube.com/watch?v=Sn4t1Q</span></div>
+                <div class="ext"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="6.6" y="9.2" width="10.8" height="2.2" rx="1" fill="currentColor"/><rect x="6.6" y="13.1" width="5.4" height="2.2" rx="1" fill="currentColor"/></svg></div>
+              </div>
+              <div class="content">
+                <div class="video" id="video">
+                  <canvas id="scene" width="960" height="476"></canvas>
+                  <div class="progress"><i id="progress"></i></div>
+                  <div class="flash" id="flash"><svg id="flashIcon" viewBox="0 0 20 20"></svg></div>
+                  <div class="cap" id="cap"></div>
+                  <div class="shade" id="shade"></div>
+                </div>
+                <div class="page" id="page">
+                  <div class="site"><b>THE&nbsp;READER</b><i></i><i></i><i></i></div>
+                  <div class="article">
+                    <div class="bars h"><i style="width:72%"></i></div>
+                    <div class="sentence-row" style="margin-top:14px"><div class="sentence" id="sentence"></div><i></i></div>
+                    <div class="bars"><i style="width:96%"></i><i style="width:90%"></i><i style="width:94%"></i><i style="width:62%"></i></div>
+                  </div>
+                </div>
+                <div class="mark" id="pick"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3.4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.6" y="9.2" width="10.8" height="1.9" rx=".95" fill="currentColor"/><rect x="6.6" y="13.1" width="5.4" height="1.9" rx=".95" fill="currentColor"/></svg></div>
+                <div class="card" id="card">
+                  <div class="wait"><span></span><span></span></div>
+                  <div class="answer">
+                    <div class="term-row">
+                      <div class="term" id="cardMeaning"></div>
+                      <div class="say" id="say"><svg viewBox="0 0 20 20" fill="none"><path d="M4 8v4h3l4 3V5L7 8H4z" fill="currentColor"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="wave2" d="M15.9 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+                    </div>
+                    <div class="row"><b id="saveBtn"><span class="s1" id="saveLabel"></span><span class="s2" id="savedLabel"></span></b><b class="ghost" id="closeBtn"></b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="tour-controls"><button class="tour-arrow" type="button" data-tour-prev aria-label="Previous slide">‹</button><div class="tour-dots"><button class="tour-dot" type="button" aria-label="Slide 1" aria-current="true"></button><button class="tour-dot" type="button" aria-label="Slide 2"></button><button class="tour-dot" type="button" aria-label="Slide 3"></button><button class="tour-dot" type="button" aria-label="Slide 4"></button></div><button class="tour-arrow" type="button" data-tour-next aria-label="Next slide">›</button></div>
-      </section>
 
-      <div class="actions">
-        <button id="connect" data-i18n="tourConnect">Connect the account</button>
-        <button class="quiet" id="desktop" data-i18n="tourDesktop">Also for the computer</button>
-        <button class="quiet" id="phone" data-i18n="tourPhone">And on the phone</button>
-        <button class="quiet" id="later" data-i18n="tourLater">Later</button>
+          <!-- Where the word goes. -->
+          <div class="layer library" id="library">
+            <div class="lib-card" id="libCard">
+              <div class="lib-line"><span id="libLine"></span><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></div>
+              <div class="lib-meaning" id="libMeaning"></div>
+              <div class="lib-source"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>YouTube</div>
+            </div>
+            <div class="track"><i id="trackFill"></i></div>
+            <div id="days"></div>
+            <div class="walker" id="walker"></div>
+            <div class="days-cap" data-i18n="welDays">days between repeats</div>
+          </div>
+
+          <div class="cursor" id="cursor">
+            <svg class="arrow" width="14" height="21" viewBox="0 0 12 18"><path d="M1 1l9.5 9.5H6.2l2.4 5.2-2 .9-2.4-5.3L1 14.6z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></svg>
+            <svg class="beam" width="9" height="20" viewBox="0 0 9 20"><path d="M1 1.5c2 0 3.5.6 3.5 2v13c0 1.4-1.5 2-3.5 2M8 1.5c-2 0-3.5.6-3.5 2v13c0 1.4 1.5 2 3.5 2" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M1 1.5c2 0 3.5.6 3.5 2v13c0 1.4-1.5 2-3.5 2M8 1.5c-2 0-3.5.6-3.5 2v13c0 1.4 1.5 2 3.5 2" fill="none" stroke="#111" stroke-width="1.2"/></svg>
+          </div>
+          <div class="click" id="click"></div>
+          <div class="key" id="key">Ctrl</div>
+        </div>
+      </div>
+
+      <div class="words" id="words">
+        <article>
+          <h1 data-i18n="welVideoTitle">Hold Ctrl over a subtitle</h1>
+          <p data-i18n="welVideoBody"></p>
+          <div class="note"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2.5"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14.5h8"/></svg><span data-i18n="welVideoNote"></span></div>
+        </article>
+        <article>
+          <h1 data-i18n="welPageTitle">On any page, just highlight</h1>
+          <p data-i18n="welPageBody"></p>
+          <div class="note"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M15 4v5"/></svg><span data-i18n="welPageNote"></span></div>
+        </article>
+        <article>
+          <h1 data-i18n="welRepeatTitle">Words come back until they stay</h1>
+          <p data-i18n="welRepeatBody"></p>
+        </article>
       </div>
     </main>
+
+    <div class="foot">
+      <div class="dots" id="dots"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+      <button class="push" id="next" type="button"><span id="nextLabel"></span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+
+    <script src="compat.js"></script>
     <script src="settings.js"></script>
     <script src="welcome.js"></script>
   </body>

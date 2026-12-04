@@ -56,7 +56,7 @@ class ProOffers extends StatelessWidget {
           for (final line in const [
             'No daily limit on careful translations',
             'Any number of devices at once',
-            'The same Pro in the browser and on the computer',
+            'The same Director’s Cut in the browser and on the computer',
           ]) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,8 +106,8 @@ class ProOffers extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.lg),
           PushButton(
-            label: context.t('Get Pro'),
-            icon: Icons.workspace_premium_rounded,
+            label: context.t('Get Director’s Cut'),
+            icon: Icons.movie_filter_rounded,
             tone: PushTone.amber,
             loading: buying,
             onPressed: buying ? null : onBuy,

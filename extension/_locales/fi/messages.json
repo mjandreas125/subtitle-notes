@@ -174,10 +174,10 @@
     "message": "Kun valitset sanan tekstityksestä."
   },
   "optSpeak": {
-    "message": "Lue sana ääneen"
+    "message": "Lue heti ääneen"
   },
   "optSpeakHelp": {
-    "message": "Ääntää englanninkielisen sanan, kun kortti avautuu."
+    "message": "Sanoo valitut sanat heti, kun kortti avautuu."
   },
   "optBlocked": {
     "message": "Älä toimi näillä sivustoilla"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Asetukset"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Näin se toimii"
-  },
-  "tourMeaning": {
-    "message": "a record - rikosrekisteri"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Kukaan ei halua rikosrekisteriä.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Tallennettu kirjastoon"
-  },
-  "tourStep1": {
-    "message": "Pidä Ctrl pohjassa ja vedä tekstityksen yli"
-  },
-  "tourStep1Body": {
-    "message": "Ilman näppäintä soitin pysyy ennallaan: riviä voi raahata, napsautus pysäyttää."
-  },
-  "tourStep2": {
-    "message": "Muualla riittää maalaaminen"
-  },
-  "tourStep2Body": {
-    "message": "Sivu, PDF, kommentti. Ctrl+Alt tallentaa heti."
-  },
-  "tourStep3": {
-    "message": "Kaikki päätyy samaan kirjastoon"
-  },
-  "tourStep3Body": {
-    "message": "Sama Google-tili puhelimessa, selaimessa ja tietokoneella."
-  },
-  "tourConnect": {
-    "message": "Yhdistä tili"
-  },
-  "tourLater": {
-    "message": "Myöhemmin"
-  },
   "optDesktopTitle": {
     "message": "Tietokoneella"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Lataa Androidille",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Myös tietokoneelle"
-  },
-  "tourPhone": {
-    "message": "Ja puhelimeen",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Lyhyt kortti"
@@ -381,22 +326,22 @@
     "message": "Maalaa mitä tahansa, niin viereen ilmestyy pieni merkki. Napsauta sitä, niin rivi luetaan - näppäimiä ei tarvitse pitää pohjassa."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Ilmainen"
   },
   "optPlanGet": {
-    "message": "Katso Pro"
+    "message": "Katso Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Kymmenen luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennosta."
+    "message": "Kymmenen luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennosta. Director’s Cut lausuu myös jokaisen sanan Microsoftin luonnollisella äänellä missä tahansa selaimessa."
   },
   "optPlanHelpLegacy": {
     "message": "Kaksikymmentäviisi luentaa päivässä on ilmaista. Sanat tallentuvat senkin jälkeen - merkitys tulee silloin sanakirjasta eikä koko rivin luennasta."
   },
   "optPlanOnHelp": {
-    "message": "Ei päivärajaa. Jokainen sana luetaan huolellisesti, montako niitä päivässä tallennatkin."
+    "message": "Ei päivärajaa. Jokainen sana luetaan huolellisesti, montako niitä päivässä tallennatkin. Director’s Cut lausuu myös jokaisen sanan Microsoftin luonnollisella äänellä missä tahansa selaimessa."
   },
   "optKeyHelp": {
     "message": "Oma avain poistaa katon. Se salataan palvelimella heti sen saapuessa eikä sitä näytetä enää koskaan - ei täällä eikä muualla."
@@ -413,15 +358,48 @@
   "optWorking": {
     "message": "Hetki…"
   },
-  "optTranslationTitle": { "message": "Nopea ja tarkka käännös" },
-  "optTranslationHelp": { "message": "Pidä Alt pohjassa valitessasi nopeaa käännöstä varten. Ctrl aloittaa aina tarkan, kontekstia hyödyntävän käännöksen." },
-  "optSelectionTitle": { "message": "Tekstin valitsemisen jälkeen" },
-  "optSelectionHelp": { "message": "Valitse, mitä tavallinen hiirivalinta tekee. Ctrl on aina tarkka ja Alt aina nopea." },
-  "optSelectionButton": { "message": "Näytä painike" }, "optSelectionQuick": { "message": "Nopea" }, "optSelectionCareful": { "message": "Tarkka" },
-  "optSelectionAutoSave": { "message": "Tallenna tavalliset valinnat automaattisesti" },
-  "optSelectionAutoSaveHelp": { "message": "Kun tämä on käytössä, valittu teksti tallennetaan myös kirjastoosi." },
-  "optSelectionSideTitle": { "message": "Valinnan vieressä" }, "optSelectionSideHelp": { "message": "Valitse, näkyykö kortti korostetun tekstin ylä- vai alapuolella. Automaattinen välttää näytön reunan." },
-  "optSelectionSideAuto": { "message": "Automaattinen" }, "optSelectionSideAbove": { "message": "Yläpuolella" }, "optSelectionSideBelow": { "message": "Alapuolella" },
+  "optTranslationTitle": {
+    "message": "Nopea ja tarkka käännös"
+  },
+  "optTranslationHelp": {
+    "message": "Pidä Alt pohjassa valitessasi nopeaa käännöstä varten. Ctrl aloittaa aina tarkan, kontekstia hyödyntävän käännöksen."
+  },
+  "optSelectionTitle": {
+    "message": "Tekstin valitsemisen jälkeen"
+  },
+  "optSelectionHelp": {
+    "message": "Valitse, mitä tavallinen hiirivalinta tekee. Ctrl on aina tarkka ja Alt aina nopea."
+  },
+  "optSelectionButton": {
+    "message": "Näytä painike"
+  },
+  "optSelectionQuick": {
+    "message": "Nopea"
+  },
+  "optSelectionCareful": {
+    "message": "Tarkka"
+  },
+  "optSelectionAutoSave": {
+    "message": "Tallenna tavalliset valinnat automaattisesti"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Kun tämä on käytössä, valittu teksti tallennetaan myös kirjastoosi."
+  },
+  "optSelectionSideTitle": {
+    "message": "Valinnan vieressä"
+  },
+  "optSelectionSideHelp": {
+    "message": "Valitse, näkyykö kortti korostetun tekstin ylä- vai alapuolella. Automaattinen välttää näytön reunan."
+  },
+  "optSelectionSideAuto": {
+    "message": "Automaattinen"
+  },
+  "optSelectionSideAbove": {
+    "message": "Yläpuolella"
+  },
+  "optSelectionSideBelow": {
+    "message": "Alapuolella"
+  },
   "optLinkTitle": {
     "message": "Yhdistä puhelin"
   },
@@ -450,11 +428,155 @@
     "message": "Vahvista"
   },
   "optDevicesNote": {
-    "message": "Ilmainen tili voi olla kirjautuneena kahdella laitteella kerrallaan, Pro rajattomalla määrällä."
+    "message": "Ilmainen tili voi olla kirjautuneena kahdella laitteella kerrallaan, Director’s Cut rajattomalla määrällä."
   },
   "optDeviceLimitAsk": {
     "message": "Tili on jo kirjautuneena kahdella laitteella, mikä on ilmaisen tilin enimmäismäärä. Poistetaanko pisimpään käyttämätön laite ja yhdistetään tämä?"
   },
-  "optButtonModeTitle": { "message": "Kun painat valinnan vieressä olevaa painiketta" },
-  "optButtonModeHelp": { "message": "Tarkka odottaa asiayhteyteen perustuvaa käännöstä; Nopea näyttää pikavastauksen. Automaattinen tallennus käyttää silti Smart-lukua." }
+  "optButtonModeTitle": {
+    "message": "Kun painat valinnan vieressä olevaa painiketta"
+  },
+  "optButtonModeHelp": {
+    "message": "Tarkka odottaa asiayhteyteen perustuvaa käännöstä; Nopea näyttää pikavastauksen. Automaattinen tallennus käyttää silti Smart-lukua."
+  },
+  "quickTranslation": {
+    "message": "Käännös"
+  },
+  "quickListen": {
+    "message": "Kuuntele-painike"
+  },
+  "quickSpeak": {
+    "message": "Lue heti ääneen"
+  },
+  "quickAutoSave": {
+    "message": "Tallenna heti"
+  },
+  "quickSite": {
+    "message": "Tällä sivustolla"
+  },
+  "popupTune": {
+    "message": "Muokkaa valikkoa"
+  },
+  "listenAgain": {
+    "message": "Paina uudelleen kuullaksesi hitaammin"
+  },
+  "listenNoVoice": {
+    "message": "Tässä selaimessa ei ole ääntä tälle kielelle"
+  },
+  "optMenuTitle": {
+    "message": "Työkalupalkin valikko"
+  },
+  "optMenuHelp": {
+    "message": "Valitse, mitkä asetukset näkyvät, kun napsautat Subtitle Notesin kuvaketta, ja vedä ne haluamaasi järjestykseen."
+  },
+  "optMenuUp": {
+    "message": "Siirrä ylös"
+  },
+  "optMenuDown": {
+    "message": "Siirrä alas"
+  },
+  "optVoiceTitle": {
+    "message": "Ääntäminen"
+  },
+  "optListen": {
+    "message": "Kuuntele-painike"
+  },
+  "optListenHelp": {
+    "message": "Kortin pieni kaiutin sanoo valitut sanat niiden omalla kielellä. Paina uudelleen kuullaksesi hitaammin."
+  },
+  "optVoice": {
+    "message": "Ääni"
+  },
+  "optVoiceHelp": {
+    "message": "Jokaisen kielen paras ääni valitaan automaattisesti: ensin luonnolliset äänet, sitten Googlen. Täällä voit valita toisen mille tahansa kielelle."
+  },
+  "optVoiceAuto": {
+    "message": "Automaattinen: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Kääntäjä (verkossa)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "Eläväisimmät äänet, Microsoftin luonnolliset, tulevat Edge-selaimen mukana lähes kaikille kielille, ja Subtitle Notes toimii myös siellä."
+  },
+  "optVoiceLanguage": {
+    "message": "Kieli"
+  },
+  "welSkip": {
+    "message": "Ohita"
+  },
+  "welNext": {
+    "message": "Seuraava"
+  },
+  "welBegin": {
+    "message": "Aloita"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Pidä Ctrl pohjassa tekstityksen kohdalla"
+  },
+  "welVideoBody": {
+    "message": "Kun video pyörii, pidä Ctrl pohjassa ja vedä hiirellä tekstityksen sanojen yli. Kuva pysähtyy siihen ruutuun, ja aivan sanojen yläpuolelle ilmestyy, mitä ne tarkoittavat tässä kohtauksessa, valmiina tallennettavaksi. Napsautus videoon, niin se jatkuu."
+  },
+  "welVideoNote": {
+    "message": "Ilman Ctrl-näppäintä soitin toimii tavalliseen tapaan. Alt Ctrl-näppäimen sijaan antaa nopean vastauksen sanakirjasta."
+  },
+  "welPageTitle": {
+    "message": "Millä tahansa sivulla riittää valita"
+  },
+  "welPageBody": {
+    "message": "Valitse sanoja artikkelista, kommentista tai PDF:stä ja napsauta niiden lopussa olevaa pientä vihreää merkkiä. Kaiutin sanoo ne niiden omalla kielellä."
+  },
+  "welPageNote": {
+    "message": "Subtitle Notesin kuvake työkalupalkissa pitää useimmin vaihtamasi asetukset yhden napsautuksen päässä."
+  },
+  "welRepeatTitle": {
+    "message": "Sanat palaavat, kunnes ne jäävät mieleen"
+  },
+  "welRepeatBody": {
+    "message": "Ensin päivän päästä, sitten kolmen, sitten viikon. Se mikä unohtuu, näytetään useammin."
+  },
+  "welDays": {
+    "message": "päivää toistojen välillä"
+  },
+  "welMeaning": {
+    "message": "kukaan ei halua rikosrekisteriä"
+  },
+  "optHowItWorks": {
+    "message": "Näin se toimii"
+  },
+  "optCarefulKey": {
+    "message": "Tarkan käännöksen näppäin"
+  },
+  "optDevicesTitle": {
+    "message": "Muut laitteet"
+  },
+  "optNavLabel": {
+    "message": "Asetusten osiot"
+  },
+  "optVoicePremium": {
+    "message": "Microsoftin luonnollinen ääni (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Director’s Cutilla jokaisella kielellä on Microsoftin luonnollinen ääni missä tahansa selaimessa – myös kielillä, joille tässä selaimessa ei ole ääntä."
+  },
+  "voiceDayFull": {
+    "message": "Luonnolliset äänet lepäävät huomiseen – nyt kuuluu tavallinen ääni."
+  },
+  "voiceUnavailable": {
+    "message": "Luonnollinen ääni ei ole nyt käytettävissä – kuuluu tavallinen ääni."
+  },
+  "voiceNoNatural": {
+    "message": "Tälle kielelle ei ole luonnollista ääntä – kuuluu tavallinen ääni."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut on päättynyt – kuuluu tavallinen ääni."
+  }
 }

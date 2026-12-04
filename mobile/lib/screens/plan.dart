@@ -223,7 +223,7 @@ class _PlanDialogState extends State<_PlanDialog> {
       backgroundColor: c.surface,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.panelR),
       title: Text(
-        'Subtitle Notes Pro',
+        'Subtitle Notes Director’s Cut',
         style: font(size: 19, weight: 800, color: c.ink),
       ),
       content: SizedBox(
@@ -256,9 +256,9 @@ class _PlanDialogState extends State<_PlanDialog> {
                   Row(
                     children: [
                       Pill(
-                        label: pro ? 'Pro' : context.t('Free'),
+                        label: pro ? 'Director’s Cut' : context.t('Free'),
                         icon: pro
-                            ? Icons.workspace_premium_rounded
+                            ? Icons.movie_filter_rounded
                             : Icons.eco_outlined,
                         color: pro ? c.onAmber : c.ink2,
                         background: pro ? c.amber : null,
@@ -296,9 +296,9 @@ class _PlanDialogState extends State<_PlanDialog> {
                   const SizedBox(height: AppSpace.sm),
                   Text(
                     pro
-                        ? context.t('Pro: any number of devices.')
+                        ? context.t('Director’s Cut: any number of devices.')
                         : context.t(
-                            'A free account can be signed in on two devices at once; Pro, on any number.',
+                            'A free account can be signed in on two devices at once; Director’s Cut, on any number.',
                           ),
                     style: font(
                       size: 14,

@@ -41,6 +41,15 @@ decoration, never on a heading.
 One family in several weights: `"Segoe UI", system-ui, sans-serif`. No pairing —
 the contrast axis is weight and size, not family.
 
+**Exception since 12.10.2026 — the extension's own pages** (`welcome.html`,
+`options.html`, `popup.html`) use the phone app's language instead, so the
+browser and the phone read as one product: Nunito (bundled in
+`extension/fonts`), app tokens (`--bg #f3f6f2`, `--surface #fff`, `--line
+#e1e7de`, `--lip #d2dacf`, `--green #2ba84a` / lip `#1e7f36`; dark `#101a1e`
+/ `#18262b` / `#35be58`), and a solid 3–4px "lip" under everything pressable
+instead of blurred shadows. Settings: section nav on the left (a strip on
+narrow screens), grouped panels, one segmented-control style everywhere.
+
 | Role | Size | Weight | Tracking |
 |---|---|---|---|
 | Shot headline | 40px | 700 | -0.022em |

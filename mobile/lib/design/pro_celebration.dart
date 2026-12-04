@@ -134,7 +134,7 @@ class _ProCelebrationState extends State<ProCelebration>
                             child: Column(
                               children: [
                                 Text(
-                                  _keepLastWordsTogether(context.t('Welcome to Pro')),
+                                  _keepLastWordsTogether(context.t('Welcome to Director’s Cut')),
                                   textAlign: TextAlign.center,
                                   style: font(
                                     size: 30,
@@ -159,7 +159,7 @@ class _ProCelebrationState extends State<ProCelebration>
                                 const SizedBox(height: 8),
                                 Text(
                                   context.t(
-                                    'Pro is on for this whole account: the phone, the browser and the computer.',
+                                    'Director’s Cut is on for this whole account: the phone, the browser and the computer.',
                                   ),
                                   textAlign: TextAlign.center,
                                   style: font(
@@ -250,10 +250,14 @@ class _Medallion extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.workspace_premium_rounded, size: 50, color: c.onAmber),
+          // The plan is named after a film's full cut, so the medal is a
+          // reel of film; the name takes two lines to fit the circle.
+          Icon(Icons.movie_filter_rounded, size: 42, color: c.onAmber),
+          const SizedBox(height: 4),
           Text(
-            'Pro',
-            style: font(size: 22, weight: 900, color: c.onAmber, height: 1),
+            'Director’s\nCut',
+            textAlign: TextAlign.center,
+            style: font(size: 16, weight: 900, color: c.onAmber, height: 1.05),
           ),
         ],
       ),

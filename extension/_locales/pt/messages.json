@@ -6,10 +6,10 @@
     "message": "Traduz a palavra selecionada tendo em conta a frase inteira. Funciona em legendas, em qualquer página e em PDF."
   },
   "menuSave": {
-    "message": "Salvar “%s” no Subtitle Notes"
+    "message": "Guardar “%s” no Subtitle Notes"
   },
   "chipAsk": {
-    "message": "O que isso significa?"
+    "message": "O que significa isto?"
   },
   "pendingLater": {
     "message": "Sem resposta agora - a tradução aparecerá na aplicação.",
@@ -22,7 +22,7 @@
     "message": "Tradução errada"
   },
   "rerunning": {
-    "message": "Lendo de novo…"
+    "message": "A ler de novo…"
   },
   "seenBefore": {
     "message": "visto $COUNT$ vezes",
@@ -33,25 +33,25 @@
     }
   },
   "connectTitle": {
-    "message": "Conecte seu telefone"
+    "message": "Ligue o seu telemóvel"
   },
   "connectBody": {
     "message": "Este navegador ainda não está ligado à sua biblioteca."
   },
   "connectAction": {
-    "message": "Conectar"
+    "message": "Ligar"
   },
   "close": {
     "message": "Fechar"
   },
   "save": {
-    "message": "Salvar"
+    "message": "Guardar"
   },
   "saving": {
-    "message": "Salvando…"
+    "message": "A guardar…"
   },
   "saved": {
-    "message": "Salvo ✓"
+    "message": "Guardado ✓"
   },
   "savedAlready": {
     "message": "Já estava lá ✓"
@@ -60,16 +60,16 @@
     "message": "Já está na sua biblioteca"
   },
   "notSaved": {
-    "message": "Não salvo"
+    "message": "Não guardado"
   },
   "failed": {
-    "message": "Não deu certo"
+    "message": "Não resultou"
   },
   "undo": {
     "message": "Desfazer"
   },
   "undoing": {
-    "message": "Removendo…"
+    "message": "A remover…"
   },
   "undone": {
     "message": "Removido"
@@ -81,7 +81,7 @@
     "message": "Este navegador não está ligado à sua biblioteca."
   },
   "popupConnectGoogle": {
-    "message": "Continuar com Google",
+    "message": "Continuar com o Google",
     "description": "Popup button that signs in with Google"
   },
   "popupConnectCode": {
@@ -99,16 +99,16 @@
     "message": "Subtitle Notes no navegador"
   },
   "optSub": {
-    "message": "Destaque palavras em qualquer site, em PDFs e nas legendas - elas chegam ao mesmo aplicativo no seu telefone."
+    "message": "Destaque palavras em qualquer site, em PDF e nas legendas - chegam à mesma aplicação no seu telemóvel."
   },
   "optConnected": {
-    "message": "Conectado"
+    "message": "Ligado"
   },
   "optForget": {
-    "message": "Desconectar este navegador"
+    "message": "Desligar este navegador"
   },
   "optWaiting": {
-    "message": "Aguardando confirmação…"
+    "message": "À espera de confirmação…"
   },
   "optPaired": {
     "message": "Pronto. Destaque texto em qualquer página."
@@ -120,16 +120,16 @@
     "message": "Cancelar"
   },
   "optHotkeyTitle": {
-    "message": "Salvar sem botão"
+    "message": "Guardar sem botão"
   },
   "optHotkeyHelp": {
-    "message": "Segure esta combinação enquanto destaca e a palavra vai direto para a biblioteca. Ou destaque normalmente e pressione depois."
+    "message": "Mantenha esta combinação premida enquanto destaca e a palavra vai diretamente para a biblioteca. Ou destaque normalmente e prima-a depois."
   },
   "optHotkeyPress": {
-    "message": "Pressione uma combinação…"
+    "message": "Prima uma combinação…"
   },
   "optReset": {
-    "message": "Redefinir"
+    "message": "Repor"
   },
   "optWhereTitle": {
     "message": "Onde a janela aparece"
@@ -150,13 +150,13 @@
     "message": "Canto inferior esquerdo"
   },
   "optDragHint": {
-    "message": "Uma janela fixada num canto pode ser arrastada com o mouse - ela lembra o lugar."
+    "message": "Uma janela fixada num canto pode ser arrastada com o rato - e lembra-se do sítio."
   },
   "optHideAfter": {
     "message": "Ocultar após"
   },
   "optHideAfterHelp": {
-    "message": "Segundos que a janela permanece após um salvamento instantâneo."
+    "message": "Segundos que a janela fica visível depois de guardar de imediato."
   },
   "optVideoTitle": {
     "message": "Vídeo e sites"
@@ -165,19 +165,19 @@
     "message": "Legendas clicáveis"
   },
   "optSubtitlesHelp": {
-    "message": "No YouTube e na Netflix substitui as legendas por uma cópia onde dá para clicar numa palavra ou arrastar sobre uma expressão."
+    "message": "No YouTube e na Netflix, substitui as legendas por uma cópia onde pode clicar numa palavra ou arrastar sobre uma expressão."
   },
   "optPause": {
     "message": "Pausar o vídeo"
   },
   "optPauseHelp": {
-    "message": "Quando você escolhe uma palavra de uma legenda."
+    "message": "Quando escolhe uma palavra de uma legenda."
   },
   "optSpeak": {
-    "message": "Ler a palavra em voz alta"
+    "message": "Ler em voz alta de imediato"
   },
   "optSpeakHelp": {
-    "message": "Pronuncia a palavra em inglês quando o cartão abre."
+    "message": "Diz as palavras selecionadas assim que o cartão abre."
   },
   "optBlocked": {
     "message": "Não ativar nestes sites"
@@ -192,7 +192,7 @@
     "message": "Um endereço por linha, por exemplo rezka.ag. Vazio significa em todo o lado. O resto funciona em todo o lado de qualquer forma."
   },
   "optSavedToast": {
-    "message": "Salvo"
+    "message": "Guardado"
   },
   "optAccountTitle": {
     "message": "Conta"
@@ -201,28 +201,28 @@
     "message": "Continuar com o Google"
   },
   "optGoogleHelp": {
-    "message": "Entre com a mesma conta do Google do celular - tudo o que você salvar aqui vai para a mesma biblioteca."
+    "message": "Inicie sessão com a mesma conta Google do telemóvel - tudo o que guardar aqui vai para a mesma biblioteca."
   },
   "optOtherWay": {
-    "message": "Conectar pelo celular"
+    "message": "Ligar a partir do telemóvel"
   },
   "optScanHelp": {
-    "message": "Aponte a câmera do celular para este quadrado ou digite o código no app: Configurações → Dispositivos conectados."
+    "message": "Aponte a câmara do telemóvel para este quadrado ou escreva o código na aplicação: Definições → Dispositivos ligados."
   },
   "optLangTitle": {
     "message": "Idioma dos cartões"
   },
   "optLangHelp": {
-    "message": "Os novos cartões serão explicados neste idioma. Os já salvos continuam como estão."
+    "message": "Os novos cartões serão explicados neste idioma. Os já guardados ficam como estão."
   },
   "optPrivacy": {
     "message": "Política de privacidade"
   },
   "optSubKeyTitle": {
-    "message": "Pegar palavras das legendas"
+    "message": "Escolher palavras nas legendas"
   },
   "optSubKeyHelp": {
-    "message": "Enquanto a tecla estiver pressionada, a linha vira texto selecionável. Ao soltar, o player recupera o mouse: arrastar a legenda, clicar para pausar e o tamanho da legenda continuam funcionando."
+    "message": "Enquanto a tecla estiver premida, a linha torna-se texto selecionável. Ao soltar, o leitor recupera o rato: arrastar a legenda, clicar para pausar e o tamanho da legenda continuam a funcionar."
   },
   "optSubKeyNone": {
     "message": "Sem tecla"
@@ -242,10 +242,10 @@
     "message": "Agora: sem tecla - a linha está sempre selecionável"
   },
   "optLangLocked": {
-    "message": "Conecte uma conta primeiro - o idioma fica salvo nela."
+    "message": "Ligue primeiro uma conta - o idioma fica guardado nela."
   },
   "mine": {
-    "message": "Minha versão"
+    "message": "A minha versão"
   },
   "minePlaceholder": {
     "message": "O que significa aqui"
@@ -258,54 +258,6 @@
   },
   "popupSettings": {
     "message": "Definições"
-  },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Como funciona"
-  },
-  "tourMeaning": {
-    "message": "a record - registo criminal"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Ninguém quer registo criminal.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Guardado na sua biblioteca"
-  },
-  "tourStep1": {
-    "message": "Mantenha Ctrl e arraste sobre a legenda"
-  },
-  "tourStep1Body": {
-    "message": "Sem a tecla o leitor fica igual: a linha arrasta-se, um clique põe em pausa."
-  },
-  "tourStep2": {
-    "message": "Em todo o resto, basta selecionar"
-  },
-  "tourStep2Body": {
-    "message": "Uma página, um PDF, um comentário. Com Ctrl+Alt guarda sem perguntar."
-  },
-  "tourStep3": {
-    "message": "Tudo vai para a mesma biblioteca"
-  },
-  "tourStep3Body": {
-    "message": "A mesma conta Google no telemóvel, no browser e no computador."
-  },
-  "tourConnect": {
-    "message": "Ligar a conta"
-  },
-  "tourLater": {
-    "message": "Mais tarde"
   },
   "optDesktopTitle": {
     "message": "No computador"
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Transferir para Android",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Também para o computador"
-  },
-  "tourPhone": {
-    "message": "E no telemóvel",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Cartão curto"
@@ -378,25 +323,25 @@
     "message": "Um botão junto à seleção"
   },
   "optPickHelp": {
-    "message": "Seleciona qualquer coisa e aparece uma pequena marca ao lado. Clica nela e a frase é lida, sem manter teclas premidas."
+    "message": "Selecione qualquer coisa e aparece uma pequena marca ao lado. Clique nela e a frase é lida, sem manter teclas premidas."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Grátis"
   },
   "optPlanGet": {
-    "message": "Ver Pro"
+    "message": "Ver Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Dez leituras por dia são gratuitas. As palavras continuam a guardar-se depois disso - o sentido vem então do dicionário e não de uma leitura da linha inteira."
+    "message": "Dez leituras por dia são gratuitas. As palavras continuam a guardar-se depois disso - o sentido vem então do dicionário e não de uma leitura da linha inteira. O Director’s Cut também diz cada palavra com a voz natural da Microsoft, em qualquer navegador."
   },
   "optPlanOnHelp": {
-    "message": "Sem limite diário. Cada palavra recebe a leitura atenta, por muitas que guarde num dia."
+    "message": "Sem limite diário. Cada palavra recebe a leitura atenta, por muitas que guarde num dia. O Director’s Cut também diz cada palavra com a voz natural da Microsoft, em qualquer navegador."
   },
   "optKeyHelp": {
-    "message": "Uma chave sua levanta o tecto. É cifrada no servidor mal chega e nunca mais é mostrada - nem aqui nem em qualquer outro lado."
+    "message": "Uma chave sua levanta o teto. É cifrada no servidor mal chega e nunca mais é mostrada - nem aqui nem em qualquer outro lado."
   },
   "optKeySave": {
     "message": "Guardar a chave"
@@ -410,46 +355,225 @@
   "optWorking": {
     "message": "Um momento…"
   },
-  "optTranslationTitle": { "message": "Tradução rápida e cuidadosa" },
-  "optTranslationHelp": { "message": "Mantenha Alt premido ao selecionar para uma tradução rápida. Ctrl inicia sempre uma tradução cuidadosa com contexto." },
-  "optSelectionTitle": { "message": "Depois de selecionar texto" }, "optSelectionHelp": { "message": "Escolha o que faz uma seleção normal com o rato. Ctrl é sempre cuidadoso; Alt é sempre rápido." },
-  "optSelectionButton": { "message": "Mostrar botão" }, "optSelectionQuick": { "message": "Rápida" }, "optSelectionCareful": { "message": "Cuidadosa" },
-  "optSelectionAutoSave": { "message": "Guardar seleções normais automaticamente" }, "optSelectionAutoSaveHelp": { "message": "Quando ativado, o texto selecionado também é guardado na sua biblioteca." },
-  "optSelectionSideTitle": { "message": "Junto à seleção" }, "optSelectionSideHelp": { "message": "Escolha se o cartão aparece acima ou abaixo do texto selecionado. Automático evita a margem do ecrã." },
-  "optSelectionSideAuto": { "message": "Automático" }, "optSelectionSideAbove": { "message": "Acima" }, "optSelectionSideBelow": { "message": "Abaixo" },
+  "optTranslationTitle": {
+    "message": "Tradução rápida e cuidadosa"
+  },
+  "optTranslationHelp": {
+    "message": "Mantenha Alt premido ao selecionar para uma tradução rápida. Ctrl inicia sempre uma tradução cuidadosa com contexto."
+  },
+  "optSelectionTitle": {
+    "message": "Depois de selecionar texto"
+  },
+  "optSelectionHelp": {
+    "message": "Escolha o que faz uma seleção normal com o rato. Ctrl é sempre cuidadoso; Alt é sempre rápido."
+  },
+  "optSelectionButton": {
+    "message": "Mostrar botão"
+  },
+  "optSelectionQuick": {
+    "message": "Rápida"
+  },
+  "optSelectionCareful": {
+    "message": "Cuidadosa"
+  },
+  "optSelectionAutoSave": {
+    "message": "Guardar seleções normais automaticamente"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Quando ativado, o texto selecionado também é guardado na sua biblioteca."
+  },
+  "optSelectionSideTitle": {
+    "message": "Junto à seleção"
+  },
+  "optSelectionSideHelp": {
+    "message": "Escolha se o cartão aparece acima ou abaixo do texto selecionado. Automático evita a margem do ecrã."
+  },
+  "optSelectionSideAuto": {
+    "message": "Automático"
+  },
+  "optSelectionSideAbove": {
+    "message": "Acima"
+  },
+  "optSelectionSideBelow": {
+    "message": "Abaixo"
+  },
   "optLinkTitle": {
-    "message": "Conectar um celular"
+    "message": "Ligar um telemóvel"
   },
   "optLinkHelp": {
-    "message": "No celular, toque em “Já fez login em outro lugar? Use um código” e digite aqui o código exibido."
+    "message": "No telemóvel, toque em “Já tem sessão iniciada noutro lado? Use um código” e escreva aqui o código que aparece."
   },
   "optLinkButton": {
-    "message": "Conectar"
+    "message": "Ligar"
   },
   "optLinkShort": {
-    "message": "Digite o código completo do celular."
+    "message": "Escreva o código completo do telemóvel."
   },
   "optLinkDone": {
-    "message": "Pronto. O celular entrou na sua conta."
+    "message": "Pronto. O telemóvel tem sessão iniciada na sua conta."
   },
   "optLinkExpired": {
-    "message": "Este código expirou ou já foi usado. Peça um novo no celular."
+    "message": "Este código expirou ou já foi usado. Peça um novo no telemóvel."
   },
   "optLinkFailed": {
-    "message": "Não foi possível conectar. Confira o código e tente de novo."
+    "message": "Não foi possível ligar. Verifique o código e tente novamente."
   },
   "optLangAsk": {
-    "message": "As novas fichas devem ser explicadas neste idioma? Escolha outro acima ou confirme este."
+    "message": "Os novos cartões devem ser explicados neste idioma? Escolha outro acima ou confirme este."
   },
   "optLangConfirm": {
     "message": "Confirmar"
   },
   "optDevicesNote": {
-    "message": "Uma conta gratuita pode ficar conectada em dois dispositivos ao mesmo tempo; o Pro, em quantos quiser."
+    "message": "Uma conta gratuita pode ter sessão iniciada em dois dispositivos ao mesmo tempo; o Director’s Cut, em quantos quiser."
   },
   "optDeviceLimitAsk": {
-    "message": "Esta conta já está conectada em dois dispositivos, o máximo de uma conta gratuita. Desconectar o que está há mais tempo sem uso e conectar este?"
+    "message": "Esta conta já tem sessão iniciada em dois dispositivos, o máximo de uma conta gratuita. Terminar a sessão no que não é usado há mais tempo e ligar este?"
   },
-  "optButtonModeTitle": { "message": "Ao premir o botão da seleção" },
-  "optButtonModeHelp": { "message": "Cuidadosa espera pela tradução com contexto; Rápida mostra uma resposta breve. Guardar automaticamente continua a usar uma leitura Smart." }
+  "optButtonModeTitle": {
+    "message": "Ao premir o botão da seleção"
+  },
+  "optButtonModeHelp": {
+    "message": "Cuidadosa espera pela tradução com contexto; Rápida mostra uma resposta breve. Guardar automaticamente continua a usar uma leitura Smart."
+  },
+  "quickTranslation": {
+    "message": "Tradução"
+  },
+  "quickListen": {
+    "message": "Botão Ouvir"
+  },
+  "quickSpeak": {
+    "message": "Ler em voz alta de imediato"
+  },
+  "quickAutoSave": {
+    "message": "Guardar de imediato"
+  },
+  "quickSite": {
+    "message": "Neste site"
+  },
+  "popupTune": {
+    "message": "Personalizar este menu"
+  },
+  "listenAgain": {
+    "message": "Prima outra vez para ouvir devagar"
+  },
+  "listenNoVoice": {
+    "message": "Este navegador não tem voz para esta língua"
+  },
+  "optMenuTitle": {
+    "message": "Menu da barra de ferramentas"
+  },
+  "optMenuHelp": {
+    "message": "Escolha as definições que aparecem ao clicar no ícone do Subtitle Notes e arraste-as para a ordem que quiser."
+  },
+  "optMenuUp": {
+    "message": "Subir"
+  },
+  "optMenuDown": {
+    "message": "Descer"
+  },
+  "optVoiceTitle": {
+    "message": "Pronúncia"
+  },
+  "optListen": {
+    "message": "Botão Ouvir"
+  },
+  "optListenHelp": {
+    "message": "Um pequeno altifalante no cartão diz as palavras selecionadas na própria língua delas. Prima outra vez para as ouvir mais devagar."
+  },
+  "optVoice": {
+    "message": "Voz"
+  },
+  "optVoiceHelp": {
+    "message": "A melhor voz de cada língua é escolhida automaticamente: primeiro as naturais, depois as da Google. Aqui pode escolher outra para qualquer língua."
+  },
+  "optVoiceAuto": {
+    "message": "Automática: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Tradutor (na Internet)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "As vozes mais naturais, as da Microsoft, vêm com o navegador Edge para quase todas as línguas, e o Subtitle Notes também funciona lá."
+  },
+  "optVoiceLanguage": {
+    "message": "Língua"
+  },
+  "welSkip": {
+    "message": "Ignorar"
+  },
+  "welNext": {
+    "message": "Seguinte"
+  },
+  "welBegin": {
+    "message": "Começar"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Mantenha Ctrl sobre uma legenda"
+  },
+  "welVideoBody": {
+    "message": "Enquanto um vídeo está a dar, mantenha Ctrl premido e arraste o rato sobre as palavras de uma legenda. A imagem para nesse fotograma e, logo acima, aparece o que as palavras querem dizer nesta cena, pronto a guardar. Um clique no vídeo e ele continua."
+  },
+  "welVideoNote": {
+    "message": "Sem Ctrl, o leitor fica intacto. Alt em vez de Ctrl dá uma resposta rápida do dicionário."
+  },
+  "welPageTitle": {
+    "message": "Em qualquer página, basta selecionar"
+  },
+  "welPageBody": {
+    "message": "Selecione palavras num artigo, num comentário ou num PDF e clique na pequena marca verde no fim. O altifalante di-las na própria língua."
+  },
+  "welPageNote": {
+    "message": "O ícone do Subtitle Notes na barra de ferramentas mantém à distância de um clique as definições que mais muda."
+  },
+  "welRepeatTitle": {
+    "message": "As palavras voltam até ficarem"
+  },
+  "welRepeatBody": {
+    "message": "Primeiro ao fim de um dia, depois de três, depois de uma semana. O que se esquece aparece mais vezes."
+  },
+  "welDays": {
+    "message": "dias entre revisões"
+  },
+  "welMeaning": {
+    "message": "ninguém quer registo criminal"
+  },
+  "optHowItWorks": {
+    "message": "Como funciona"
+  },
+  "optCarefulKey": {
+    "message": "Tecla da tradução cuidadosa"
+  },
+  "optDevicesTitle": {
+    "message": "Outros dispositivos"
+  },
+  "optNavLabel": {
+    "message": "Secções das definições"
+  },
+  "optVoicePremium": {
+    "message": "Voz natural da Microsoft (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Com o Director’s Cut, todas as línguas têm a voz natural da Microsoft em qualquer navegador – incluindo as línguas para as quais este navegador não tem voz."
+  },
+  "voiceDayFull": {
+    "message": "As vozes naturais descansam até amanhã – esta é a voz normal."
+  },
+  "voiceUnavailable": {
+    "message": "A voz natural não está disponível neste momento – esta é a voz normal."
+  },
+  "voiceNoNatural": {
+    "message": "Não há voz natural para esta língua – esta é a voz normal."
+  },
+  "voiceProEnded": {
+    "message": "O Director’s Cut terminou – esta é a voz normal."
+  }
 }

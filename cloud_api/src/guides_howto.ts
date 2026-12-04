@@ -38,7 +38,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Select the whole phrase when it is an idiom: "spill the beans" means something its words do not.</li>
 <li>Saved words come back for review on a schedule, and can be exported to Anki.</li>
-<li>Ten careful translations a day are free; Pro removes the limit.</li>
+<li>Ten careful translations a day are free; Director’s Cut removes the limit.</li>
 </ul>`,
     },
     ru: {
@@ -68,7 +68,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Если это идиома, выделяйте всю фразу: «spill the beans» значит не то, что значат её слова.</li>
 <li>Сохранённые слова возвращаются на повторение по расписанию, их можно выгрузить в Anki.</li>
-<li>Десять точных переводов в день бесплатно, Pro снимает ограничение.</li>
+<li>Десять точных переводов в день бесплатно, Director’s Cut снимает ограничение.</li>
 </ul>`,
     },
     et: {
@@ -98,7 +98,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Kui tegu on idioomiga, märgi terve fraas: „spill the beans“ ei tähenda seda, mida tema sõnad.</li>
 <li>Salvestatud sõnad tulevad kava järgi kordamisele ja neid saab eksportida Ankisse.</li>
-<li>Kümme täpset tõlget päevas on tasuta, Pro kaotab piirangu.</li>
+<li>Kümme täpset tõlget päevas on tasuta, Director’s Cut kaotab piirangu.</li>
 </ul>`,
     },
     uk: {
@@ -128,7 +128,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Якщо це ідіома, виділяйте всю фразу: «spill the beans» означає не те, що її слова.</li>
 <li>Збережені слова повертаються на повторення за розкладом, їх можна вивантажити в Anki.</li>
-<li>Десять точних перекладів на день безкоштовно, Pro знімає обмеження.</li>
+<li>Десять точних перекладів на день безкоштовно, Director’s Cut знімає обмеження.</li>
 </ul>`,
     },
     de: {
@@ -158,7 +158,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Markieren Sie bei einer Redewendung den ganzen Ausdruck: „spill the beans“ bedeutet nicht, was seine Wörter sagen.</li>
 <li>Gespeicherte Wörter kommen nach Plan zur Wiederholung zurück und lassen sich nach Anki exportieren.</li>
-<li>Zehn sorgfältige Übersetzungen am Tag sind kostenlos, Pro hebt die Grenze auf.</li>
+<li>Zehn sorgfältige Übersetzungen am Tag sind kostenlos, Director’s Cut hebt die Grenze auf.</li>
 </ul>`,
     },
     fr: {
@@ -188,7 +188,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Pour une expression, sélectionnez toute la phrase : « spill the beans » ne veut pas dire ce que disent ses mots.</li>
 <li>Les mots enregistrés reviennent en révision selon un calendrier et peuvent être exportés vers Anki.</li>
-<li>Dix traductions précises par jour sont gratuites ; Pro supprime la limite.</li>
+<li>Dix traductions précises par jour sont gratuites ; Director’s Cut supprime la limite.</li>
 </ul>`,
     },
     es: {
@@ -218,7 +218,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Si es una expresión, selecciona la frase entera: «spill the beans» no significa lo que dicen sus palabras.</li>
 <li>Las palabras guardadas vuelven a repaso según un calendario y se pueden exportar a Anki.</li>
-<li>Diez traducciones precisas al día son gratis; Pro quita el límite.</li>
+<li>Diez traducciones precisas al día son gratis; Director’s Cut quita el límite.</li>
 </ul>`,
     },
     it: {
@@ -248,7 +248,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Se è un modo di dire, seleziona tutta la frase: «spill the beans» non significa ciò che dicono le sue parole.</li>
 <li>Le parole salvate tornano in ripasso secondo un calendario e si possono esportare in Anki.</li>
-<li>Dieci traduzioni accurate al giorno sono gratis; Pro toglie il limite.</li>
+<li>Dieci traduzioni accurate al giorno sono gratis; Director’s Cut toglie il limite.</li>
 </ul>`,
     },
     pt: {
@@ -278,7 +278,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Se for uma expressão, selecione a frase inteira: «spill the beans» não quer dizer o que dizem as suas palavras.</li>
 <li>As palavras guardadas voltam para revisão segundo um calendário e podem ser exportadas para o Anki.</li>
-<li>Dez traduções cuidadosas por dia são grátis; o Pro retira o limite.</li>
+<li>Dez traduções cuidadosas por dia são grátis; o Director’s Cut retira o limite.</li>
 </ul>`,
     },
     pl: {
@@ -308,7 +308,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Jeśli to idiom, zaznaczaj całe wyrażenie: „spill the beans” nie znaczy tego, co jego słowa.</li>
 <li>Zapisane słowa wracają do powtórki według harmonogramu i można je wyeksportować do Anki.</li>
-<li>Dziesięć dokładnych tłumaczeń dziennie jest za darmo, Pro znosi limit.</li>
+<li>Dziesięć dokładnych tłumaczeń dziennie jest za darmo, Director’s Cut znosi limit.</li>
 </ul>`,
     },
     nl: {
@@ -338,7 +338,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Selecteer bij een uitdrukking de hele zin: 'spill the beans' betekent niet wat de woorden zeggen.</li>
 <li>Bewaarde woorden komen volgens een schema terug om te herhalen en zijn te exporteren naar Anki.</li>
-<li>Tien zorgvuldige vertalingen per dag zijn gratis; Pro haalt de limiet weg.</li>
+<li>Tien zorgvuldige vertalingen per dag zijn gratis; Director’s Cut haalt de limiet weg.</li>
 </ul>`,
     },
     sv: {
@@ -368,7 +368,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Markera hela uttrycket när det är ett idiom: ”spill the beans” betyder inte vad orden säger.</li>
 <li>Sparade ord kommer tillbaka för repetition enligt ett schema och kan exporteras till Anki.</li>
-<li>Tio noggranna översättningar om dagen är gratis; Pro tar bort gränsen.</li>
+<li>Tio noggranna översättningar om dagen är gratis; Director’s Cut tar bort gränsen.</li>
 </ul>`,
     },
     fi: {
@@ -398,7 +398,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Jos kyse on sanonnasta, valitse koko ilmaus: ”spill the beans” ei tarkoita sitä, mitä sen sanat.</li>
 <li>Tallennetut sanat palaavat kerrattaviksi aikataulun mukaan, ja ne voi viedä Ankiin.</li>
-<li>Kymmenen tarkkaa käännöstä päivässä on ilmaisia; Pro poistaa rajan.</li>
+<li>Kymmenen tarkkaa käännöstä päivässä on ilmaisia; Director’s Cut poistaa rajan.</li>
 </ul>`,
     },
     tr: {
@@ -428,7 +428,7 @@ export const HOWTO_GUIDE: Guide = {
 <ul>
 <li>Bir deyimse ifadenin tamamını seç: "spill the beans", kelimelerinin söylediği anlama gelmez.</li>
 <li>Kaydedilen kelimeler bir takvime göre tekrara döner ve Anki'ye aktarılabilir.</li>
-<li>Günde on dikkatli çeviri ücretsizdir; Pro sınırı kaldırır.</li>
+<li>Günde on dikkatli çeviri ücretsizdir; Director’s Cut sınırı kaldırır.</li>
 </ul>`,
     },
   },

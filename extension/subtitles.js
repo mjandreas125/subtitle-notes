@@ -299,6 +299,8 @@
         (typeof snSiteAllowed !== 'function' || snSiteAllowed(options, location.hostname)),
       blocked: typeof snBlocked === 'function' && snBlocked(options, location.hostname),
       keys: typeof snSubtitleKeyLabel === 'function' ? snSubtitleKeyLabel(options) : '',
+      // For the menu's "on this site" switch.
+      host: location.hostname,
     });
     return true;
   });

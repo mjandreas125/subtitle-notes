@@ -2,544 +2,635 @@
 <html lang="en" class="loading">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Subtitle Notes</title>
     <style>
-      /* The same warm paper, hairline edges and single accent as the reading
-         panel. Settings are a page you visit twice and then forget, so the
-         chrome stays out of the way: no boxes inside boxes, one column, and
-         section names small enough to scan past. */
+      /* Settings in the phone app's own language: the same paper, the same
+         green, the same lip under everything that can be pressed, Nunito.
+         A settings page is a tool, so the shape is the familiar one - the
+         sections on the left, the controls grouped in panels on the right -
+         and the craft goes into the controls themselves. */
+      @font-face {
+        font-family: "Nunito"; src: url("fonts/Nunito.ttf") format("truetype");
+        font-weight: 200 1000; font-display: swap;
+      }
       :root {
         color-scheme: light dark;
-        --paper: #faf8f4; --raised: #ffffff; --ink: #14201c; --soft: #6b7a74;
-        --hair: #e2ddd3; --accent: #1e7a4c; --accent-deep: #17603b; --wash: #e7f2ea; --shade: 12 32 24;
-        --warn: #c0453f;
+        --bg: #f3f6f2; --surface: #ffffff; --sunk: #ebf0e9; --line: #e1e7de; --lip: #d2dacf;
+        --ink: #20302a; --ink2: #586a62; --ink3: #8a9a92;
+        --green: #2ba84a; --green-ink: #1f8a3c; --green-lip: #1e7f36; --green-wash: #e6f7ea; --on-green: #ffffff;
+        --red: #d64045; --red-wash: #fdeaea;
+        --focus: color-mix(in srgb, var(--green) 45%, transparent);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #121816; --raised: #182020; --ink: #eaf1ed; --soft: #93a49c;
-          /* The old mint was a light-theme accent pasted onto black.  It
-             glared at night; this is deliberately quieter while still clear
-             enough for controls and keyboard focus. */
-          --hair: #2a3733; --accent: #45986f; --accent-deep: #59ad80; --wash: #1a2821; --shade: 0 0 0;
-          --warn: #e2827c;
+          --bg: #101a1e; --surface: #18262b; --sunk: #142126; --line: #2c4149; --lip: #0c161a;
+          --ink: #eaf3f0; --ink2: #a3b6bb; --ink3: #6f868d;
+          --green: #35be58; --green-ink: #4ddc72; --green-lip: #1d7c37; --green-wash: #17342a; --on-green: #081410;
+          --red: #ff6f73; --red-wash: #3a1e21;
         }
       }
       * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
       body {
-        margin: 0; padding: 0 20px 90px; background: var(--paper); color: var(--ink);
-        font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        -webkit-font-smoothing: antialiased;
+        margin: 0; background: var(--bg); color: var(--ink);
+        font: 600 15px/1.5 "Nunito", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
       }
       html.loading body { opacity: 0; }
-      main { max-width: 34rem; margin: 0 auto; }
+      body { transition: opacity .2s ease; }
+      [hidden] { display: none !important; }
+      button, input, select, textarea { font: inherit; color: inherit; }
 
-      header { padding: 54px 0 30px; }
-      .mark {
-        display: flex; align-items: center; gap: 9px; margin-bottom: 22px;
-        font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
-      }
-      .mark img { width: 24px; height: 24px; display:block; flex:0 0 auto; }
-      h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.14; letter-spacing: -.028em; font-weight: 640; text-wrap: balance; }
-      .lede { margin: 0; max-width: 30rem; color: var(--soft); font-size: 15px; text-wrap: pretty; }
+      /* The word field from the site, behind everything. */
+      #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-      section { padding: 26px 0; border-top: 1px solid var(--hair); }
-      .plan-section { padding: 22px 0; border-top: 1px solid var(--hair); }
-      .plan-section summary {
-        cursor: pointer; color: var(--soft); font-size: 11.5px; font-weight: 700;
-        letter-spacing: .13em; text-transform: uppercase; list-style: none;
+      /* ---- frame ---- */
+      .shell { position: relative; z-index: 1;
+        max-width: 1052px; margin: 0 auto; padding: 36px 32px 96px;
+        display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 56px; align-items: start;
       }
-      .plan-section summary::-webkit-details-marker { display: none; }
-      .plan-section summary::after { content: '+'; float: right; font-size: 18px; font-weight: 500; line-height: .7; }
-      .plan-section[open] summary::after { content: '-'; }
-      .plan-content { padding-top: 18px; }
-      h2 {
-        margin: 0 0 18px; font-size: 11.5px; font-weight: 700; letter-spacing: .13em;
-        text-transform: uppercase; color: var(--soft);
+      .side { position: sticky; top: 32px; }
+      .brand { display: flex; align-items: center; gap: 11px; margin: 0 0 28px 10px; font-weight: 900; font-size: 17px; letter-spacing: -.01em; }
+      .brand img { width: 32px; height: 32px; display: block; }
+      .nav { display: grid; gap: 2px; }
+      .nav a {
+        display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 12px;
+        color: var(--ink2); text-decoration: none; font-weight: 750; font-size: 15px;
+        transition: background-color .15s ease, color .15s ease;
       }
-      .row { display: flex; align-items: flex-start; gap: 18px; padding: 11px 0; }
-      .row + .row { border-top: 1px solid var(--hair); }
+      .nav a svg { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+      .nav a:hover { background: var(--surface); color: var(--ink); }
+      .nav a.on { background: var(--green-wash); color: var(--green-ink); }
+      .nav a.on svg { opacity: 1; }
+      .nav a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+      .foot { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 24px; border-top: 1px solid var(--line); }
+      .foot a { color: var(--ink2); font-size: 14px; font-weight: 750; text-decoration: none; }
+      .foot a:hover { color: var(--green-ink); text-decoration: underline; }
+
+      main { min-width: 0; max-width: 700px; }
+      header { margin: 6px 0 40px; }
+      h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.12; font-weight: 900; letter-spacing: -.025em; text-wrap: balance; }
+      .lede { margin: 0; max-width: 34em; color: var(--ink2); font-size: 16.5px; text-wrap: pretty; }
+
+      section { margin: 0 0 44px; scroll-margin-top: 28px; }
+      h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.25; font-weight: 900; letter-spacing: -.015em; }
+      .help { margin: 0 0 16px; max-width: 40em; color: var(--ink2); font-size: 15px; text-wrap: pretty; }
+      .help:empty { display: none; }
+
+      /* ---- panels and rows ---- */
+      .panel {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+        box-shadow: 0 3px 0 var(--lip); padding: 4px 22px;
+      }
+      .panel + .panel { margin-top: 16px; }
+      .panel.pad { padding: 20px 22px; }
+      .row { display: flex; align-items: center; gap: 20px; padding: 16px 0; }
+      .row + .row, .block + .row, .row + .block, .block + .block { border-top: 1px solid var(--line); }
       .row .text { flex: 1; min-width: 0; }
-      .row b { display: block; font-size: 14.5px; font-weight: 620; letter-spacing: -.008em; }
-      .row span { display: block; margin-top: 2px; color: var(--soft); font-size: 13px; line-height: 1.45; }
+      .row b, .block > b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.005em; }
+      .row span, .block > .sub { display: block; margin-top: 2px; color: var(--ink2); font-size: 14px; line-height: 1.45; }
+      .block { padding: 16px 0; }
+      .block > .sub { margin-bottom: 12px; }
+      .hint { margin: 0; color: var(--ink2); font-size: 14px; }
 
       /* A switch reads as a state; a checkbox reads as a form. */
-      .switch { position: relative; flex: 0 0 auto; width: 40px; height: 23px; margin-top: 2px; }
-      .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-      .switch i {
-        position: absolute; inset: 0; border-radius: 999px; background: var(--hair);
-        transition: background .16s ease; pointer-events: none;
-      }
+      .switch { position: relative; flex: 0 0 auto; width: 44px; height: 26px; }
+      .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .switch i { position: absolute; inset: 0; border-radius: 999px; background: var(--line); pointer-events: none; transition: background-color .18s ease; }
       .switch i::after {
-        content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%;
-        background: var(--raised); box-shadow: 0 1px 2px rgb(var(--shade) / .3); transition: transform .16s ease;
+        content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+        background: #fff; box-shadow: 0 2px 0 rgb(0 0 0 / .12); transition: transform .2s cubic-bezier(.22,.8,.24,1);
       }
-      .switch input:checked + i { background: var(--accent); }
-      .switch input:checked + i::after { transform: translateX(17px); }
-      .switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .switch input:checked + i { background: var(--green); }
+      .switch input:checked + i::after { transform: translateX(18px); }
+      .switch input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .switch:hover i { background: color-mix(in srgb, var(--line) 70%, var(--ink3)); }
+      .switch:hover input:checked + i { background: var(--green-ink); }
 
-      /* Hover is stated per component rather than as one brightness filter:
-         on pale surfaces a filter changes nothing, which is what made half the
-         page feel dead under the cursor. */
-      button {
-        border: 1px solid transparent; border-radius: 10px; padding: 10px 16px; cursor: pointer;
-        font: 620 14px/1.2 inherit; letter-spacing: -.005em; background: var(--accent); color: #ffffff;
-        transition: background-color .14s ease, border-color .14s ease, color .14s ease,
-                    box-shadow .14s ease, transform .08s ease;
+      /* ---- buttons ---- */
+      button { cursor: pointer; }
+      .btn, #openLibrary, #linkApprove, #keySave, #getProgram, #getPhone, #languageConfirm, #capture, #cancel, #forget, #keyDrop, #voiceTry {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0;
+        background: var(--green); color: var(--on-green); box-shadow: 0 4px 0 var(--green-lip);
+        font-weight: 850; font-size: 15px; letter-spacing: .005em;
+        transition: transform .08s ease, box-shadow .08s ease, filter .15s ease, background-color .15s ease;
       }
-      button:hover { background: var(--accent-deep); }
-      button:active { transform: translateY(1px); }
-      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      button[disabled] { opacity: .45; cursor: default; transform: none; background: var(--accent); }
-      button.quiet { background: transparent; color: var(--soft); border-color: var(--hair); }
-      button.quiet:hover { background: var(--wash); color: var(--ink); border-color: #cfe3d6; }
-      button.plain { background: transparent; color: var(--accent); border-color: transparent; padding: 8px 4px; }
-      button.plain:hover { background: transparent; color: var(--accent-deep); text-decoration: underline; }
-      button.wide { width: 100%; }
+      .btn:hover, #openLibrary:hover, #linkApprove:hover, #keySave:hover, #getProgram:hover, #getPhone:hover, #languageConfirm:hover { filter: brightness(1.05); }
+      .btn:active, #openLibrary:active, #linkApprove:active, #keySave:active, #getProgram:active, #getPhone:active, #languageConfirm:active,
+      .quiet:active, #capture:active, #cancel:active, #forget:active, #keyDrop:active, #voiceTry:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-lip); }
+      .quiet, #capture, #cancel, #forget, #keyDrop, #voiceTry {
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--lip);
+      }
+      .quiet:active, #capture:active, #cancel:active, #forget:active, #keyDrop:active, #voiceTry:active { box-shadow: 0 1px 0 var(--lip); }
+      .quiet:hover, #capture:hover, #cancel:hover, #forget:hover, #keyDrop:hover, #voiceTry:hover { background: var(--green-wash); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+      button[disabled] { opacity: .5; cursor: default; transform: none !important; }
+      .wide { width: 100%; }
+      .plain { border: 0; background: none; padding: 6px 4px; color: var(--green-ink); font-weight: 850; font-size: 15px; }
+      .plain:hover { text-decoration: underline; }
+      button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
       .google {
-        display: flex; align-items: center; justify-content: center; gap: 11px;
-        height: 50px; padding: 0 18px; font-size: 15px; font-weight: 640; border-radius: 13px;
-        box-shadow: 0 1px 2px rgb(var(--shade) / .16), 0 8px 20px -10px rgb(var(--shade) / .45);
+        display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
+        min-height: 54px; padding: 0 20px; border: 0; border-radius: 16px;
+        background: var(--green); color: var(--on-green); box-shadow: 0 4px 0 var(--green-lip);
+        font-weight: 900; font-size: 16.5px; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
       }
-      .google:active { box-shadow: 0 1px 2px rgb(var(--shade) / .2); }
-      .google .g {
-        display: grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px;
-        border-radius: 50%; background: #ffffff;
-      }
-      .google .g svg { width: 15px; height: 15px; display: block; }
+      .google:hover { filter: brightness(1.05); }
+      .google:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-lip); }
+      .google .g { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; }
+      .google .g svg { width: 16px; height: 16px; display: block; }
+      .orline { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; color: var(--ink3); font-size: 13.5px; font-weight: 800; }
+      .orline::before, .orline::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
 
-      /* Two ways in, with the quieter one clearly second. */
-      .orline { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; }
-      .orline::before, .orline::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
-      .orline span { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+      /* ---- inputs ---- */
+      select, input[type="number"], input[type="text"], input[type="password"], textarea {
+        border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+        padding: 10px 12px; font-size: 15px; font-weight: 650;
+        transition: border-color .15s ease, box-shadow .15s ease;
+      }
+      select:hover, input:hover, textarea:hover { border-color: color-mix(in srgb, var(--green) 30%, var(--line)); }
+      select:focus-visible, input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--focus); }
+      input[type="number"] { width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+      textarea { width: 100%; min-height: 84px; resize: vertical; font: 600 14px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+      .keyrow { display: flex; gap: 10px; align-items: center; }
+      .keyrow input { flex: 1 1 auto; min-width: 0; }
+      #linkCode { font: 800 17px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
 
-      .panel {
-        padding: 20px; border-radius: 16px; background: var(--raised); border: 1px solid var(--hair);
-        box-shadow: 0 1px 2px rgb(var(--shade) / .06);
+      /* ---- choices: one segmented control everywhere ---- */
+      .keys, .places {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 4px;
+        padding: 4px; border-radius: 14px; background: var(--sunk); border: 1.5px solid var(--line);
       }
+      .keys button, .places button {
+        min-height: 40px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent;
+        color: var(--ink2); font-weight: 800; font-size: 14.5px;
+        transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+      }
+      .keys button:hover, .places button:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+      .keys button.on, .places button.on { background: var(--surface); color: var(--green-ink); box-shadow: 0 2px 0 var(--lip), 0 0 0 1.5px color-mix(in srgb, var(--green) 30%, transparent); }
+      #subtitleKey button[data-value="ctrl"], #subtitleKey button[data-value="alt"], #subtitleKey button[data-value="shift"] { font-family: ui-monospace, Consolas, monospace; }
+      .keys .combo { grid-column: 1 / -1; padding: 6px 8px 2px; color: var(--ink2); font-size: 13.5px; font-weight: 700; }
+      .keys .combo b { color: var(--green-ink); font: 800 13.5px ui-monospace, Consolas, monospace; }
 
-      select, input[type="number"], textarea {
-        border: 1px solid var(--hair); border-radius: 10px; background: var(--raised); color: var(--ink);
-        font: 14px/1.4 inherit; padding: 9px 11px;
-      }
-      select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-      select { flex: 0 0 auto; min-width: 11rem; }
-      input[type="number"] { flex: 0 0 5rem; width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
-      /* The key is typed once and never read back, so the field is wide, plain
-         and masked - it is a paste target, not something to edit in place. */
-      input[type="password"] {
-        flex: 1 1 auto; min-width: 0; border: 1px solid var(--hair); border-radius: 10px;
-        background: var(--raised); color: var(--ink); font: 14px/1.4 inherit; padding: 9px 11px;
-      }
-      .plan { display: flex; align-items: baseline; gap: 8px; }
-      .plan b { font-size: 15px; }
-      .plan span { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
-      .keyrow { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
-      .link-device { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
-      .link-device b { font-size: 14.5px; }
-      .link-device .keyrow { margin-bottom: 0; }
-      #linkCode {
-        flex: 1 1 auto; min-width: 0; border: 1px solid var(--hair); border-radius: 10px;
-        background: var(--raised); color: var(--ink); padding: 9px 11px;
-        font: 600 16px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
-        letter-spacing: .14em; text-transform: uppercase;
-      }
-      @media (max-width: 520px) { .keyrow { flex-wrap: wrap; } }
-      textarea {
-        width: 100%; min-height: 78px; margin-top: 10px; resize: vertical;
-        font: 13.5px/1.6 ui-monospace, Consolas, monospace;
-      }
-
-      /* Where the window appears - small pictures of the choice rather than a
-         row of identical buttons. */
-      .places { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      .places button {
-        display: grid; gap: 7px; justify-items: center; padding: 11px 6px 9px;
-        background: var(--raised); color: var(--soft); border-color: var(--hair); font-size: 11.5px; font-weight: 600;
-      }
-      .places button:hover { background: var(--wash); color: var(--ink); border-color: #cfe3d6; }
-      .places button:hover .box { opacity: .85; }
-      .places button.on:hover { color: var(--accent); border-color: var(--accent); }
-      .places button .box {
-        width: 34px; height: 22px; border: 1px solid currentColor; border-radius: 4px; opacity: .55;
-        position: relative;
-      }
-      .places button .box::after {
-        content: ""; position: absolute; width: 12px; height: 7px; border-radius: 2px; background: currentColor;
-      }
+      /* Where the window appears: small pictures of the choice. */
+      .places { grid-template-columns: repeat(5, 1fr); }
+      .places button { display: grid; gap: 8px; justify-items: center; padding: 12px 6px 10px; font-size: 13px; }
+      .places .box { width: 40px; height: 26px; border: 1.5px solid currentColor; border-radius: 6px; opacity: .55; position: relative; }
+      .places .box::after { content: ""; position: absolute; width: 14px; height: 8px; border-radius: 2px; background: currentColor; }
       .places button[data-value="top-left"] .box::after { top: 3px; left: 3px; }
       .places button[data-value="top-right"] .box::after { top: 3px; right: 3px; }
       .places button[data-value="bottom-left"] .box::after { bottom: 3px; left: 3px; }
       .places button[data-value="bottom-right"] .box::after { bottom: 3px; right: 3px; }
-      .places button[data-value="selection"] .box::after { top: 7px; left: 11px; }
-      .places button.on { color: var(--accent); border-color: var(--accent); background: var(--wash); }
+      .places button[data-value="selection"] .box::after { top: 8px; left: 12px; }
       .places button.on .box { opacity: 1; }
-      .places-wide { grid-column: span 4; }
 
-      .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-      .keys button {
-        background: var(--raised); color: var(--soft); border-color: var(--hair);
-        font: 620 13.5px ui-monospace, Consolas, monospace; padding: 10px 6px;
-      }
-      .keys button:hover { background: var(--wash); color: var(--ink); border-color: #cfe3d6; }
-      .keys button.on { color: var(--accent); border-color: var(--accent); background: var(--wash); }
-      .keys button.on:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
-      .keys .combo {
-        grid-column: span 4; margin-top: 4px; color: var(--soft);
-        font: 600 12.5px ui-sans-serif, system-ui, sans-serif;
-      }
-      .keys .combo b { color: var(--accent); font: 700 13px ui-monospace, Consolas, monospace; }
-      .selection-modes { grid-template-columns: repeat(3, 1fr); }
+      #capture { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .06em; min-width: 9rem; }
+      #capture.listening { border-color: var(--green); color: var(--green-ink); background: var(--green-wash); }
 
-      /* Languages, each written in itself and chosen by tapping. A dropdown
-         would hide thirteen of them behind a click. */
+      /* Languages, each in itself. */
       .langs { display: flex; flex-wrap: wrap; gap: 8px; }
       .langs button {
-        background: var(--raised); color: var(--soft); border-color: var(--hair);
-        border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 600;
+        min-height: 38px; padding: 0 15px; border-radius: 999px; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink2); font-weight: 800; font-size: 14.5px; box-shadow: 0 2px 0 var(--lip);
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
-      .langs button:hover { background: var(--wash); color: var(--ink); border-color: #cfe3d6; }
-      .langs button.on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-      .langs button.on:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
-      .langs.off { opacity: .4; pointer-events: none; }
+      .langs button:hover { color: var(--ink); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+      .langs button.on { background: var(--green); border-color: var(--green); color: var(--on-green); box-shadow: 0 2px 0 var(--green-lip); }
+      .langs.off { opacity: .45; pointer-events: none; }
 
-      kbd {
-        display: inline-block; padding: 3px 9px; border-radius: 7px; border: 1px solid var(--hair);
-        border-bottom-width: 2px; background: var(--raised);
-        font: 620 13px ui-monospace, Consolas, monospace; letter-spacing: .04em;
-      }
-      #capture { background: var(--raised); border-color: var(--hair); color: var(--ink);
-                 font: 620 14px ui-monospace, Consolas, monospace; letter-spacing: .06em; padding: 11px 18px; }
-      #capture:hover { background: var(--wash); border-color: #cfe3d6; }
-      #capture.listening { border-color: var(--accent); color: var(--accent); background: var(--wash); }
-      #capture[disabled] { background: var(--raised); }
-      select:hover, textarea:hover, input[type="number"]:hover { border-color: #cfe3d6; }
-      .switch:hover i { background: #d3ccc0; }
-      .switch:hover input:checked + i { background: var(--accent-deep); }
-
-      /* Connecting */
-      .account { display: flex; align-items: center; gap: 13px; }
-      /* The address and the word "connected" are two facts, not one sentence.
-         Side by side with nothing between them they read as one run-on line. */
-      .account .text b { display: block; }
-      .account .text span { display: block; margin-top: 1px; font-size: 12.5px; color: var(--soft); }
+      /* ---- account ---- */
+      .account { display: flex; align-items: center; gap: 14px; }
+      .account .text b { display: block; font-size: 16px; font-weight: 850; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .account .text span { display: flex; align-items: center; gap: 6px; margin-top: 1px; color: var(--green-ink); font-size: 13.5px; font-weight: 800; }
+      .account .text span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
       .avatar {
-        flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: var(--wash); color: var(--accent);
-        display: grid; place-items: center; font-weight: 700; font-size: 15px; text-transform: uppercase;
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--green-wash); color: var(--green-ink); font-weight: 900; font-size: 18px; text-transform: uppercase;
       }
-      .ways { margin-top: 16px; display: grid; gap: 14px; grid-template-columns: 132px 1fr; align-items: center; }
-      .qr { width: 132px; height: 132px; border-radius: 12px; border: 1px solid var(--hair); background: #ffffff; padding: 6px; }
+      #openLibrary { margin-top: 16px; width: 100%; }
+      .link-device { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+      .link-device b { font-size: 15.5px; font-weight: 850; }
+      .ways { margin-top: 4px; display: grid; gap: 18px; grid-template-columns: 140px 1fr; align-items: center; }
+      .qr { width: 140px; height: 140px; border-radius: 14px; border: 1.5px solid var(--line); background: #ffffff; padding: 7px; }
       .qr svg { display: block; width: 100%; height: 100%; }
       .code {
-        display: inline-block; margin-top: 9px; padding: 7px 12px; border-radius: 9px; background: var(--wash);
-        font: 640 19px ui-monospace, Consolas, monospace; letter-spacing: .2em; text-indent: .2em; color: var(--accent);
+        display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 12px; background: var(--green-wash);
+        font: 800 21px ui-monospace, Consolas, monospace; letter-spacing: .2em; text-indent: .2em; color: var(--green-ink);
       }
-      .state { margin-top: 12px; font-size: 13.5px; color: var(--soft); }
-      .state.ok { color: var(--accent); font-weight: 620; }
-      .state.fail { color: var(--warn); font-weight: 600; }
-      .hint { margin: 0; color: var(--soft); font-size: 13px; }
+      .state { margin-top: 12px; font-size: 14px; color: var(--ink2); font-weight: 700; }
+      .state.ok { color: var(--green-ink); }
+      .state.fail { color: var(--red); }
 
-      footer { padding: 24px 0 0; border-top: 1px solid var(--hair); display: flex; gap: 18px; flex-wrap: wrap; }
-      footer a { color: var(--soft); font-size: 13px; text-decoration: none; }
-      footer a:hover { color: var(--accent); text-decoration: underline; }
+      /* ---- plan ---- */
+      .plan { display: flex; align-items: baseline; gap: 10px; }
+      .plan b { font-size: 18px; font-weight: 900; }
+      .plan span { color: var(--ink2); font-variant-numeric: tabular-nums; font-weight: 800; }
+      .plan-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--green-wash); color: var(--green-ink); font-size: 12.5px; font-weight: 900; }
+      #keyWho { min-width: 11rem; }
+      #keyDrop { margin-top: 10px; }
+
+      /* ---- other devices: two tiles ---- */
+      .devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+      .devices .panel { margin: 0; }
+      .device { display: flex; flex-direction: column; gap: 6px; }
+      .device .icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--green-wash); color: var(--green-ink); margin-bottom: 4px; }
+      .device .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .device b { font-size: 16.5px; font-weight: 900; }
+      .device p { margin: 0 0 12px; color: var(--ink2); font-size: 14px; flex: 1; }
+
+      /* ---- toolbar menu list (rows made by options.js) ---- */
+      .menu-list { list-style: none; margin: 0; padding: 0; }
+      .menu-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; background: var(--surface); }
+      .menu-list li + li { border-top: 1px solid var(--line); }
+      .menu-list li.off .menu-name { color: var(--ink3); }
+      .menu-list li.dragging { opacity: .45; }
+      .menu-list li.over-before { box-shadow: inset 0 3px 0 var(--green); }
+      .menu-list li.over-after { box-shadow: inset 0 -3px 0 var(--green); }
+      .grip { flex: 0 0 auto; width: 26px; height: 34px; display: grid; place-items: center; cursor: grab; color: var(--ink3); border-radius: 8px; margin-left: -6px; }
+      .grip:hover { background: var(--sunk); color: var(--ink); }
+      .grip svg { width: 12px; height: 18px; display: block; fill: currentColor; }
+      .menu-name { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 800; transition: color .15s ease; }
+      .menu-move {
+        flex: 0 0 auto; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border: 0;
+        background: transparent; color: var(--ink3); border-radius: 10px;
+      }
+      .menu-move:hover { background: var(--sunk); color: var(--ink); }
+      .menu-move[disabled] { opacity: .25; }
+      .menu-move svg { width: 15px; height: 15px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .menu-list .switch { margin-left: 6px; }
+
+      .voice-row { display: flex; flex-wrap: wrap; gap: 10px; }
+      .voice-row select { min-width: 0; flex: 1 1 11rem; }
+      .voice-row #voiceName { flex: 2 1 15rem; }
+      .voice-row button svg { width: 16px; height: 16px; display: block; }
+      #voiceNow { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--sunk); }
+
+      details.plan-section > summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+        font-size: 21px; font-weight: 900; letter-spacing: -.015em;
+      }
+      details.plan-section > summary::-webkit-details-marker { display: none; }
+      details.plan-section > summary::after {
+        content: ""; width: 10px; height: 10px; border-right: 2.5px solid var(--ink3); border-bottom: 2.5px solid var(--ink3);
+        transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s ease;
+      }
+      details.plan-section[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+      details.plan-section > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+      .plan-content { padding-top: 14px; }
 
       .toast {
-        position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 8px);
-        padding: 9px 18px; border-radius: 999px; background: var(--ink); color: var(--paper);
-        font-size: 13px; font-weight: 620; opacity: 0; transition: opacity .18s ease, transform .18s ease;
-        pointer-events: none;
+        position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 10px);
+        padding: 10px 20px; border-radius: 999px; background: var(--ink); color: var(--bg);
+        font-size: 14px; font-weight: 850; opacity: 0; pointer-events: none;
+        transition: opacity .2s ease, transform .2s cubic-bezier(.22,.8,.24,1);
       }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
-      [hidden] { display: none !important; }
-      @media (max-width: 30rem) {
-        .places { grid-template-columns: repeat(2, 1fr); }
-        .places-wide { grid-column: span 2; }
+
+      /* ---- narrow: the sections become one scrolling strip on top ---- */
+      @media (max-width: 900px) {
+        .shell { grid-template-columns: 1fr; gap: 0; padding: 0 18px 80px; }
+        .side { position: sticky; top: 0; z-index: 2; margin: 0 -18px 24px; padding: 14px 18px 10px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+        .brand { margin: 0 0 10px 2px; }
+        .nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+        .nav a { flex: 0 0 auto; padding: 7px 12px; }
+        header { margin-top: 0; }
+        .places { grid-template-columns: repeat(3, 1fr); }
+        .places button[data-value="selection"] { grid-column: 1 / -1; }
+      }
+      @media (max-width: 520px) {
+        h1 { font-size: 26px; }
         .ways { grid-template-columns: 1fr; justify-items: start; }
+        .keyrow { flex-wrap: wrap; }
+        .panel { padding: 4px 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: .01ms !important; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <div class="mark"><img src="icons/icon-48.png" width="24" height="24" alt=""><span data-i18n="appName">Subtitle Notes</span></div>
-        <h1 data-i18n="optTitle">Subtitle Notes in the browser</h1>
-        <p class="lede" data-i18n="optSub">Highlight words anywhere.</p>
-      </header>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand"><img src="icons/icon-48.png" width="32" height="32" alt=""><span data-i18n="appName">Subtitle Notes</span></div>
+        <nav class="nav" id="nav" data-i18n-label="optNavLabel">
+          <a href="#account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="optAccountTitle">Account</span></a>
+          <a href="#lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span data-i18n="optLangTitle">Language</span></a>
+          <a href="#translation"><svg viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.8 3 2.8 5.5 5.5 7M11 6c-.8 3-3 6.2-6.5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg><span data-i18n="optTranslationTitle">Translation</span></a>
+          <a href="#voice"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span data-i18n="optVoiceTitle">Pronunciation</span></a>
+          <a href="#menu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M15 4v5"/></svg><span data-i18n="optMenuTitle">Toolbar menu</span></a>
+          <a href="#window"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12" y="11" width="6" height="5" rx="1"/></svg><span data-i18n="optWhereTitle">Window</span></a>
+          <a href="#video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h6M15 15h2"/></svg><span data-i18n="optVideoTitle">Video and sites</span></a>
+          <a href="#plan"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg><span data-i18n="optPlanTitle">Director’s Cut</span></a>
+          <a href="#devices"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M6 19h6"/><rect x="17" y="8" width="5" height="11" rx="1.5"/></svg><span data-i18n="optDevicesTitle">Other devices</span></a>
+        </nav>
+      </aside>
 
-      <section>
-        <h2 data-i18n="optAccountTitle">Account</h2>
+      <main>
+        <header>
+          <h1 data-i18n="optTitle">Subtitle Notes in the browser</h1>
+          <p class="lede" data-i18n="optSub">Highlight words anywhere.</p>
+        </header>
 
-        <div id="connected" class="panel" hidden>
-          <div class="account">
-            <div class="avatar" id="initial">·</div>
-            <div class="text" style="flex:1">
-              <b id="email">-</b>
-              <span data-i18n="optConnected">Connected</span>
+        <section id="account">
+          <h2 data-i18n="optAccountTitle">Account</h2>
+          <p class="help"></p>
+          <div id="connected" class="panel pad" hidden>
+            <div class="account">
+              <div class="avatar" id="initial">·</div>
+              <div class="text" style="flex:1; min-width:0">
+                <b id="email">-</b>
+                <span data-i18n="optConnected">Connected</span>
+              </div>
+              <button id="forget" data-i18n="optForget">Disconnect</button>
             </div>
-            <button class="quiet" id="forget" data-i18n="optForget">Disconnect</button>
-          </div>
-          <button class="wide" id="openLibrary" style="margin-top:14px" data-i18n="popupLibrary">Open your library</button>
-
-          <!-- The other half of "Use a code" on the phone: the phone shows a
-               code, and a device that is already signed in vouches for it. -->
-          <div class="link-device">
-            <b data-i18n="optLinkTitle">Connect a phone</b>
-            <p class="hint" style="margin:4px 0 12px" data-i18n="optLinkHelp">
-              On the phone, choose "Already signed in elsewhere? Use a code" and type the code it shows here.
-            </p>
-            <div class="keyrow">
-              <input type="text" id="linkCode" autocomplete="off" spellcheck="false"
-                     maxlength="14" placeholder="ABCD1234" aria-labelledby="linkApprove" />
-              <button id="linkApprove" data-i18n="optLinkButton">Connect</button>
-            </div>
-            <div class="state" id="linkState" hidden></div>
-            <p class="hint" style="margin:12px 0 0" data-i18n="optDevicesNote">
-              A free account can be signed in on two devices at once; Pro, on any number.
-            </p>
-          </div>
-        </div>
-
-        <div id="start" class="panel">
-          <p class="hint" style="margin:0 0 16px" data-i18n="optGoogleHelp">
-            Sign in with the same Google account as on the phone.
-          </p>
-          <button class="google wide" id="google">
-            <span class="g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6.1C12.3 13.7 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.1c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.8-6.1C.9 16.1 0 19.9 0 23.5s.9 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.5-2 15.4-5.5l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.4 0-11.7-4.2-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg></span>
-            <span data-i18n="optGoogle">Continue with Google</span>
-          </button>
-          <div class="orline"><span data-i18n="optOr">or</span></div>
-          <button class="plain wide" id="phoneWay" data-i18n="optOtherWay">
-            Connect from the phone instead
-          </button>
-          <div class="state" id="startState" hidden></div>
-        </div>
-
-        <div id="waiting" class="panel" hidden>
-          <div class="ways" id="ways">
-            <div class="qr" id="qr"></div>
-            <div>
-              <p class="hint" data-i18n="optScanHelp">Point the phone camera at this.</p>
-              <div class="code" id="code">••••••••</div>
+            <button id="openLibrary" data-i18n="popupLibrary">Open your library</button>
+            <!-- The other half of "Use a code" on the phone: the phone shows a
+                 code, and a device that is already signed in vouches for it. -->
+            <div class="link-device">
+              <b data-i18n="optLinkTitle">Connect a phone</b>
+              <p class="hint" style="margin:4px 0 12px" data-i18n="optLinkHelp">On the phone, choose "Already signed in elsewhere? Use a code".</p>
+              <div class="keyrow">
+                <input type="text" id="linkCode" autocomplete="off" spellcheck="false" maxlength="14" placeholder="ABCD1234" aria-labelledby="linkApprove" />
+                <button id="linkApprove" data-i18n="optLinkButton">Connect</button>
+              </div>
+              <div class="state" id="linkState" hidden></div>
+              <p class="hint" style="margin:12px 0 0" data-i18n="optDevicesNote">A free account can be signed in on two devices at once; Director’s Cut, on any number.</p>
             </div>
           </div>
-          <div class="state" id="state" data-i18n="optWaiting">Waiting…</div>
-          <button class="quiet" id="cancel" style="margin-top:12px" data-i18n="optCancel">Cancel</button>
-        </div>
-      </section>
 
-      <details id="planSection" class="plan-section">
-        <summary data-i18n="optPlanTitle">Subtitle Notes Pro</summary>
-        <div class="plan-content">
-        <p class="hint" style="margin: 0 0 14px" id="planNote" data-i18n="optPlanHelp">
-          Ten readings a day are free. Words still save after that - the
-          meaning comes from the dictionary rather than a reading of the whole line.
-        </p>
-        <div class="panel">
-          <div class="row" style="align-items: center; padding-top: 0">
-            <div class="text plan" style="flex: 1">
-              <b id="planName">-</b><span id="planLeft"></span>
+          <div id="start" class="panel pad">
+            <p class="hint" style="margin:0 0 16px" data-i18n="optGoogleHelp">Sign in with the same Google account as on the phone.</p>
+            <button class="google" id="google">
+              <span class="g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6.1C12.3 13.7 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.1c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.8-6.1C.9 16.1 0 19.9 0 23.5s.9 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.5-2 15.4-5.5l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.4 0-11.7-4.2-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg></span>
+              <span data-i18n="optGoogle">Continue with Google</span>
+            </button>
+            <div class="orline"><span data-i18n="optOr">or</span></div>
+            <button class="plain wide" id="phoneWay" data-i18n="optOtherWay">Connect from the phone instead</button>
+            <div class="state" id="startState" hidden></div>
+          </div>
+
+          <div id="waiting" class="panel pad" hidden>
+            <div class="ways" id="ways">
+              <div class="qr" id="qr"></div>
+              <div>
+                <p class="hint" data-i18n="optScanHelp">Point the phone camera at this.</p>
+                <div class="code" id="code">••••••••</div>
+              </div>
             </div>
-            <button class="plain" id="getPro" data-i18n="optPlanGet">See Pro</button>
+            <div class="state" id="state" data-i18n="optWaiting">Waiting…</div>
+            <button id="cancel" style="margin-top:14px" data-i18n="optCancel">Cancel</button>
           </div>
-          <div class="row" style="display: block">
-            <p class="hint" style="margin: 0 0 12px" id="keyHelp" data-i18n="optKeyHelp">
-              A key of your own lifts the ceiling. It is encrypted on the server the
-              moment it arrives and is never shown again - here or anywhere else.
-            </p>
-            <div class="keyrow">
-              <select id="keyWho">
-                <option value="openai">OpenAI</option>
-                <option value="anthropic">Anthropic</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="openrouter">OpenRouter</option>
-              </select>
-              <input type="password" id="keyValue" autocomplete="off" spellcheck="false" />
+        </section>
+
+        <section id="lang">
+          <h2 data-i18n="optLangTitle">Language of the cards</h2>
+          <p class="help" data-i18n="optLangHelp">New cards are explained in this language.</p>
+          <div class="panel pad">
+            <div class="langs" id="language"></div>
+            <div id="languageConfirmRow" style="margin-top:16px" hidden>
+              <p class="hint" style="margin:0 0 10px" data-i18n="optLangAsk">Is this the language new cards should be explained in?</p>
+              <button class="wide" id="languageConfirm"></button>
             </div>
-            <button class="wide" id="keySave" data-i18n="optKeySave">Save the key</button>
-            <button class="quiet wide" id="keyDrop" style="margin-top: 8px" hidden
-                    data-i18n="optKeyDrop">Remove the key</button>
-            <div class="state" id="keyState" hidden></div>
+            <p class="hint" id="languageLocked" style="margin:12px 0 0" hidden data-i18n="optLangLocked">Connect an account first.</p>
           </div>
-        </div>
-        </div>
-      </details>
+        </section>
 
-      <section>
-        <h2 data-i18n="optDesktopTitle">On your computer</h2>
-        <p class="hint" style="margin:0 0 14px" data-i18n="optDesktopHelp">
-          Subtitles in VLC and text in any program, into the same library.
-        </p>
-        <button class="wide" id="getProgram" data-i18n="optDesktopGet">Download for Windows</button>
-      </section>
+        <section id="translation">
+          <h2 data-i18n="optTranslationTitle">Fast and careful translation</h2>
+          <p class="help" data-i18n="optTranslationHelp">Hold Alt for a fast translation, Ctrl for a careful one.</p>
+          <div class="panel">
+            <div class="row">
+              <div class="text"><b data-i18n="optCarefulKey">Careful translation key</b></div>
+              <button id="capture" type="button">Ctrl</button>
+              <button class="plain" id="resetKey" type="button" data-i18n="optReset">Reset</button>
+            </div>
+            <div class="block">
+              <b data-i18n="optSelectionTitle">After selecting text</b>
+              <div class="sub" data-i18n="optSelectionHelp">Choose what an ordinary mouse selection does.</div>
+              <div class="keys selection-modes" id="selectionMode">
+                <button data-value="button" type="button" data-i18n="optSelectionButton">Show button</button>
+                <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
+                <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
+              </div>
+            </div>
+            <div class="block" id="buttonModeRow">
+              <b data-i18n="optButtonModeTitle">When pressing the selection button</b>
+              <div class="sub" data-i18n="optButtonModeHelp">Careful waits for the contextual answer; Fast shows a quick dictionary answer.</div>
+              <div class="keys" id="buttonMode">
+                <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
+                <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optSelectionAutoSave">Save ordinary selections automatically</b>
+                <span data-i18n="optSelectionAutoSaveHelp">Selected text is saved to your library as well as translated.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="selectionAutoSave" /><i></i></label>
+            </div>
+          </div>
+        </section>
 
-      <section>
-        <h2 data-i18n="optPhoneTitle">On your phone</h2>
-        <p class="hint" style="margin:0 0 14px" data-i18n="optPhoneHelp">
-          The same words, with revision and search.
-        </p>
-        <button class="wide" id="getPhone" data-i18n="optPhoneGet">Download for Android</button>
-      </section>
+        <section id="voice">
+          <h2 data-i18n="optVoiceTitle">Pronunciation</h2>
+          <p class="help"></p>
+          <div class="panel">
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optListen">Listen button</b>
+                <span data-i18n="optListenHelp">A small speaker on the card says the selected words.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="listenButton" /><i></i></label>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optSpeak">Read aloud at once</b>
+                <span data-i18n="optSpeakHelp">Says the selected words as soon as the card opens.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="speak" /><i></i></label>
+            </div>
+            <div class="block">
+              <b data-i18n="optVoice">Voice</b>
+              <div class="sub" data-i18n="optVoiceHelp">The best voice for each language is picked automatically.</div>
+              <div class="voice-row">
+                <select id="voiceLang" data-i18n-label="optVoiceLanguage"></select>
+                <select id="voiceName" data-i18n-label="optVoice"></select>
+                <button id="voiceTry" type="button">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 8v4h3l4 3V5L7 8H4z" fill="currentColor"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15.9 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>
+                  <span data-i18n="listen">Listen</span>
+                </button>
+              </div>
+              <p class="hint" id="voiceNow" hidden></p>
+            </div>
+          </div>
+        </section>
 
-      <section>
-        <h2 data-i18n="optLangTitle">Language of the cards</h2>
-        <p class="hint" style="margin:0 0 12px" data-i18n="optLangHelp">
-          New cards are explained in this language.
-        </p>
-        <div class="langs" id="language"></div>
-        <!-- First time on this browser: the language already marked is a
-             guess until it is confirmed, and a button says so plainly instead
-             of asking for a second tap on the chip that is already lit. -->
-        <div id="languageConfirmRow" style="margin-top:14px" hidden>
-          <p class="hint" style="margin:0 0 10px" data-i18n="optLangAsk">
-            Is this the language new cards should be explained in?
-          </p>
-          <button class="wide" id="languageConfirm"></button>
-        </div>
-        <p class="hint" id="languageLocked" style="margin:10px 0 0" hidden data-i18n="optLangLocked">
-          Connect an account first.
-        </p>
-      </section>
+        <section id="menu">
+          <h2 data-i18n="optMenuTitle">Toolbar menu</h2>
+          <p class="help" data-i18n="optMenuHelp">Choose the settings shown when you click the Subtitle Notes icon.</p>
+          <div class="panel"><ol class="menu-list" id="menuList"></ol></div>
+        </section>
 
-      <section>
-        <h2 data-i18n="optTranslationTitle">Fast and careful translation</h2>
-        <p class="hint" data-i18n="optTranslationHelp">Hold Alt while selecting for a fast translation. Hold Ctrl for a careful translation that uses context.</p>
-        <div class="row" style="align-items:center">
-          <div class="text"><button id="capture" type="button">Ctrl + Alt</button></div>
-          <button class="plain" id="resetKey" type="button" data-i18n="optReset">Reset</button>
-        </div>
-        <div style="margin-top:14px">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optSelectionTitle">After selecting text</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optSelectionHelp">Choose what an ordinary mouse selection does. Ctrl is always careful; Alt is always fast.</p>
-          <div class="keys selection-modes" id="selectionMode">
-            <button data-value="button" type="button" data-i18n="optSelectionButton">Show button</button>
-            <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
-            <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
+        <section id="window">
+          <h2 data-i18n="optWhereTitle">Where the window appears</h2>
+          <p class="help" data-i18n="optDragHint">A pinned window can be dragged.</p>
+          <div class="panel">
+            <div class="block">
+              <div class="places" id="positions">
+                <button data-value="selection" type="button"><span class="box"></span><span data-i18n="optAtSelection">By the selection</span></button>
+                <button data-value="top-left" type="button"><span class="box"></span><span data-i18n="optTopLeft">Top left</span></button>
+                <button data-value="top-right" type="button"><span class="box"></span><span data-i18n="optTopRight">Top right</span></button>
+                <button data-value="bottom-left" type="button"><span class="box"></span><span data-i18n="optBottomLeft">Bottom left</span></button>
+                <button data-value="bottom-right" type="button"><span class="box"></span><span data-i18n="optBottomRight">Bottom right</span></button>
+              </div>
+            </div>
+            <div class="block">
+              <b data-i18n="optSelectionSideTitle">By the selection</b>
+              <div class="sub" data-i18n="optSelectionSideHelp">Above or below the highlighted text.</div>
+              <div class="keys" id="selectionSide">
+                <button data-value="auto" type="button" data-i18n="optSelectionSideAuto">Auto</button>
+                <button data-value="above" type="button" data-i18n="optSelectionSideAbove">Above</button>
+                <button data-value="below" type="button" data-i18n="optSelectionSideBelow">Below</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optHideAfter">Hide after</b>
+                <span data-i18n="optHideAfterHelp">Seconds the window stays up.</span>
+              </div>
+              <input type="number" id="hideAfter" min="2" max="60" />
+            </div>
           </div>
-        </div>
-        <div style="margin-top:14px" id="buttonModeRow">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optButtonModeTitle">When pressing the selection button</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optButtonModeHelp">Careful waits for the contextual answer; Fast shows a quick dictionary answer. Neither changes the answer afterward.</p>
-          <div class="keys" id="buttonMode">
-            <button data-value="careful" type="button" data-i18n="optSelectionCareful">Careful</button>
-            <button data-value="quick" type="button" data-i18n="optSelectionQuick">Fast</button>
-          </div>
-        </div>
-        <div class="row" style="margin-top:14px">
-          <div class="text">
-            <b data-i18n="optSelectionAutoSave">Save ordinary selections automatically</b>
-            <span data-i18n="optSelectionAutoSaveHelp">When enabled, selected text is saved to your library as well as translated.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="selectionAutoSave" /><i></i></label>
-        </div>
-      </section>
+        </section>
 
-      <section>
-        <h2 data-i18n="optWhereTitle">Where the window appears</h2>
-        <div class="places" id="positions">
-          <button class="places-wide" data-value="selection" type="button">
-            <span class="box"></span><span data-i18n="optAtSelection">By the selection</span>
-          </button>
-          <button data-value="top-left" type="button"><span class="box"></span><span data-i18n="optTopLeft">Top left</span></button>
-          <button data-value="top-right" type="button"><span class="box"></span><span data-i18n="optTopRight">Top right</span></button>
-          <button data-value="bottom-left" type="button"><span class="box"></span><span data-i18n="optBottomLeft">Bottom left</span></button>
-          <button data-value="bottom-right" type="button"><span class="box"></span><span data-i18n="optBottomRight">Bottom right</span></button>
-        </div>
-        <div style="margin-top:14px">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optSelectionSideTitle">By the selection</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optSelectionSideHelp">Choose whether a card appears above or below the highlighted text. Auto avoids the edge of the screen.</p>
-          <div class="keys" id="selectionSide">
-            <button data-value="auto" type="button" data-i18n="optSelectionSideAuto">Auto</button>
-            <button data-value="above" type="button" data-i18n="optSelectionSideAbove">Above</button>
-            <button data-value="below" type="button" data-i18n="optSelectionSideBelow">Below</button>
+        <section id="video">
+          <h2 data-i18n="optVideoTitle">Video and sites</h2>
+          <p class="help"></p>
+          <div class="panel">
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optSubtitles">Clickable subtitles</b>
+                <span data-i18n="optSubtitlesHelp">Replaces the captions with a clickable copy.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="subtitles" /><i></i></label>
+            </div>
+            <div class="block">
+              <b data-i18n="optSubKeyTitle">Picking words out of subtitles</b>
+              <div class="sub" data-i18n="optSubKeyHelp">Hold the key to select.</div>
+              <div class="keys" id="subtitleKey">
+                <button data-value="ctrl" type="button">Ctrl</button>
+                <button data-value="alt" type="button">Alt</button>
+                <button data-value="shift" type="button">Shift</button>
+                <button data-value="none" type="button" data-i18n="optSubKeyNone">No key</button>
+                <div class="combo" id="comboNow"></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optPause">Pause the video</b>
+                <span data-i18n="optPauseHelp">When you pick a word out of a subtitle.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="pauseVideo" /><i></i></label>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optSpaceLine">Space reads the line</b>
+                <span data-i18n="optSpaceLineHelp">The caption on screen, translated when you pause.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="spaceLine" /><i></i></label>
+            </div>
+            <div class="row" id="spaceSavesRow">
+              <div class="text">
+                <b data-i18n="optSpaceSaves">Keep what space read</b>
+                <span data-i18n="optSpaceSavesHelp">Otherwise the line is only shown.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="spaceSaves" /><i></i></label>
+            </div>
+            <div class="block" id="spaceSitesBlock">
+              <b data-i18n="optSites">Space only on these sites</b>
+              <div class="sub" data-i18n="optSitesHelp">One address per line. Empty means every site.</div>
+              <textarea id="subtitleSites" spellcheck="false" placeholder="rezka.ag&#10;netflix.com"></textarea>
+            </div>
+            <div class="row">
+              <div class="text">
+                <b data-i18n="optCompact">Short card</b>
+                <span data-i18n="optCompactHelp">Only the meaning: no synonyms, no notes.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="compactCard" /><i></i></label>
+            </div>
+            <div class="block">
+              <b data-i18n="optBlocked">Stay off these sites</b>
+              <div class="sub" data-i18n="optBlockedHelp">One address per line.</div>
+              <textarea id="blocked" spellcheck="false" placeholder="paypal.com&#10;mail.google.com"></textarea>
+            </div>
           </div>
-        </div>
-        <p class="hint" style="margin-top:14px" data-i18n="optDragHint">A pinned window can be dragged.</p>
-        <div class="row" style="align-items:center">
-          <div class="text">
-            <b data-i18n="optHideAfter">Hide after</b>
-            <span data-i18n="optHideAfterHelp">Seconds the window stays up.</span>
-          </div>
-          <input type="number" id="hideAfter" min="2" max="60" />
-        </div>
-      </section>
+        </section>
 
-      <section>
-        <h2 data-i18n="optVideoTitle">Video and sites</h2>
-        <div class="row">
-          <div class="text">
-            <b data-i18n="optSubtitles">Clickable subtitles</b>
-            <span data-i18n="optSubtitlesHelp">Replaces the captions with a clickable copy.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="subtitles" /><i></i></label>
-        </div>
-        <div style="margin-top:14px">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optSubKeyTitle">Picking words out of subtitles</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optSubKeyHelp">Hold the key to select.</p>
-          <div class="keys" id="subtitleKey">
-            <button data-value="ctrl" type="button">Ctrl</button>
-            <button data-value="alt" type="button">Alt</button>
-            <button data-value="shift" type="button">Shift</button>
-            <button data-value="none" type="button" data-i18n="optSubKeyNone">No key</button>
-            <div class="combo" id="comboNow"></div>
-          </div>
-        </div>
+        <section id="plan">
+          <details id="planSection" class="plan-section">
+            <summary data-i18n="optPlanTitle">Subtitle Notes Director’s Cut</summary>
+            <div class="plan-content">
+              <p class="help" id="planNote" data-i18n="optPlanHelp">Ten readings a day are free.</p>
+              <div class="panel">
+                <div class="row">
+                  <div class="text plan"><b id="planName">-</b><span id="planLeft"></span></div>
+                  <button class="plain" id="getPro" data-i18n="optPlanGet">See Director’s Cut</button>
+                </div>
+                <div class="block">
+                  <p class="hint" style="margin:0 0 12px" id="keyHelp" data-i18n="optKeyHelp">A key of your own lifts the ceiling.</p>
+                  <div class="keyrow" style="margin-bottom:12px">
+                    <select id="keyWho">
+                      <option value="openai">OpenAI</option>
+                      <option value="anthropic">Anthropic</option>
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openrouter">OpenRouter</option>
+                    </select>
+                    <input type="password" id="keyValue" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <button class="wide" id="keySave" data-i18n="optKeySave">Save the key</button>
+                  <button class="wide" id="keyDrop" hidden data-i18n="optKeyDrop">Remove the key</button>
+                  <div class="state" id="keyState" hidden></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
 
-        <div class="row">
-          <div class="text">
-            <b data-i18n="optPause">Pause the video</b>
-            <span data-i18n="optPauseHelp">When you pick a word out of a subtitle.</span>
+        <section id="devices">
+          <h2 data-i18n="optDevicesTitle">Other devices</h2>
+          <p class="help"></p>
+          <div class="devices">
+            <div class="panel pad device">
+              <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+              <b data-i18n="optDesktopTitle">On your computer</b>
+              <p data-i18n="optDesktopHelp">Subtitles in VLC and text in any program.</p>
+              <button class="wide" id="getProgram" data-i18n="optDesktopGet">Download for Windows</button>
+            </div>
+            <div class="panel pad device">
+              <div class="icon"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></div>
+              <b data-i18n="optPhoneTitle">On your phone</b>
+              <p data-i18n="optPhoneHelp">The same words, with revision and search.</p>
+              <button class="wide" id="getPhone" data-i18n="optPhoneGet">Download for Android</button>
+            </div>
           </div>
-          <label class="switch"><input type="checkbox" id="pauseVideo" /><i></i></label>
-        </div>
-        <div class="row">
-          <div class="text">
-            <b data-i18n="optSpaceLine">Space reads the line</b>
-            <span data-i18n="optSpaceLineHelp">The caption on screen, translated when you pause.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="spaceLine" /><i></i></label>
-        </div>
-        <div class="row" id="spaceSavesRow">
-          <div class="text">
-            <b data-i18n="optSpaceSaves">Keep what space read</b>
-            <span data-i18n="optSpaceSavesHelp">Otherwise the line is only shown.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="spaceSaves" /><i></i></label>
-        </div>
-        <div style="margin-top:14px" id="spaceSitesBlock">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optSites">Space only on these sites</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optSitesHelp">One address per line. Empty means every site.</p>
-          <textarea id="subtitleSites" spellcheck="false" placeholder="rezka.ag&#10;netflix.com"></textarea>
-        </div>
-        <div class="row">
-          <div class="text">
-            <b data-i18n="optCompact">Short card</b>
-            <span data-i18n="optCompactHelp">Only the meaning: no synonyms, no notes.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="compactCard" /><i></i></label>
-        </div>
-        <div class="row">
-          <div class="text">
-            <b data-i18n="optSpeak">Read the word aloud</b>
-            <span data-i18n="optSpeakHelp">Says the English out loud.</span>
-          </div>
-          <label class="switch"><input type="checkbox" id="speak" /><i></i></label>
-        </div>
-        <div style="margin-top:18px">
-          <b style="font-size:14.5px; font-weight:620" data-i18n="optBlocked">Stay off these sites</b>
-          <p class="hint" style="margin-top:2px" data-i18n="optBlockedHelp">One address per line.</p>
-          <textarea id="blocked" spellcheck="false" placeholder="paypal.com&#10;mail.google.com"></textarea>
-        </div>
-      </section>
-
-      <footer>
-        <a href="https://subtitlenotes.com/privacy" target="_blank" rel="noreferrer"
-           data-i18n="optPrivacy">Privacy policy</a>
-        <a href="#" id="export" data-i18n="popupExport">Export for Anki</a>
-      </footer>
-    </main>
+        </section>
+        <footer class="foot">
+          <a href="welcome.html" target="_blank" data-i18n="optHowItWorks">How it works</a>
+          <a href="#" id="export" data-i18n="popupExport">Export for Anki</a>
+          <a href="https://subtitlenotes.com/privacy" target="_blank" rel="noreferrer" data-i18n="optPrivacy">Privacy policy</a>
+        </footer>
+      </main>
+    </div>
 
     <div class="toast" id="toast" data-i18n="optSavedToast">Saved</div>
+    <script src="compat.js"></script>
     <script src="settings.js"></script>
     <script src="qr.js"></script>
+    <script src="speech.js"></script>
     <script src="options.js"></script>
+    <script src="field.js"></script>
   </body>
 </html>

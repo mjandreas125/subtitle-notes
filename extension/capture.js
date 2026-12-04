@@ -58,7 +58,9 @@
         .pick[data-on="1"] { transform: none; }
       }
       * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-      .layer { position: fixed; top: 0; left: 0;
+      /* The card is written in the reader's language, whatever direction the
+         page under it runs in: an Arabic page must not right-align Russian. */
+      .layer { position: fixed; top: 0; left: 0; direction: ltr; text-align: left;
         --paper: #faf8f4; --ink: #14201c; --soft: #6b7a74; --hair: #e2ddd3;
         --accent: #1e7a4c; --wash: #e7f2ea; --shade: 12 32 24;
       }
@@ -106,6 +108,24 @@
       }
       .card.small .syn, .card.small .note, .card.small .seen,
       .card.small .row, .card.small .say, .card.small .sentence { display: none; }
+      /* The short card's one control: hearing the words. It sits at the end of
+         the meaning, where the eye already is. */
+      .card.small .say.listen { display: block; color: var(--accent); }
+      /* Why another voice answered: a soft note under the meaning. */
+      .voice-note {
+        display: flex; align-items: flex-start; gap: 7px; margin-top: 9px; padding: 7px 10px 7px 8px;
+        max-width: 276px; border-radius: 9px; background: var(--wash); color: var(--ink);
+        font-size: 12px; font-weight: 550; line-height: 1.38;
+        animation: sn-settle .22s cubic-bezier(.2,.7,.3,1) both;
+      }
+      .voice-note svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; color: var(--accent); }
+      @media (prefers-reduced-motion: reduce) { .voice-note { animation: none; } }
+      /* The dictionary's other senses: quiet, one line of them. */
+      .variants { margin-top: 5px; font-size: 12.5px; font-weight: 500; color: var(--soft); line-height: 1.4; }
+      .term-row { display: flex; align-items: center; gap: 8px; }
+      .term-row .term { flex: 1 1 auto; min-width: 0; }
+      .card:not(.small) .term-row { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--hair); }
+      .card:not(.small) .term-row .term { margin: 0; padding: 0; border: 0; }
       .card.small .wait span { background: var(--accent); }
       .card.small .head.keep { display: block; font-size: 14px; color: var(--ink); }
       .card.small .row.keep { display: flex; margin-top: 9px; }
@@ -185,6 +205,16 @@
       }
       button.say svg { width: 15px; height: 15px; display: block; }
       button.say:hover { background: var(--wash); }
+      button.say.listen {
+        margin-left: 0; padding: 4px; border-radius: 8px; color: var(--accent); background: var(--wash);
+      }
+      button.say.listen svg { width: 20px; height: 20px; }
+      .card.small button.say.listen:hover, button.say.listen:hover { filter: brightness(.96); }
+      /* Sounding: the outer wave breathes. Failed: greyed, and the title says why. */
+      button.say[data-state="playing"] svg path:last-child { animation: sn-wave .7s ease-in-out infinite alternate; }
+      button.say[data-state="fail"] { color: var(--soft); opacity: .55; }
+      @keyframes sn-wave { from { opacity: .2; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { button.say[data-state="playing"] svg path:last-child { animation: none; } }
 
       .muted { font-size: 13.5px; color: var(--soft); line-height: 1.5; }
       /* Writing your own wording: one line, no dialogue, no form. */
@@ -234,9 +264,11 @@
       // pages that were already open. It can still draw, but it can no longer
       // reach the extension, and the only cure is refreshing the page.
       if (!chrome.runtime?.id) return resolve({ ok: false, error: t('reloaded') });
+      // Promise form: Chrome and Firefox both answer it the same way.
       try {
-        chrome.runtime.sendMessage(message, (reply) =>
-          resolve(reply ?? { ok: false, error: t('reloaded') }),
+        chrome.runtime.sendMessage(message).then(
+          (reply) => resolve(reply ?? { ok: false, error: t('reloaded') }),
+          () => resolve({ ok: false, error: t('reloaded') }),
         );
       } catch (_) {
         resolve({ ok: false, error: t('reloaded') });
@@ -255,6 +287,33 @@
   /// corner it stays put, which is what you want when the same spot on screen
   /// should always hold the answer.
   function place(node, rect) {
+    // Remembered, so a note added later can re-place the card where it was.
+    if (rect) node._rect = rect;
+    position(node, rect ?? node._rect ?? null);
+    morph(node);
+  }
+
+  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  /// The waiting shape grows into the answer: size and position travel
+  /// together, and the new words settle in as they go (the "swap" animation).
+  function morph(node) {
+    const from = node._from;
+    node._from = null;
+    if (!from || !from.width || calm()) return;
+    const to = node.getBoundingClientRect();
+    if (Math.abs(from.width - to.width) < 1 && Math.abs(from.height - to.height) < 1 &&
+        Math.abs(from.left - to.left) < 1 && Math.abs(from.top - to.top) < 1) return;
+    node.getAnimations?.().forEach((animation) => animation.cancel());
+    node.style.overflow = 'hidden';
+    const run = node.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, width: `${from.width}px`, height: `${from.height}px` },
+      { transform: 'translate(0, 0)', width: `${to.width}px`, height: `${to.height}px` },
+    ], { duration: 260, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+    run.onfinish = run.oncancel = () => { node.style.overflow = ''; };
+  }
+
+  function position(node, rect) {
     const gap = 8;
     const width = node.offsetWidth || 330;
     const height = node.offsetHeight || 120;
@@ -296,6 +355,9 @@
   /// switched. Restarting the animation needs the class off, a reflow, and the
   /// class on again; without the reflow the browser sees no change at all.
   function paint(node, html) {
+    // Where and how big the card was, so place() can carry it to its new
+    // shape instead of letting it jump there.
+    if (node.isConnected) node._from = node.getBoundingClientRect();
     node.innerHTML = html;
     node.classList.remove('swap');
     void node.offsetWidth;
@@ -381,20 +443,78 @@
     });
   }
 
-  /// Hearing the word matters as much as reading it. The server identifies
-  /// the subtitle's language while translating, so a French or Spanish line
-  /// is no longer forced through an English browser voice.
-  function speak(text, sourceLanguage) {
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const code = String(sourceLanguage || '').toLowerCase();
-      utterance.lang = /^[a-z]{2,3}$/.test(code) ? code : navigator.language;
-      utterance.rate = 0.92;
-      window.speechSynthesis.speak(utterance);
-    } catch (_) {
-      // No voices installed; the card is still perfectly readable.
+  /// The language the page says the selected words are in, if it says.
+  function pageLanguage() {
+    const node = window.getSelection()?.anchorNode;
+    const element = node?.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    return (element?.closest?.('[lang]')?.getAttribute('lang') || document.documentElement.lang || '').trim();
+  }
+
+  /// Hearing the words matters as much as reading them. The worker picks the
+  /// voice - the best one this browser has for the language, or the one chosen
+  /// in the settings - and plays it outside the page, so no site can mute it.
+  ///
+  /// The same button pressed again soon after says it slowly, the way a
+  /// dictionary's speaker does.
+  let lastSaid = { text: '', at: 0 };
+
+  async function speak(button, { text, lang, context }) {
+    const again = lastSaid.text === text && Date.now() - lastSaid.at < 6000;
+    lastSaid = { text, at: again ? 0 : Date.now() };
+    if (button) {
+      button.dataset.state = 'playing';
+      button.title = t('listen');
     }
+    const reply = await ask({ type: 'speak', text, lang, context, pageLang: pageLanguage(), slow: again });
+    if (!button) return;
+    const card = button?.closest?.('.card') ?? panel;
+    if (reply.ok) {
+      // Long enough to read as "it is speaking", not tied to the real length,
+      // which the worker does not wait for.
+      if (button) {
+        setTimeout(() => { if (button.dataset.state === 'playing') delete button.dataset.state; },
+          Math.min(4000, 700 + text.length * (again ? 110 : 60)));
+        button.title = t('listenAgain');
+      }
+      // Director's Cut's natural voice was meant to speak and another did:
+      // say why, once, under the meaning.
+      const notes = {
+        speech_day_full: t('voiceDayFull'), speech_unavailable: t('voiceUnavailable'),
+        no_voice: t('voiceNoNatural'), pro_required: t('voiceProEnded'),
+      };
+      if (reply.data?.notice && notes[reply.data.notice]) voiceNote(card, notes[reply.data.notice]);
+    } else {
+      if (button) {
+        button.dataset.state = 'fail';
+        button.title = reply.error === 'no-voice' ? t('listenNoVoice') : t('failed');
+      }
+      voiceNote(card, reply.error === 'no-voice' ? t('listenNoVoice') : t('failed'));
+    }
+  }
+
+  const NOTE_ICON =
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+    + '<path d="M8 7.2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/></svg>';
+
+  /// A quiet line under the meaning about the voice that answered. The card
+  /// grows to make room for it instead of jumping.
+  function voiceNote(card, text) {
+    if (!card || !card.isConnected || !text) return;
+    card.querySelector('.voice-note')?.remove();
+    card._from = card.getBoundingClientRect();
+    const note = element('voice-note', `${NOTE_ICON}<span>${escape(text)}</span>`);
+    note.setAttribute('role', 'status');
+    const anchor = card.querySelector('.term-row, .head, .term');
+    if (anchor) anchor.insertAdjacentElement('afterend', note);
+    else card.appendChild(note);
+    place(card, card._rect);
+  }
+
+  /// The speaker button, when the reader has not switched it off.
+  function listenButton(text, lang, extraClass = '') {
+    if (settings.listenButton === false || !String(text || '').trim()) return '';
+    return `<button class="say${extraClass}" id="say" type="button" title="${escape(t('listen'))}" aria-label="${escape(t('listen'))}"`
+      + ` data-say="${escape(text)}" data-say-lang="${escape(lang || '')}">${SPEAKER}</button>`;
   }
 
   /// What the card says: what the selected words mean, and nothing else.
@@ -423,29 +543,45 @@
     // The whole line, only when it is a different sentence from the answer -
     // which it is not when the whole line is what was selected.
     const line = info.translation && info.translation !== meaning ? info.translation : '';
-    const spoken = info.term_en && info.term_en.toLowerCase() !== text.toLowerCase() ? info.term_en : text;
-    if (compact()) return `<div class="term">${escape(meaning)}</div>`;
+    // What is spoken is what was selected: the words on screen, in their own
+    // language, not the translation.
+    const listen = listenButton(text, info.source_language || info.source_lang, ' listen');
+    if (compact()) {
+      return listen
+        ? `<div class="term-row"><div class="term">${escape(meaning)}</div>${listen}</div>`
+        : `<div class="term">${escape(meaning)}</div>`;
+    }
     return `
-      <div class="head">${escape(meaning)}<button class="say" id="say" title="${escape(t('listen'))}" data-say="${escape(spoken)}" data-say-lang="${escape(info.source_language || '')}">🔊</button></div>
+      <div class="head">${escape(meaning)}${listen}</div>
       ${line ? `<div class="sentence">${escape(line)}</div>` : ''}`;
   }
 
   /// The dictionary's answer uses the same card shape as the careful reading.
-  const quickHtml = (translation) => meaningHtml({ focus_translation: translation }, '');
+  const quickHtml = (translation, text, sourceLanguage) =>
+    meaningHtml({ focus_translation: translation, source_language: sourceLanguage }, text);
 
   /// The shape of an answer that has not arrived yet.
   const waitingHtml = () => '<div class="wait"><span></span><span></span></div>';
 
   /// Wires up whatever optional controls the freshly written card contains.
-  function activate(node, { spokenText, seen } = {}) {
+  ///
+  /// `said` is what to read aloud when the card opens - when the reader asked
+  /// for that - and works with the speaker button switched off as well.
+  function activate(node, { said, seen, context = '' } = {}) {
     const say = node.querySelector('#say');
     if (say) {
+      // Pressing the speaker must not count as a click on the page under it,
+      // nor take the selection away.
+      say.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      });
       say.addEventListener('click', (event) => {
         event.stopPropagation();
-        speak(say.dataset.say, say.dataset.sayLang);
+        speak(say, { text: say.dataset.say, lang: say.dataset.sayLang, context });
       });
-      if (settings.speak && spokenText) speak(say.dataset.say, say.dataset.sayLang);
     }
+    if (settings.speak && said?.text) speak(say, { ...said, context });
     if (seen > 1) {
       node.querySelector('.head')?.insertAdjacentHTML(
         'afterend',
@@ -476,7 +612,10 @@
 
   /// Reading without keeping: what space does to the line on screen, and what
   /// the chip offers. Nothing is saved unless the button is pressed.
-  async function showCard(rect, text, context, media, timecodeMs = null) {
+  async function showCard(rect, text, context, media, timecodeMs = null, force = false) {
+    // Nothing for a careful reading to read: the dictionary answers it, at
+    // once and without spending one of the day's readings.
+    if (!force && !wantsContext(text, context)) return showQuickCard(rect, text, context, media, timecodeMs);
     close();
     reparent();
     dress(window.getSelection()?.anchorNode ?? document.body);
@@ -501,27 +640,57 @@
       return;
     }
 
+    // Kept on the short card too: a careful reading no longer saves itself, so
+    // without this button the short card had no way to keep the word at all.
     paint(panel, `${meaningHtml(reply.data, text)}
-      <div class="row"><button id="save">${t('save')}</button><button class="ghost" id="close">${t('close')}</button></div>`);
-    activate(panel, { spokenText: true });
+      <div class="row keep"><button id="save">${t('save')}</button><button class="ghost" id="close">${t('close')}</button></div>`);
+    activate(panel, { said: { text, lang: reply.data.source_language || reply.data.source_lang }, context });
     place(panel, rect);
+    wireSave(panel, { text, context, media, timecodeMs });
+  }
 
-    panel.querySelector('#close').addEventListener('click', close);
-    const save = panel.querySelector('#save');
-    save.addEventListener('click', async () => {
+  /// The Save and Close buttons of a card that only showed a meaning.
+  function wireSave(node, { text, context, media, timecodeMs }) {
+    node.querySelector('#close')?.addEventListener('click', close);
+    const save = node.querySelector('#save');
+    save?.addEventListener('click', async () => {
       save.disabled = true;
       save.textContent = t('saving');
       const saved = await ask({ type: 'capture', text, context, ...where(media), timecodeMs });
-      if (!panel) return;
+      if (panel !== node) return;
       save.textContent = saved.ok ? (saved.data.reused ? t('savedAlready') : t('saved')) : t('failed');
-      if (saved.ok) setTimeout(close, 900);
+      if (saved.ok) setTimeout(() => { if (panel === node) close(); }, 900);
       else save.disabled = false;
     });
   }
 
+  /// Whether the words around a selection can change what it means.
+  ///
+  /// A phrase always can: an idiom is more than its words. A single word can
+  /// only when there is a sentence around it to decide between its senses. A
+  /// word on its own - a heading, a button, a one-word subtitle, a whole line
+  /// selected - has nothing to be read against, and a reading model asked
+  /// about it can only guess one sense where a dictionary lists them all.
+  function wantsContext(text, context) {
+    const words = String(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+    // Writing without spaces: a run of more than two characters is already
+    // a phrase.
+    if (/[぀-ヿ㐀-鿿가-힯฀-๿]/u.test(text)) return String(text).trim().length > 2 && hasSentence(text, context);
+    if (words.length !== 1) return true;
+    return hasSentence(text, context);
+  }
+
+  /// At least a couple of other words around the selection.
+  function hasSentence(text, context) {
+    const around = String(context || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+    const own = String(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+    return around.length - own.length >= 2;
+  }
+
   /// The quick route is deliberately dictionary-only: it appears as soon as
   /// the network can answer and does not consume one of the daily contextual
-  /// readings. A careful reading remains one Ctrl-selection away.
+  /// readings. A careful reading remains one button away - offered only when
+  /// there is context for it to read.
   async function showQuickCard(rect, text, context = '', media = null, timecodeMs = null) {
     close();
     reparent();
@@ -539,10 +708,17 @@
       place(mine, rect);
       return;
     }
-    paint(mine, `${quickHtml(reply.data.translation)}<div class="row"><button id="careful">${t('optSelectionCareful')}</button><button class="ghost" id="close">${t('close')}</button></div>`);
-    mine.querySelector('#close')?.addEventListener('click', close);
-    mine.querySelector('#careful')?.addEventListener('click', () => showCard(rect, text, context, media, timecodeMs));
+    const variants = (reply.data.variants || []).slice(0, 4);
+    const careful = wantsContext(text, context);
+    paint(mine, `${quickHtml(reply.data.translation, text, reply.data.source_lang)}
+      ${variants.length ? `<div class="variants">${variants.map(escape).join(' · ')}</div>` : ''}
+      <div class="row keep"><button id="save">${t('save')}</button>
+        ${careful ? `<button class="ghost" id="careful">${t('optSelectionCareful')}</button>` : ''}
+        ${compact() ? '' : `<button class="ghost" id="close">${t('close')}</button>`}</div>`);
+    activate(mine, { said: { text, lang: reply.data.source_lang }, context });
+    mine.querySelector('#careful')?.addEventListener('click', () => showCard(rect, text, context, media, timecodeMs, true));
     place(mine, rect);
+    wireSave(mine, { text, context, media, timecodeMs });
   }
 
   /// Where a selection came from, in the shape the worker wants it. Callers
@@ -621,7 +797,11 @@
         ${compact() ? '' : `<button class="ghost" id="rerun">${t('rerun')}</button>
         <button class="ghost" id="mine">${t('mine')}</button>`}
       </div>`);
-    activate(panel, { seen: Number(saved.data.seen_count) || 1 });
+    activate(panel, {
+      seen: Number(saved.data.seen_count) || 1,
+      said: settled ? { text, lang: saved.data.source_lang } : null,
+      context,
+    });
 
     // A second opinion on a card that is already saved: the server re-reads the
     // line with the slower model, which is not the answer the fast one gave.
@@ -643,10 +823,11 @@
             translation: fresh.data.translation,
             term_en: fresh.data.focus_phrase || fresh.data.focus_word,
             focus_translation: fresh.data.focus_translation,
+            source_language: fresh.data.source_lang,
           },
           text,
         ));
-      activate(mine, { seen: Number(fresh.data.seen_count) || 1 });
+      activate(mine, { seen: Number(fresh.data.seen_count) || 1, context });
       place(mine, rect);
     });
 

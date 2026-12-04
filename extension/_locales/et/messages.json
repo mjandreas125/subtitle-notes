@@ -174,10 +174,10 @@
     "message": "Kui valid subtiitrist sõna."
   },
   "optSpeak": {
-    "message": "Ütle sõna ette"
+    "message": "Loe kohe ette"
   },
   "optSpeakHelp": {
-    "message": "Loeb ingliskeelse sõna ette, kui kaart avaneb."
+    "message": "Ütleb valitud sõnad kohe, kui kaart avaneb."
   },
   "optBlocked": {
     "message": "Ära tööta neil saitidel"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Seaded"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Kuidas see töötab"
-  },
-  "tourMeaning": {
-    "message": "a record - karistusregistri kanne"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Kellelgi pole vaja karistusregistri kannet.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Salvestatud kogusse"
-  },
-  "tourStep1": {
-    "message": "Hoia Ctrl all ja tõmba üle subtiitri"
-  },
-  "tourStep1Body": {
-    "message": "Ilma klahvita jääb mängija puutumata: rida saab lohistada, klõps paneb pausile."
-  },
-  "tourStep2": {
-    "message": "Mujal lihtsalt märgi ära"
-  },
-  "tourStep2Body": {
-    "message": "Leht, PDF, kommentaar. Hoia valides Ctrl+Alt all ja see salvestub kohe."
-  },
-  "tourStep3": {
-    "message": "Kõik jõuab ühte kogusse"
-  },
-  "tourStep3Body": {
-    "message": "Sama Google’i konto telefonis, brauseris ja arvutis."
-  },
-  "tourConnect": {
-    "message": "Ühenda konto"
-  },
-  "tourLater": {
-    "message": "Hiljem"
-  },
   "optDesktopTitle": {
     "message": "Arvutis"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Laadi alla Androidile",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Ka arvutisse"
-  },
-  "tourPhone": {
-    "message": "Ja telefoni",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Lühike kaart"
@@ -381,19 +326,19 @@
     "message": "Vali midagi ja selle kõrvale ilmub väike märk. Vajuta seda ja rida loetakse - klahve pole vaja all hoida."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Tasuta"
   },
   "optPlanGet": {
-    "message": "Vaata Pro"
+    "message": "Vaata Director’s Cut’i"
   },
   "optPlanHelp": {
-    "message": "Kümme lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis sõnastikust, mitte terve rea lugemisest."
+    "message": "Kümme lugemist päevas on tasuta. Sõnad salvestuvad ka pärast seda - tähendus tuleb siis sõnastikust, mitte terve rea lugemisest. Director’s Cut ütleb ka iga sõna Microsofti loomuliku häälega igas brauseris."
   },
   "optPlanOnHelp": {
-    "message": "Päevalimiiti pole. Iga sõna loetakse hoolikalt, ükskõik mitu neid päevas salvestad."
+    "message": "Päevalimiiti pole. Iga sõna loetakse hoolikalt, ükskõik mitu neid päevas salvestad. Director’s Cut ütleb ka iga sõna Microsofti loomuliku häälega igas brauseris."
   },
   "optKeyHelp": {
     "message": "Oma võti võtab lae maha. See krüpteeritakse serveris kohe saabudes ja seda ei näidata enam kunagi - ei siin ega mujal."
@@ -410,15 +355,48 @@
   "optWorking": {
     "message": "Hetk…"
   },
-  "optTranslationTitle": { "message": "Kiire ja täpne tõlge" },
-  "optTranslationHelp": { "message": "Hoia valides all Alt kiirtõlke jaoks. Ctrl käivitab alati konteksti arvestava täpse tõlke." },
-  "optSelectionTitle": { "message": "Pärast teksti valimist" },
-  "optSelectionHelp": { "message": "Vali, mida tavaline hiirega valimine teeb. Ctrl on alati täpne, Alt alati kiire." },
-  "optSelectionButton": { "message": "Näita nuppu" }, "optSelectionQuick": { "message": "Kiire" }, "optSelectionCareful": { "message": "Täpne" },
-  "optSelectionAutoSave": { "message": "Salvesta tavalised valikud automaatselt" },
-  "optSelectionAutoSaveHelp": { "message": "Sisselülitamisel salvestatakse valitud tekst ka sinu kogusse." },
-  "optSelectionSideTitle": { "message": "Valiku juures" }, "optSelectionSideHelp": { "message": "Vali, kas kaart ilmub märgitud teksti kohale või alla. Automaatne väldib ekraani serva." },
-  "optSelectionSideAuto": { "message": "Automaatne" }, "optSelectionSideAbove": { "message": "Ülal" }, "optSelectionSideBelow": { "message": "All" },
+  "optTranslationTitle": {
+    "message": "Kiire ja täpne tõlge"
+  },
+  "optTranslationHelp": {
+    "message": "Hoia valides all Alt kiirtõlke jaoks. Ctrl käivitab alati konteksti arvestava täpse tõlke."
+  },
+  "optSelectionTitle": {
+    "message": "Pärast teksti valimist"
+  },
+  "optSelectionHelp": {
+    "message": "Vali, mida tavaline hiirega valimine teeb. Ctrl on alati täpne, Alt alati kiire."
+  },
+  "optSelectionButton": {
+    "message": "Näita nuppu"
+  },
+  "optSelectionQuick": {
+    "message": "Kiire"
+  },
+  "optSelectionCareful": {
+    "message": "Täpne"
+  },
+  "optSelectionAutoSave": {
+    "message": "Salvesta tavalised valikud automaatselt"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Sisselülitamisel salvestatakse valitud tekst ka sinu kogusse."
+  },
+  "optSelectionSideTitle": {
+    "message": "Valiku juures"
+  },
+  "optSelectionSideHelp": {
+    "message": "Vali, kas kaart ilmub märgitud teksti kohale või alla. Automaatne väldib ekraani serva."
+  },
+  "optSelectionSideAuto": {
+    "message": "Automaatne"
+  },
+  "optSelectionSideAbove": {
+    "message": "Ülal"
+  },
+  "optSelectionSideBelow": {
+    "message": "All"
+  },
   "optLinkTitle": {
     "message": "Ühenda telefon"
   },
@@ -447,11 +425,155 @@
     "message": "Kinnita"
   },
   "optDevicesNote": {
-    "message": "Tasuta konto võib olla korraga sisse logitud kahes seadmes, Pro ükskõik mitmes."
+    "message": "Tasuta konto võib olla korraga sisse logitud kahes seadmes, Director’s Cut ükskõik mitmes."
   },
   "optDeviceLimitAsk": {
     "message": "See konto on juba kahes seadmes sisse logitud – rohkem tasuta konto ei luba. Kas ühendada lahti kõige kauem kasutamata seade ja ühendada see?"
   },
-  "optButtonModeTitle": { "message": "Valiku kõrval oleva nupu vajutamisel" },
-  "optButtonModeHelp": { "message": "Täpne ootab kontekstiga tõlget; Kiire näitab kiiret vastet. Automaatne salvestamine kasutab siiski Smart-lugemist." }
+  "optButtonModeTitle": {
+    "message": "Valiku kõrval oleva nupu vajutamisel"
+  },
+  "optButtonModeHelp": {
+    "message": "Täpne ootab kontekstiga tõlget; Kiire näitab kiiret vastet. Automaatne salvestamine kasutab siiski Smart-lugemist."
+  },
+  "quickTranslation": {
+    "message": "Tõlge"
+  },
+  "quickListen": {
+    "message": "Kuulamisnupp"
+  },
+  "quickSpeak": {
+    "message": "Loe kohe ette"
+  },
+  "quickAutoSave": {
+    "message": "Salvesta kohe"
+  },
+  "quickSite": {
+    "message": "Sellel saidil"
+  },
+  "popupTune": {
+    "message": "Kohanda menüüd"
+  },
+  "listenAgain": {
+    "message": "Vajuta uuesti, et kuulata aeglasemalt"
+  },
+  "listenNoVoice": {
+    "message": "Selles brauseris pole selle keele jaoks häält"
+  },
+  "optMenuTitle": {
+    "message": "Tööriistariba menüü"
+  },
+  "optMenuHelp": {
+    "message": "Vali, millised seaded on näha, kui klõpsad Subtitle Notesi ikoonil, ja lohista need soovitud järjekorda."
+  },
+  "optMenuUp": {
+    "message": "Liiguta üles"
+  },
+  "optMenuDown": {
+    "message": "Liiguta alla"
+  },
+  "optVoiceTitle": {
+    "message": "Hääldus"
+  },
+  "optListen": {
+    "message": "Kuulamisnupp"
+  },
+  "optListenHelp": {
+    "message": "Väike kõlar kaardil ütleb valitud sõnad nende enda keeles. Vajuta uuesti, et kuulata aeglasemalt."
+  },
+  "optVoice": {
+    "message": "Hääl"
+  },
+  "optVoiceHelp": {
+    "message": "Iga keele parim hääl valitakse automaatselt: esmalt loomulikud hääled, siis Google’i omad. Siin saad iga keele jaoks valida teise."
+  },
+  "optVoiceAuto": {
+    "message": "Automaatne: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google’i tõlge (võrgus)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "Kõige elutruumad hääled – Microsofti loomulikud hääled – on Edge’i brauseris peaaegu kõigi keelte jaoks, ja Subtitle Notes töötab ka seal."
+  },
+  "optVoiceLanguage": {
+    "message": "Keel"
+  },
+  "welSkip": {
+    "message": "Jäta vahele"
+  },
+  "welNext": {
+    "message": "Edasi"
+  },
+  "welBegin": {
+    "message": "Alustame"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Hoia Ctrl subtiitri kohal all"
+  },
+  "welVideoBody": {
+    "message": "Kui video mängib, hoia Ctrl all ja tõmba hiirega üle subtiitri sõnade. Pilt peatub sellel kaadril ja otse sõnade kohale ilmub, mida need selles stseenis tähendavad – valmis salvestamiseks. Klõps videol ja see jätkub."
+  },
+  "welVideoNote": {
+    "message": "Ilma Ctrl-ita jääb mängija puutumata. Alt Ctrl-i asemel annab kiire sõnaraamatuvaste."
+  },
+  "welPageTitle": {
+    "message": "Igal lehel lihtsalt vali tekst"
+  },
+  "welPageBody": {
+    "message": "Vali sõnad artiklis, kommentaaris või PDF-is ja klõpsa nende lõpus olevat väikest rohelist märki. Kõlar ütleb need ette nende enda keeles."
+  },
+  "welPageNote": {
+    "message": "Subtitle Notesi ikoon tööriistaribal hoiab kõige sagedamini muudetavad seaded ühe klõpsu kaugusel."
+  },
+  "welRepeatTitle": {
+    "message": "Sõnad tulevad tagasi, kuni jäävad meelde"
+  },
+  "welRepeatBody": {
+    "message": "Kõigepealt päeva pärast, siis kolme, siis nädala pärast. Mis ununeb, seda näidatakse sagedamini."
+  },
+  "welDays": {
+    "message": "päeva korduste vahel"
+  },
+  "welMeaning": {
+    "message": "kellelgi pole vaja karistusregistri kannet"
+  },
+  "optHowItWorks": {
+    "message": "Kuidas see töötab"
+  },
+  "optCarefulKey": {
+    "message": "Täpse tõlke klahv"
+  },
+  "optDevicesTitle": {
+    "message": "Teised seadmed"
+  },
+  "optNavLabel": {
+    "message": "Seadete jaotised"
+  },
+  "optVoicePremium": {
+    "message": "Microsofti loomulik hääl (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Director’s Cut’iga on igal keelel Microsofti loomulik hääl igas brauseris – ka neil keeltel, millele selles brauseris häält pole."
+  },
+  "voiceDayFull": {
+    "message": "Loomulikud hääled puhkavad homseni – praegu kõlab tavaline hääl."
+  },
+  "voiceUnavailable": {
+    "message": "Loomulik hääl pole praegu saadaval – kõlab tavaline."
+  },
+  "voiceNoNatural": {
+    "message": "Selle keele jaoks pole loomulikku häält – kõlab tavaline."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut on lõppenud – kõlab tavaline hääl."
+  }
 }

@@ -174,10 +174,10 @@
     "message": "Altyazıdan bir kelime seçtiğinde."
   },
   "optSpeak": {
-    "message": "Kelimeyi sesli oku"
+    "message": "Hemen sesli oku"
   },
   "optSpeakHelp": {
-    "message": "Kart açıldığında İngilizce kelimeyi seslendirir."
+    "message": "Kart açılır açılmaz seçilen kelimeleri söyler."
   },
   "optBlocked": {
     "message": "Bu sitelerde çalışma"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Ayarlar"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Nasıl çalışır"
-  },
-  "tourMeaning": {
-    "message": "a record - sabıka kaydı"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Kimse sabıka istemez.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Kütüphanenize kaydedildi"
-  },
-  "tourStep1": {
-    "message": "Ctrl tuşunu basılı tutup altyazının üzerinde sürükleyin"
-  },
-  "tourStep1Body": {
-    "message": "Tuş olmadan oynatıcı aynı kalır: satır sürüklenir, tıklama duraklatır."
-  },
-  "tourStep2": {
-    "message": "Diğer her yerde sadece seçin"
-  },
-  "tourStep2Body": {
-    "message": "Sayfa, PDF, yorum. Ctrl+Alt ile hemen kaydedilir."
-  },
-  "tourStep3": {
-    "message": "Her şey tek bir kütüphaneye gider"
-  },
-  "tourStep3Body": {
-    "message": "Telefonda, tarayıcıda ve bilgisayarda aynı Google hesabı."
-  },
-  "tourConnect": {
-    "message": "Hesabı bağla"
-  },
-  "tourLater": {
-    "message": "Sonra"
-  },
   "optDesktopTitle": {
     "message": "Bilgisayarda"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Android için indir",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Bilgisayar için de"
-  },
-  "tourPhone": {
-    "message": "Bir de telefona",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Kısa kart"
@@ -381,19 +326,19 @@
     "message": "Bir şey seçtiğinde yanında küçük bir işaret belirir. Ona tıkla, cümle okunur - tuş basılı tutmaya gerek yok."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Ücretsiz"
   },
   "optPlanGet": {
-    "message": "Pro'ya bak"
+    "message": "Director’s Cut’a bak"
   },
   "optPlanHelp": {
-    "message": "Günde on okuma ücretsiz. Kelimeler bundan sonra da kaydedilir - anlam, tüm satırın okunması yerine sözlükten gelir."
+    "message": "Günde on okuma ücretsiz. Kelimeler bundan sonra da kaydedilir - anlam, tüm satırın okunması yerine sözlükten gelir. Director’s Cut ayrıca her kelimeyi her tarayıcıda Microsoft’un doğal sesiyle seslendirir."
   },
   "optPlanOnHelp": {
-    "message": "Günlük sınır yok. Bir günde kaç kelime kaydederseniz kaydedin, her biri dikkatle okunur."
+    "message": "Günlük sınır yok. Bir günde kaç kelime kaydederseniz kaydedin, her biri dikkatle okunur. Director’s Cut ayrıca her kelimeyi her tarayıcıda Microsoft’un doğal sesiyle seslendirir."
   },
   "optKeyHelp": {
     "message": "Kendi anahtarınız sınırı kaldırır. Sunucuya ulaştığı anda şifrelenir ve bir daha asla gösterilmez - ne burada ne de başka bir yerde."
@@ -410,13 +355,48 @@
   "optWorking": {
     "message": "Bir saniye…"
   },
-  "optTranslationTitle": { "message": "Hızlı ve dikkatli çeviri" },
-  "optTranslationHelp": { "message": "Hızlı çeviri için seçim yaparken Alt tuşunu basılı tutun. Ctrl her zaman bağlamı kullanan dikkatli çeviriyi başlatır." },
-  "optSelectionTitle": { "message": "Metni seçtikten sonra" }, "optSelectionHelp": { "message": "Normal fare seçiminin ne yapacağını seçin. Ctrl her zaman dikkatli, Alt her zaman hızlıdır." },
-  "optSelectionButton": { "message": "Düğmeyi göster" }, "optSelectionQuick": { "message": "Hızlı" }, "optSelectionCareful": { "message": "Dikkatli" },
-  "optSelectionAutoSave": { "message": "Normal seçimleri otomatik kaydet" }, "optSelectionAutoSaveHelp": { "message": "Etkinleştirildiğinde seçilen metin kitaplığınıza da kaydedilir." },
-  "optSelectionSideTitle": { "message": "Seçimin yanında" }, "optSelectionSideHelp": { "message": "Kartın seçili metnin üstünde mi altında mı görüneceğini seçin. Otomatik, ekran kenarından kaçınır." },
-  "optSelectionSideAuto": { "message": "Otomatik" }, "optSelectionSideAbove": { "message": "Üstte" }, "optSelectionSideBelow": { "message": "Altta" },
+  "optTranslationTitle": {
+    "message": "Hızlı ve dikkatli çeviri"
+  },
+  "optTranslationHelp": {
+    "message": "Hızlı çeviri için seçim yaparken Alt tuşunu basılı tutun. Ctrl her zaman bağlamı kullanan dikkatli çeviriyi başlatır."
+  },
+  "optSelectionTitle": {
+    "message": "Metni seçtikten sonra"
+  },
+  "optSelectionHelp": {
+    "message": "Normal fare seçiminin ne yapacağını seçin. Ctrl her zaman dikkatli, Alt her zaman hızlıdır."
+  },
+  "optSelectionButton": {
+    "message": "Düğmeyi göster"
+  },
+  "optSelectionQuick": {
+    "message": "Hızlı"
+  },
+  "optSelectionCareful": {
+    "message": "Dikkatli"
+  },
+  "optSelectionAutoSave": {
+    "message": "Normal seçimleri otomatik kaydet"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Etkinleştirildiğinde seçilen metin kitaplığınıza da kaydedilir."
+  },
+  "optSelectionSideTitle": {
+    "message": "Seçimin yanında"
+  },
+  "optSelectionSideHelp": {
+    "message": "Kartın seçili metnin üstünde mi altında mı görüneceğini seçin. Otomatik, ekran kenarından kaçınır."
+  },
+  "optSelectionSideAuto": {
+    "message": "Otomatik"
+  },
+  "optSelectionSideAbove": {
+    "message": "Üstte"
+  },
+  "optSelectionSideBelow": {
+    "message": "Altta"
+  },
   "optLinkTitle": {
     "message": "Telefon bağla"
   },
@@ -445,11 +425,155 @@
     "message": "Onayla"
   },
   "optDevicesNote": {
-    "message": "Ücretsiz hesap aynı anda iki cihazda açık olabilir; Pro ise istediğiniz kadar cihazda."
+    "message": "Ücretsiz hesap aynı anda iki cihazda açık olabilir; Director’s Cut ise istediğiniz kadar cihazda."
   },
   "optDeviceLimitAsk": {
     "message": "Bu hesap zaten iki cihazda açık; ücretsiz hesap için sınır bu. En uzun süredir kullanılmayanın bağlantısı kesilip bu cihaz bağlansın mı?"
   },
-  "optButtonModeTitle": { "message": "Seçimin yanındaki düğmeye basınca" },
-  "optButtonModeHelp": { "message": "Dikkatli bağlamlı çeviriyi bekler; Hızlı kısa bir yanıt gösterir. Otomatik kaydetme yine bir Smart okuma kullanır." }
+  "optButtonModeTitle": {
+    "message": "Seçimin yanındaki düğmeye basınca"
+  },
+  "optButtonModeHelp": {
+    "message": "Dikkatli bağlamlı çeviriyi bekler; Hızlı kısa bir yanıt gösterir. Otomatik kaydetme yine bir Smart okuma kullanır."
+  },
+  "quickTranslation": {
+    "message": "Çeviri"
+  },
+  "quickListen": {
+    "message": "Dinle düğmesi"
+  },
+  "quickSpeak": {
+    "message": "Hemen sesli oku"
+  },
+  "quickAutoSave": {
+    "message": "Hemen kaydet"
+  },
+  "quickSite": {
+    "message": "Bu sitede"
+  },
+  "popupTune": {
+    "message": "Bu menüyü özelleştir"
+  },
+  "listenAgain": {
+    "message": "Yavaş dinlemek için tekrar basın"
+  },
+  "listenNoVoice": {
+    "message": "Bu tarayıcıda bu dil için ses yok"
+  },
+  "optMenuTitle": {
+    "message": "Araç çubuğu menüsü"
+  },
+  "optMenuHelp": {
+    "message": "Subtitle Notes simgesine tıkladığınızda görünecek ayarları seçin ve istediğiniz sıraya sürükleyin."
+  },
+  "optMenuUp": {
+    "message": "Yukarı taşı"
+  },
+  "optMenuDown": {
+    "message": "Aşağı taşı"
+  },
+  "optVoiceTitle": {
+    "message": "Telaffuz"
+  },
+  "optListen": {
+    "message": "Dinle düğmesi"
+  },
+  "optListenHelp": {
+    "message": "Karttaki küçük hoparlör seçilen kelimeleri kendi dillerinde söyler. Daha yavaş dinlemek için tekrar basın."
+  },
+  "optVoice": {
+    "message": "Ses"
+  },
+  "optVoiceHelp": {
+    "message": "Her dil için en iyi ses otomatik seçilir: önce doğal sesler, sonra Google’ınkiler. Buradan herhangi bir dil için başka bir ses seçebilirsiniz."
+  },
+  "optVoiceAuto": {
+    "message": "Otomatik: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Çeviri (çevrimiçi)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "En canlı sesler, Microsoft’un doğal sesleri, neredeyse her dil için Edge tarayıcısıyla gelir ve Subtitle Notes orada da çalışır."
+  },
+  "optVoiceLanguage": {
+    "message": "Dil"
+  },
+  "welSkip": {
+    "message": "Atla"
+  },
+  "welNext": {
+    "message": "İleri"
+  },
+  "welBegin": {
+    "message": "Başla"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Altyazının üzerinde Ctrl’yi basılı tutun"
+  },
+  "welVideoBody": {
+    "message": "Video oynarken Ctrl’yi basılı tutun ve fareyi altyazıdaki kelimelerin üzerinde sürükleyin. Görüntü o karede durur ve kelimelerin bu sahnede ne anlama geldiği hemen üstlerinde belirir, kaydetmeye hazır. Videoya tıkladığınızda oynatma devam eder."
+  },
+  "welVideoNote": {
+    "message": "Ctrl olmadan oynatıcıya dokunulmaz. Ctrl yerine Alt hızlı bir sözlük yanıtı verir."
+  },
+  "welPageTitle": {
+    "message": "Her sayfada sadece seçin"
+  },
+  "welPageBody": {
+    "message": "Bir makalede, yorumda ya da PDF’te kelimeleri seçin ve sonlarındaki küçük yeşil işarete tıklayın. Hoparlör onları kendi dillerinde seslendirir."
+  },
+  "welPageNote": {
+    "message": "Araç çubuğundaki Subtitle Notes simgesi, en sık değiştirdiğiniz ayarları bir tık uzağınızda tutar."
+  },
+  "welRepeatTitle": {
+    "message": "Kelimeler akılda kalana kadar geri gelir"
+  },
+  "welRepeatBody": {
+    "message": "Önce bir gün sonra, sonra üç gün, sonra bir hafta sonra. Unuttuklarınız daha sık gösterilir."
+  },
+  "welDays": {
+    "message": "tekrarlar arasındaki gün"
+  },
+  "welMeaning": {
+    "message": "kimse sabıka kaydı istemez"
+  },
+  "optHowItWorks": {
+    "message": "Nasıl çalışır"
+  },
+  "optCarefulKey": {
+    "message": "Dikkatli çeviri tuşu"
+  },
+  "optDevicesTitle": {
+    "message": "Diğer cihazlar"
+  },
+  "optNavLabel": {
+    "message": "Ayar bölümleri"
+  },
+  "optVoicePremium": {
+    "message": "Microsoft doğal sesi (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Director’s Cut ile her dil, her tarayıcıda Microsoft’un doğal sesine kavuşur – bu tarayıcıda sesi olmayan diller de dahil."
+  },
+  "voiceDayFull": {
+    "message": "Doğal sesler yarına kadar dinleniyor – şu an standart ses çalıyor."
+  },
+  "voiceUnavailable": {
+    "message": "Doğal ses şu anda kullanılamıyor – standart ses çalıyor."
+  },
+  "voiceNoNatural": {
+    "message": "Bu dil için doğal ses yok – standart ses çalıyor."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut sona erdi – standart ses çalıyor."
+  }
 }

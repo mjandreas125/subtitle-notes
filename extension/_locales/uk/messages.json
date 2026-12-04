@@ -174,10 +174,10 @@
     "message": "Коли обираєте слово із субтитра."
   },
   "optSpeak": {
-    "message": "Промовляти слово"
+    "message": "Одразу вимовляти"
   },
   "optSpeakHelp": {
-    "message": "Вимовляє англійське слово, коли відкривається картка."
+    "message": "Вимовляє виділене, щойно відкривається картка."
   },
   "optBlocked": {
     "message": "Не працювати на цих сайтах"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Налаштування"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Як це працює"
-  },
-  "tourMeaning": {
-    "message": "a record - судимість"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Нікому не потрібна судимість.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Збережено в бібліотеку"
-  },
-  "tourStep1": {
-    "message": "Тримайте Ctrl і протягніть по субтитру"
-  },
-  "tourStep1Body": {
-    "message": "Без клавіші плеєр працює як звично: субтитр перетягується, клік ставить на паузу."
-  },
-  "tourStep2": {
-    "message": "В усьому іншому просто виділяйте"
-  },
-  "tourStep2Body": {
-    "message": "Сторінка, PDF, коментар. Затисніть Ctrl+Alt - збережеться одразу."
-  },
-  "tourStep3": {
-    "message": "Усе потрапляє до однієї бібліотеки"
-  },
-  "tourStep3Body": {
-    "message": "Один обліковий запис Google - на телефоні, у браузері та на комп’ютері."
-  },
-  "tourConnect": {
-    "message": "Підключити обліковий запис"
-  },
-  "tourLater": {
-    "message": "Пізніше"
-  },
   "optDesktopTitle": {
     "message": "На комп’ютері"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Завантажити для Android",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Ще й на комп’ютер"
-  },
-  "tourPhone": {
-    "message": "І на телефон",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Коротка картка"
@@ -381,19 +326,19 @@
     "message": "Виділи будь-що — поруч зʼявиться маленький значок. Натисни, і репліку буде розібрано, клавіші тримати не треба."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Безкоштовно"
   },
   "optPlanGet": {
-    "message": "Подивитися Pro"
+    "message": "Подивитися Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Десять розборів на день безкоштовні. Слова зберігаються й далі - тільки зміст береться зі словника, а не з читання всього рядка."
+    "message": "Десять розборів на день безкоштовні. Слова зберігаються й далі - тільки зміст береться зі словника, а не з читання всього рядка. Director’s Cut також вимовляє кожне слово природним голосом Microsoft у будь-якому браузері."
   },
   "optPlanOnHelp": {
-    "message": "Без денного ліміту. Кожне слово розбирається уважно, скільки б ви їх за день не зберегли."
+    "message": "Без денного ліміту. Кожне слово розбирається уважно, скільки б ви їх за день не зберегли. Director’s Cut також вимовляє кожне слово природним голосом Microsoft у будь-якому браузері."
   },
   "optKeyHelp": {
     "message": "Свій ключ знімає стелю. Він шифрується на сервері тієї ж миті, коли надходить, і більше не показується - ні тут, ні деінде."
@@ -410,13 +355,48 @@
   "optWorking": {
     "message": "Секунду…"
   },
-  "optTranslationTitle": { "message": "Швидкий і точний переклад" },
-  "optTranslationHelp": { "message": "Утримуйте Alt під час виділення для швидкого перекладу. Ctrl завжди запускає точний переклад з урахуванням контексту." },
-  "optSelectionTitle": { "message": "Після виділення тексту" }, "optSelectionHelp": { "message": "Виберіть, що робить звичайне виділення мишею. Ctrl завжди точний, Alt завжди швидкий." },
-  "optSelectionButton": { "message": "Показати кнопку" }, "optSelectionQuick": { "message": "Швидкий" }, "optSelectionCareful": { "message": "Точний" },
-  "optSelectionAutoSave": { "message": "Автоматично зберігати звичайні виділення" }, "optSelectionAutoSaveHelp": { "message": "Коли ввімкнено, виділений текст також зберігається у вашій бібліотеці." },
-  "optSelectionSideTitle": { "message": "Біля виділення" }, "optSelectionSideHelp": { "message": "Виберіть, показувати картку над чи під виділеним текстом. Авто уникає краю екрана." },
-  "optSelectionSideAuto": { "message": "Авто" }, "optSelectionSideAbove": { "message": "Зверху" }, "optSelectionSideBelow": { "message": "Знизу" },
+  "optTranslationTitle": {
+    "message": "Швидкий і точний переклад"
+  },
+  "optTranslationHelp": {
+    "message": "Утримуйте Alt під час виділення для швидкого перекладу. Ctrl завжди запускає точний переклад з урахуванням контексту."
+  },
+  "optSelectionTitle": {
+    "message": "Після виділення тексту"
+  },
+  "optSelectionHelp": {
+    "message": "Виберіть, що робить звичайне виділення мишею. Ctrl завжди точний, Alt завжди швидкий."
+  },
+  "optSelectionButton": {
+    "message": "Показати кнопку"
+  },
+  "optSelectionQuick": {
+    "message": "Швидкий"
+  },
+  "optSelectionCareful": {
+    "message": "Точний"
+  },
+  "optSelectionAutoSave": {
+    "message": "Автоматично зберігати звичайні виділення"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Коли ввімкнено, виділений текст також зберігається у вашій бібліотеці."
+  },
+  "optSelectionSideTitle": {
+    "message": "Біля виділення"
+  },
+  "optSelectionSideHelp": {
+    "message": "Виберіть, показувати картку над чи під виділеним текстом. Авто уникає краю екрана."
+  },
+  "optSelectionSideAuto": {
+    "message": "Авто"
+  },
+  "optSelectionSideAbove": {
+    "message": "Зверху"
+  },
+  "optSelectionSideBelow": {
+    "message": "Знизу"
+  },
   "optLinkTitle": {
     "message": "Підключити телефон"
   },
@@ -445,11 +425,155 @@
     "message": "Підтвердити"
   },
   "optDevicesNote": {
-    "message": "Безкоштовний акаунт можна підключити до двох пристроїв одночасно, Pro — до будь-якої кількості."
+    "message": "Безкоштовний акаунт можна підключити до двох пристроїв одночасно, Director’s Cut — до будь-якої кількості."
   },
   "optDeviceLimitAsk": {
     "message": "Акаунт уже підключено до двох пристроїв — це максимум для безкоштовного акаунта. Відключити той, яким користувалися найдавніше, і підключити цей?"
   },
-  "optButtonModeTitle": { "message": "Після натискання кнопки біля виділення" },
-  "optButtonModeHelp": { "message": "Точний чекає на переклад із контекстом; Швидкий показує швидкий результат. Автозбереження все одно використовує Smart-читання." }
+  "optButtonModeTitle": {
+    "message": "Після натискання кнопки біля виділення"
+  },
+  "optButtonModeHelp": {
+    "message": "Точний чекає на переклад із контекстом; Швидкий показує швидкий результат. Автозбереження все одно використовує Smart-читання."
+  },
+  "quickTranslation": {
+    "message": "Переклад"
+  },
+  "quickListen": {
+    "message": "Кнопка «Послухати»"
+  },
+  "quickSpeak": {
+    "message": "Одразу вимовляти"
+  },
+  "quickAutoSave": {
+    "message": "Зберігати одразу"
+  },
+  "quickSite": {
+    "message": "На цьому сайті"
+  },
+  "popupTune": {
+    "message": "Налаштувати меню"
+  },
+  "listenAgain": {
+    "message": "Натисніть ще раз — повільніше"
+  },
+  "listenNoVoice": {
+    "message": "У цьому браузері немає голосу для цієї мови"
+  },
+  "optMenuTitle": {
+    "message": "Меню розширення"
+  },
+  "optMenuHelp": {
+    "message": "Виберіть, які налаштування показувати після натискання на значок Subtitle Notes, і перетягніть їх у потрібному порядку."
+  },
+  "optMenuUp": {
+    "message": "Вище"
+  },
+  "optMenuDown": {
+    "message": "Нижче"
+  },
+  "optVoiceTitle": {
+    "message": "Вимова"
+  },
+  "optListen": {
+    "message": "Кнопка «Послухати»"
+  },
+  "optListenHelp": {
+    "message": "Маленький динамік на картці вимовляє виділене його рідною мовою. Натисніть ще раз — прозвучить повільніше."
+  },
+  "optVoice": {
+    "message": "Голос"
+  },
+  "optVoiceHelp": {
+    "message": "Найкращий голос для кожної мови обирається автоматично: спершу природні, потім голоси Google. Тут можна вибрати інший для будь-якої мови."
+  },
+  "optVoiceAuto": {
+    "message": "Автоматично: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Перекладач (онлайн)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "Найживіші голоси — природні голоси Microsoft — є в браузері Edge майже для всіх мов, і Subtitle Notes працює й там."
+  },
+  "optVoiceLanguage": {
+    "message": "Мова"
+  },
+  "welSkip": {
+    "message": "Пропустити"
+  },
+  "welNext": {
+    "message": "Далі"
+  },
+  "welBegin": {
+    "message": "Почати"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Затисніть Ctrl над субтитром"
+  },
+  "welVideoBody": {
+    "message": "Поки йде відео, затисніть Ctrl і проведіть мишею по словах субтитра. Картинка завмре на цьому кадрі, а просто над словами з’явиться їхній зміст у цій сцені — його можна зберегти. Клік по відео — і воно йде далі."
+  },
+  "welVideoNote": {
+    "message": "Без Ctrl плеєр працює як зазвичай. Alt замість Ctrl дає швидкий словниковий переклад."
+  },
+  "welPageTitle": {
+    "message": "На будь-якій сторінці — просто виділіть"
+  },
+  "welPageBody": {
+    "message": "Виділіть слова в статті, коментарі чи PDF і натисніть маленьку зелену позначку в їхньому кінці. Динамік вимовить їх рідною мовою."
+  },
+  "welPageNote": {
+    "message": "Значок Subtitle Notes на панелі браузера тримає під рукою налаштування, які ви перемикаєте найчастіше."
+  },
+  "welRepeatTitle": {
+    "message": "Слова повертаються, поки не запам’ятаються"
+  },
+  "welRepeatBody": {
+    "message": "Спершу через день, потім через три, потім через тиждень. Те, що забувається, показується частіше."
+  },
+  "welDays": {
+    "message": "днів між повтореннями"
+  },
+  "welMeaning": {
+    "message": "нікому не потрібна судимість"
+  },
+  "optHowItWorks": {
+    "message": "Як це працює"
+  },
+  "optCarefulKey": {
+    "message": "Клавіша точного перекладу"
+  },
+  "optDevicesTitle": {
+    "message": "Інші пристрої"
+  },
+  "optNavLabel": {
+    "message": "Розділи налаштувань"
+  },
+  "optVoicePremium": {
+    "message": "Природний голос Microsoft (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "З Director’s Cut кожна мова має природний голос Microsoft у будь-якому браузері — навіть ті, для яких у цьому браузері голосу немає."
+  },
+  "voiceDayFull": {
+    "message": "Природні голоси відпочивають до завтра — зараз звучить звичайний голос."
+  },
+  "voiceUnavailable": {
+    "message": "Природний голос зараз недоступний — звучить звичайний."
+  },
+  "voiceNoNatural": {
+    "message": "Для цієї мови немає природного голосу — звучить звичайний."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut закінчився — звучить звичайний голос."
+  }
 }

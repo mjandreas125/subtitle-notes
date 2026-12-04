@@ -493,7 +493,7 @@ class _TopBar extends StatelessWidget {
           if (onPlan != null)
             _BarAction(
               icon: Icons.key_rounded,
-              tooltip: 'Subtitle Notes Pro',
+              tooltip: 'Subtitle Notes Director’s Cut',
               onTap: onPlan!,
             ),
           const SizedBox(width: AppSpace.md),

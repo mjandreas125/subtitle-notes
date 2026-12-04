@@ -371,7 +371,7 @@ ${structuredData(code, seo.description, links)}
     </div>
     <div class="plan pro">
       <h3>${e('proT')}</h3><p class="amount">${month}</p><p class="year">${e('proYear')}</p>
-      <ul><li>${e('pro1')}</li><li>${e('pro2')}</li><li>${e('pro3')}</li></ul>
+      <ul><li>${e('pro1')}</li><li>${e('pro2')}</li><li>${e('pro3')}</li><li>${e('pro4')}</li></ul>
       <a class="button" href="/pro?lang=${code}">${e('proCta')}</a>
     </div>
   </div>

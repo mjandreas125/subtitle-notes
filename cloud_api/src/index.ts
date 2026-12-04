@@ -21,6 +21,9 @@ interface Env {
   GOOGLE_PLAY_SERVICE_ACCOUNT?: string;
   PLAY_TOKEN_URL?: string;
   PLAY_API_BASE?: string;
+  /// Azure Speech for Pro's natural voices (see speech.ts). Absent means off.
+  AZURE_SPEECH_KEY?: string;
+  AZURE_SPEECH_REGION?: string;
 }
 
 import { libraryPage } from './library';
@@ -39,6 +42,7 @@ import {
   tatoebaCandidates, trustCached,
 } from './life';
 import { homePage, HOME_LANGUAGES } from './home';
+import { speak, SPEECH_DAY_FULL, SPEECH_NEEDS_PRO, SPEECH_NO_VOICE, SPEECH_OFF } from './speech';
 
 /// The landing page lets a visitor try one reading without an account. It
 /// spends the same model as the real thing, so it has its own ceiling: a few
@@ -124,7 +128,7 @@ const DEVICE_SEEN_EVERY_MS = 6 * 60 * 60 * 1000;
 /// need to tell it apart from one: it carries its own code and status.
 class DeviceLimitError extends Error {
   constructor() {
-    super(`A free account can be signed in on ${FREE_DEVICE_LIMIT} devices at once. Disconnect one under Settings → Connected devices, or get Pro for any number of devices.`);
+    super(`A free account can be signed in on ${FREE_DEVICE_LIMIT} devices at once. Disconnect one under Settings → Connected devices, or get Director’s Cut for any number of devices.`);
   }
 }
 
@@ -183,6 +187,12 @@ function failure(error: unknown, request?: Request) {
   const message = error instanceof Error ? error.message : 'Server error';
   const detail = localizeError(message, requestLanguage(request));
   if (error instanceof DeviceLimitError) return json({ detail, code: 'device_limit', device_limit: FREE_DEVICE_LIMIT }, 403);
+  // Natural voices: each refusal tells the client which voice to fall back to.
+  const voice = {
+    [SPEECH_NEEDS_PRO]: ['pro_required', 402], [SPEECH_OFF]: ['speech_unavailable', 503],
+    [SPEECH_DAY_FULL]: ['speech_day_full', 429], [SPEECH_NO_VOICE]: ['no_voice', 404],
+  }[message] as [string, number] | undefined;
+  if (voice) return json({ detail, code: voice[0] }, voice[1]);
   const code = message === DEVICE_GONE ? 'device_disconnected'
     : message === 'Unauthorized' ? 'unauthorized'
     : message === 'Session expired' ? 'session_expired'
@@ -1344,7 +1354,7 @@ const LINK_TEXT: Record<string, Record<string, string>> = {
   fr: { replaceAsk: 'Ce compte est déjà connecté sur deux appareils, le maximum pour un compte gratuit. Déconnecter celui utilisé il y a le plus longtemps et connecter celui-ci ?', title: 'Connecter cet appareil', intro: 'Connectez-vous avec le compte Google de votre téléphone : tout ce que vous enregistrez ici rejoint la même bibliothèque.', type: 'Saisissez le code à huit caractères affiché sur l’appareil :', note: 'Rien d’autre n’est demandé - seulement votre nom et votre e-mail, pour savoir à qui appartient la bibliothèque.', connecting: 'Connexion…', needCode: 'Saisissez d’abord le code de l’appareil.', failed: 'Connexion impossible', blocked: 'La connexion Google n’a pas pu se charger ici. Validez le code dans l’application du téléphone.', done: 'Connecté. Vous pouvez fermer cette page.' , button: 'Continuer avec Google' , sync: 'Synchroniser avec l’application' },
   es: { replaceAsk: 'Esta cuenta ya tiene la sesión iniciada en dos dispositivos, el máximo de una cuenta gratuita. ¿Desconectar el que lleva más tiempo sin usarse y conectar este?', title: 'Conectar este dispositivo', intro: 'Inicia sesión con la misma cuenta de Google que en el teléfono: todo lo que guardes aquí irá a la misma biblioteca.', type: 'Escribe el código de ocho caracteres que muestra el dispositivo:', note: 'No se pide nada más: solo tu nombre y tu correo, para saber de quién es la biblioteca.', connecting: 'Conectando…', needCode: 'Escribe primero el código del dispositivo.', failed: 'No se pudo conectar', blocked: 'El inicio de sesión de Google no se cargó aquí. Aprueba el código en la app del teléfono.', done: 'Conectado. Ya puedes cerrar esta página.' , button: 'Continuar con Google' , sync: 'Sincronizar con la aplicación' },
   it: { replaceAsk: 'Questo account è già connesso su due dispositivi, il massimo per un account gratuito. Scollegare quello usato meno di recente e collegare questo?', title: 'Collega questo dispositivo', intro: 'Accedi con lo stesso account Google del telefono: tutto ciò che salvi qui finisce nella stessa raccolta.', type: 'Digita il codice di otto caratteri mostrato sul dispositivo:', note: 'Non viene chiesto altro: solo nome ed e-mail, perché la raccolta sappia di chi è.', connecting: 'Collegamento…', needCode: 'Digita prima il codice del dispositivo.', failed: 'Impossibile collegare', blocked: 'L’accesso Google non si è caricato qui. Approva il codice nell’app del telefono.', done: 'Collegato. Puoi chiudere questa pagina.' , button: 'Continua con Google' , sync: 'Sincronizza con l’app' },
-  pt: { replaceAsk: 'Esta conta já está conectada em dois dispositivos, o máximo de uma conta gratuita. Desconectar o que está há mais tempo sem uso e conectar este?', title: 'Conectar este dispositivo', intro: 'Entre com a mesma conta do Google do celular - tudo o que você salvar aqui vai para a mesma biblioteca.', type: 'Digite o código de oito caracteres mostrado no dispositivo:', note: 'Nada mais é pedido - só nome e e-mail, para a biblioteca saber de quem é.', connecting: 'Conectando…', needCode: 'Digite primeiro o código do dispositivo.', failed: 'Não foi possível conectar', blocked: 'O login do Google não carregou aqui. Aprove o código no app do celular.', done: 'Conectado. Você já pode fechar esta página.' , button: 'Continuar com Google' , sync: 'Sincronizar com a aplicação' },
+  pt: { replaceAsk: 'Esta conta já tem sessão iniciada em dois dispositivos, o máximo de uma conta gratuita. Terminar a sessão no que não é usado há mais tempo e ligar este?', title: 'Ligar este dispositivo', intro: 'Inicie sessão com a mesma conta Google do telemóvel - tudo o que guardar aqui vai para a mesma biblioteca.', type: 'Escreva o código de oito caracteres mostrado no dispositivo:', note: 'Não se pede mais nada - só o nome e o e-mail, para a biblioteca saber de quem é.', connecting: 'A ligar…', needCode: 'Escreva primeiro o código do dispositivo.', failed: 'Não foi possível ligar', blocked: 'O início de sessão com o Google não carregou aqui. Aprove o código na aplicação do telemóvel.', done: 'Ligado. Já pode fechar esta página.' , button: 'Continuar com o Google' , sync: 'Sincronizar com a aplicação' },
   pl: { replaceAsk: 'To konto jest już zalogowane na dwóch urządzeniach — to maksimum dla darmowego konta. Odłączyć to, którego nie używano najdłużej, i połączyć to?', title: 'Połącz to urządzenie', intro: 'Zaloguj się tym samym kontem Google co w telefonie - wszystko, co tu zapiszesz, trafi do tej samej biblioteki.', type: 'Wpisz ośmioznakowy kod pokazany na urządzeniu:', note: 'O nic więcej nie pytamy - tylko imię i e-mail, żeby biblioteka wiedziała, czyja jest.', connecting: 'Łączę…', needCode: 'Najpierw wpisz kod z urządzenia.', failed: 'Nie udało się połączyć', blocked: 'Logowanie Google nie wczytało się tutaj. Zatwierdź kod w aplikacji na telefonie.', done: 'Połączono. Możesz zamknąć tę stronę.' , button: 'Kontynuuj z Google' , sync: 'Synchronizacja z aplikacją' },
   uk: { replaceAsk: 'Акаунт уже підключено до двох пристроїв — це максимум для безкоштовного акаунта. Відключити той, яким користувалися найдавніше, і підключити цей?', title: 'Підключити цей пристрій', intro: 'Увійдіть тим самим обліковим записом Google, що й на телефоні: усе збережене потрапить до тієї самої бібліотеки.', type: 'Введіть восьмизначний код, показаний на пристрої:', note: 'Більше нічого не запитується - лише ім’я та пошта, щоб бібліотека знала, чия вона.', connecting: 'Підключаю…', needCode: 'Спершу введіть код із пристрою.', failed: 'Не вдалося підключити', blocked: 'Вхід через Google тут не завантажився. Підтвердіть код у застосунку на телефоні.', done: 'Готово. Цю сторінку можна закрити.' , button: 'Увійти через Google' , sync: 'Синхронізація із застосунком' },
   nl: { replaceAsk: 'Dit account is al op twee apparaten ingelogd, het maximum voor een gratis account. Het langst niet gebruikte loskoppelen en dit koppelen?', title: 'Dit apparaat verbinden', intro: 'Meld je aan met hetzelfde Google-account als op je telefoon - alles wat je hier bewaart, komt in dezelfde bibliotheek.', type: 'Typ de code van acht tekens die op het apparaat staat:', note: 'Meer wordt niet gevraagd - alleen je naam en e-mail, zodat de bibliotheek weet van wie die is.', connecting: 'Verbinden…', needCode: 'Typ eerst de code van het apparaat.', failed: 'Verbinden lukte niet', blocked: 'Google-aanmelding kon hier niet laden. Keur de code goed in de telefoon-app.', done: 'Verbonden. Je kunt deze pagina sluiten.' , button: 'Doorgaan met Google' , sync: 'Synchroniseren met de app' },
@@ -1649,7 +1659,7 @@ const PRIVACY_PAGE = `<!doctype html>
 <title>Subtitle Notes - Privacy Policy</title>
 <link rel="icon" href="${brandFavicon}"><style>${PAGE_STYLE}</style></head><body>${LEGAL_HEADER}<main>
 <h1>Privacy Policy</h1>
-<p class="updated">Subtitle Notes &middot; last updated 3 October 2026</p>
+<p class="updated">Subtitle Notes &middot; last updated 12 October 2026</p>
 
 <p>Subtitle Notes saves words you highlight while watching something, translates
 them, and keeps them so you can study them later. This page says exactly what is
@@ -1710,11 +1720,30 @@ Translate directly from your phone, without your account details. Like any
 request made over the internet, it reaches Google from your phone's IP
 address.</p>
 
+<h2>Browser extension: dictionary and pronunciation</h2>
+<p>When you look up a single word that has no sentence around it, the browser
+extension asks Google's dictionary for its meanings directly from your browser,
+without your account details. When you press the speaker on a card, or turn on
+reading aloud, the selected words are spoken by a voice built into your browser
+or operating system, or by the Google Translate speaker, which receives only
+the words to be spoken. Like any request over the internet, these reach Google
+from your browser's IP address.</p>
+<p><strong>Natural voices (Subtitle Notes Director’s Cut only).</strong> If your account
+has Director’s Cut, the words you ask to hear can instead be sent from the Subtitle Notes
+server to Microsoft Azure AI Speech, which turns them into audio with a natural
+voice. Only the words and the language are sent - never your email, your name
+or anything identifying you. Microsoft processes them to produce the audio and,
+under its terms for this service, does not keep the text. The resulting audio
+is kept in Cloudflare's cache for up to 30 days without any link to an account,
+so the same words are not sent again; the number of characters spoken per
+account per day is counted to keep a fair-use limit. Free accounts never use
+this service.</p>
+
 <h2>Payments</h2>
-<p>Subtitle Notes Pro can be bought on this website, where the payment is
+<p>Subtitle Notes Director’s Cut can be bought on this website, where the payment is
 handled by Stripe, or inside the Android app, where it is handled by Google
 Play. Card and payment details go to Stripe or Google and never reach
-Subtitle Notes. What we keep is whether the account has Pro and until when, a
+Subtitle Notes. What we keep is whether the account has Director’s Cut and until when, a
 reference to the subscription, and for Google Play the purchase token Google
 issues, used only to check the subscription with Google.</p>
 
@@ -3217,6 +3246,14 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     // wants something on screen now. The card shows this first and replaces it
     // when the better answer arrives - which is why the desktop overlay, which
     // only ever asked the dictionary, always felt quicker.
+    // Pro's natural voices: the selected words spoken by a Microsoft neural
+    // voice, as MP3. Everyone else is answered with a code, and the browser
+    // speaks with its own voices instead.
+    if (path === '/v1/speech' && request.method === 'POST') {
+      const input: any = await request.json();
+      const account = await env.DB.prepare('SELECT plan, plan_until FROM users WHERE id = ?').bind(user.id).first<any>();
+      return await speak(env, ctx, user.id, paid(account ?? {}), input);
+    }
     if (path === '/v1/quick' && request.method === 'POST') {
       const input: any = await request.json();
       const text = clean(input.text);

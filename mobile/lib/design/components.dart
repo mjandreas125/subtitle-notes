@@ -608,7 +608,7 @@ Future<bool> askReplaceOldestDevice(BuildContext context) => confirmDestructive(
   icon: Icons.devices_rounded,
   title: context.t('Two devices already'),
   message: context.t(
-    'A free account can be signed in on two devices at once. Disconnect the one used longest ago and continue here? Your words stay in the account. With Pro there is no limit.',
+    'A free account can be signed in on two devices at once. Disconnect the one used longest ago and continue here? Your words stay in the account. With Director’s Cut there is no limit.',
   ),
   confirmLabel: context.t('Disconnect it'),
   cancelLabel: context.t('Cancel'),

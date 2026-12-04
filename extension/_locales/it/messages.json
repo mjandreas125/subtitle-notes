@@ -174,10 +174,10 @@
     "message": "Quando scegli una parola da un sottotitolo."
   },
   "optSpeak": {
-    "message": "Leggi la parola ad alta voce"
+    "message": "Leggi subito ad alta voce"
   },
   "optSpeakHelp": {
-    "message": "Pronuncia la parola inglese quando la scheda si apre."
+    "message": "Pronuncia le parole selezionate appena si apre la scheda."
   },
   "optBlocked": {
     "message": "Non attivare su questi siti"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Impostazioni"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Come funziona"
-  },
-  "tourMeaning": {
-    "message": "a record - precedenti penali"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Nessuno vuole precedenti penali.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Salvato nella raccolta"
-  },
-  "tourStep1": {
-    "message": "Tieni premuto Ctrl e trascina sul sottotitolo"
-  },
-  "tourStep1Body": {
-    "message": "Senza il tasto il lettore resta com’è: la riga si trascina, un clic mette in pausa."
-  },
-  "tourStep2": {
-    "message": "Altrove basta selezionare"
-  },
-  "tourStep2Body": {
-    "message": "Una pagina, un PDF, un commento. Con Ctrl+Alt viene salvato senza chiedere."
-  },
-  "tourStep3": {
-    "message": "Tutto finisce in un’unica raccolta"
-  },
-  "tourStep3Body": {
-    "message": "Lo stesso account Google sul telefono, nel browser e sul computer."
-  },
-  "tourConnect": {
-    "message": "Collega l’account"
-  },
-  "tourLater": {
-    "message": "Più tardi"
-  },
   "optDesktopTitle": {
     "message": "Sul computer"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Scarica per Android",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Anche per il computer"
-  },
-  "tourPhone": {
-    "message": "E sul telefono",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Scheda breve"
@@ -381,19 +326,19 @@
     "message": "Seleziona qualcosa e accanto comparirà un piccolo segno. Cliccalo e la battuta viene letta, senza tenere premuti tasti."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Gratis"
   },
   "optPlanGet": {
-    "message": "Vedi Pro"
+    "message": "Vedi Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Dieci letture al giorno sono gratuite. Le parole continuano a salvarsi anche dopo - il significato viene dal dizionario invece che da una lettura dell'intera riga."
+    "message": "Dieci letture al giorno sono gratuite. Le parole continuano a salvarsi anche dopo - il significato viene dal dizionario invece che da una lettura dell'intera riga. Il Director’s Cut pronuncia anche ogni parola con la voce naturale di Microsoft, in qualsiasi browser."
   },
   "optPlanOnHelp": {
-    "message": "Nessun limite giornaliero. Ogni parola riceve la lettura attenta, per quante ne salvi in un giorno."
+    "message": "Nessun limite giornaliero. Ogni parola riceve la lettura attenta, per quante ne salvi in un giorno. Il Director’s Cut pronuncia anche ogni parola con la voce naturale di Microsoft, in qualsiasi browser."
   },
   "optKeyHelp": {
     "message": "Una chiave tua toglie il tetto. Viene cifrata sul server appena arriva e non viene più mostrata - né qui né altrove."
@@ -410,13 +355,48 @@
   "optWorking": {
     "message": "Un momento…"
   },
-  "optTranslationTitle": { "message": "Traduzione veloce e accurata" },
-  "optTranslationHelp": { "message": "Tieni premuto Alt durante la selezione per una traduzione veloce. Ctrl avvia sempre una traduzione accurata con il contesto." },
-  "optSelectionTitle": { "message": "Dopo aver selezionato il testo" }, "optSelectionHelp": { "message": "Scegli cosa fa una normale selezione con il mouse. Ctrl è sempre accurato; Alt è sempre veloce." },
-  "optSelectionButton": { "message": "Mostra pulsante" }, "optSelectionQuick": { "message": "Veloce" }, "optSelectionCareful": { "message": "Accurata" },
-  "optSelectionAutoSave": { "message": "Salva automaticamente le selezioni normali" }, "optSelectionAutoSaveHelp": { "message": "Quando è attivo, il testo selezionato viene salvato anche nella tua libreria." },
-  "optSelectionSideTitle": { "message": "Vicino alla selezione" }, "optSelectionSideHelp": { "message": "Scegli se la scheda appare sopra o sotto il testo selezionato. Automatico evita il bordo dello schermo." },
-  "optSelectionSideAuto": { "message": "Automatico" }, "optSelectionSideAbove": { "message": "Sopra" }, "optSelectionSideBelow": { "message": "Sotto" },
+  "optTranslationTitle": {
+    "message": "Traduzione veloce e accurata"
+  },
+  "optTranslationHelp": {
+    "message": "Tieni premuto Alt durante la selezione per una traduzione veloce. Ctrl avvia sempre una traduzione accurata con il contesto."
+  },
+  "optSelectionTitle": {
+    "message": "Dopo aver selezionato il testo"
+  },
+  "optSelectionHelp": {
+    "message": "Scegli cosa fa una normale selezione con il mouse. Ctrl è sempre accurato; Alt è sempre veloce."
+  },
+  "optSelectionButton": {
+    "message": "Mostra pulsante"
+  },
+  "optSelectionQuick": {
+    "message": "Veloce"
+  },
+  "optSelectionCareful": {
+    "message": "Accurata"
+  },
+  "optSelectionAutoSave": {
+    "message": "Salva automaticamente le selezioni normali"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "Quando è attivo, il testo selezionato viene salvato anche nella tua libreria."
+  },
+  "optSelectionSideTitle": {
+    "message": "Vicino alla selezione"
+  },
+  "optSelectionSideHelp": {
+    "message": "Scegli se la scheda appare sopra o sotto il testo selezionato. Automatico evita il bordo dello schermo."
+  },
+  "optSelectionSideAuto": {
+    "message": "Automatico"
+  },
+  "optSelectionSideAbove": {
+    "message": "Sopra"
+  },
+  "optSelectionSideBelow": {
+    "message": "Sotto"
+  },
   "optLinkTitle": {
     "message": "Collega un telefono"
   },
@@ -445,11 +425,155 @@
     "message": "Conferma"
   },
   "optDevicesNote": {
-    "message": "Un account gratuito può essere connesso su due dispositivi alla volta; Pro, su quanti vuoi."
+    "message": "Un account gratuito può essere connesso su due dispositivi alla volta; Director’s Cut, su quanti vuoi."
   },
   "optDeviceLimitAsk": {
     "message": "Questo account è già connesso su due dispositivi, il massimo per un account gratuito. Scollegare quello usato meno di recente e collegare questo?"
   },
-  "optButtonModeTitle": { "message": "Quando premi il pulsante di selezione" },
-  "optButtonModeHelp": { "message": "Accurata attende la traduzione nel contesto; Veloce mostra una risposta rapida. Il salvataggio automatico usa comunque una lettura Smart." }
+  "optButtonModeTitle": {
+    "message": "Quando premi il pulsante di selezione"
+  },
+  "optButtonModeHelp": {
+    "message": "Accurata attende la traduzione nel contesto; Veloce mostra una risposta rapida. Il salvataggio automatico usa comunque una lettura Smart."
+  },
+  "quickTranslation": {
+    "message": "Traduzione"
+  },
+  "quickListen": {
+    "message": "Pulsante Ascolta"
+  },
+  "quickSpeak": {
+    "message": "Leggi subito ad alta voce"
+  },
+  "quickAutoSave": {
+    "message": "Salva subito"
+  },
+  "quickSite": {
+    "message": "Su questo sito"
+  },
+  "popupTune": {
+    "message": "Personalizza questo menu"
+  },
+  "listenAgain": {
+    "message": "Premi di nuovo per sentirlo lentamente"
+  },
+  "listenNoVoice": {
+    "message": "Questo browser non ha una voce per questa lingua"
+  },
+  "optMenuTitle": {
+    "message": "Menu della barra degli strumenti"
+  },
+  "optMenuHelp": {
+    "message": "Scegli quali impostazioni mostrare quando fai clic sull’icona di Subtitle Notes e trascinale nell’ordine che preferisci."
+  },
+  "optMenuUp": {
+    "message": "Sposta su"
+  },
+  "optMenuDown": {
+    "message": "Sposta giù"
+  },
+  "optVoiceTitle": {
+    "message": "Pronuncia"
+  },
+  "optListen": {
+    "message": "Pulsante Ascolta"
+  },
+  "optListenHelp": {
+    "message": "Un piccolo altoparlante sulla scheda pronuncia le parole selezionate nella loro lingua. Premilo di nuovo per una versione più lenta."
+  },
+  "optVoice": {
+    "message": "Voce"
+  },
+  "optVoiceHelp": {
+    "message": "La voce migliore per ogni lingua viene scelta automaticamente: prima quelle naturali, poi quelle di Google. Qui puoi sceglierne un’altra per qualsiasi lingua."
+  },
+  "optVoiceAuto": {
+    "message": "Automatica: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Traduttore (online)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "Le voci più vive, quelle naturali di Microsoft, sono incluse nel browser Edge per quasi tutte le lingue, e Subtitle Notes funziona anche lì."
+  },
+  "optVoiceLanguage": {
+    "message": "Lingua"
+  },
+  "welSkip": {
+    "message": "Salta"
+  },
+  "welNext": {
+    "message": "Avanti"
+  },
+  "welBegin": {
+    "message": "Cominciamo"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Tieni premuto Ctrl su un sottotitolo"
+  },
+  "welVideoBody": {
+    "message": "Mentre un video è in riproduzione, tieni premuto Ctrl e trascina il mouse sulle parole di un sottotitolo. L’immagine si ferma su quel fotogramma e subito sopra compare cosa significano in questa scena, pronto da salvare. Un clic sul video e riparte."
+  },
+  "welVideoNote": {
+    "message": "Senza Ctrl il lettore resta com’è. Alt al posto di Ctrl dà una risposta veloce dal dizionario."
+  },
+  "welPageTitle": {
+    "message": "Su qualsiasi pagina, basta selezionare"
+  },
+  "welPageBody": {
+    "message": "Seleziona le parole in un articolo, un commento o un PDF e fai clic sul piccolo segno verde alla fine. L’altoparlante le pronuncia nella loro lingua."
+  },
+  "welPageNote": {
+    "message": "L’icona di Subtitle Notes nella barra degli strumenti tiene a un clic le impostazioni che cambi più spesso."
+  },
+  "welRepeatTitle": {
+    "message": "Le parole tornano finché non restano"
+  },
+  "welRepeatBody": {
+    "message": "Prima dopo un giorno, poi dopo tre, poi dopo una settimana. Quello che dimentichi torna più spesso."
+  },
+  "welDays": {
+    "message": "giorni tra un ripasso e l’altro"
+  },
+  "welMeaning": {
+    "message": "nessuno vuole precedenti penali"
+  },
+  "optHowItWorks": {
+    "message": "Come funziona"
+  },
+  "optCarefulKey": {
+    "message": "Tasto della traduzione accurata"
+  },
+  "optDevicesTitle": {
+    "message": "Altri dispositivi"
+  },
+  "optNavLabel": {
+    "message": "Sezioni delle impostazioni"
+  },
+  "optVoicePremium": {
+    "message": "Voce naturale Microsoft (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "Con Director’s Cut ogni lingua ha la voce naturale di Microsoft in qualsiasi browser, anche le lingue per cui questo browser non ha una voce."
+  },
+  "voiceDayFull": {
+    "message": "Le voci naturali riposano fino a domani: questa è la voce standard."
+  },
+  "voiceUnavailable": {
+    "message": "La voce naturale non è disponibile al momento: questa è la voce standard."
+  },
+  "voiceNoNatural": {
+    "message": "Non c’è una voce naturale per questa lingua: questa è la voce standard."
+  },
+  "voiceProEnded": {
+    "message": "Il Director’s Cut è terminato: questa è la voce standard."
+  }
 }

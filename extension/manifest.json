@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "2.9.16",
+  "version": "2.10.0",
   "description": "__MSG_appDescription__",
   "default_locale": "en",
   "permissions": [
     "storage",
-    "contextMenus"
+    "contextMenus",
+    "tts",
+    "offscreen"
   ],
   "host_permissions": [
     "https://subtitlenotes.com/*",
@@ -39,6 +41,7 @@
         "*://*.paypal.com/*"
       ],
       "js": [
+        "compat.js",
         "settings.js",
         "capture.js",
         "subtitles.js"

@@ -174,10 +174,10 @@
     "message": "Когда выбираете слово из субтитра."
   },
   "optSpeak": {
-    "message": "Проговаривать слово"
+    "message": "Сразу произносить"
   },
   "optSpeakHelp": {
-    "message": "Произносит английское слово вслух, когда открывается карточка."
+    "message": "Произносит выделенное, как только открывается карточка."
   },
   "optBlocked": {
     "message": "Не работать на этих сайтах"
@@ -259,54 +259,6 @@
   "popupSettings": {
     "message": "Настройки"
   },
-  "tourTitle": {
-    "message": "Subtitle Notes"
-  },
-  "tourLede": {
-    "message": "Как это работает"
-  },
-  "tourMeaning": {
-    "message": "a record - судимость"
-  },
-  "tourSubtitle": {
-    "message": "No one wants a record.",
-    "description": "The subtitle shown on the welcome card."
-  },
-  "tourPick": {
-    "message": "a record",
-    "description": "The part of that subtitle that is picked out."
-  },
-  "tourLine": {
-    "message": "Никому не нужна судимость.",
-    "description": "The translated subtitle line on the welcome card."
-  },
-  "tourSaved": {
-    "message": "Сохранено в библиотеку"
-  },
-  "tourStep1": {
-    "message": "Держите Ctrl и протяните по субтитру"
-  },
-  "tourStep1Body": {
-    "message": "Без клавиши плеер работает как обычно: субтитр перетаскивается, клик ставит на паузу."
-  },
-  "tourStep2": {
-    "message": "Во всём остальном просто выделяйте"
-  },
-  "tourStep2Body": {
-    "message": "Страница, PDF, комментарий. Зажмите Ctrl+Alt при выделении - сохранится сразу, без вопросов."
-  },
-  "tourStep3": {
-    "message": "Всё попадает в одну библиотеку"
-  },
-  "tourStep3Body": {
-    "message": "Один аккаунт Google - на телефоне, в браузере и на компьютере."
-  },
-  "tourConnect": {
-    "message": "Подключить аккаунт"
-  },
-  "tourLater": {
-    "message": "Позже"
-  },
   "optDesktopTitle": {
     "message": "На компьютере"
   },
@@ -327,13 +279,6 @@
   "optPhoneGet": {
     "message": "Скачать для Android",
     "description": "The offer of the Android app in settings."
-  },
-  "tourDesktop": {
-    "message": "Ещё и на компьютер"
-  },
-  "tourPhone": {
-    "message": "И на телефон",
-    "description": "The offer of the Android app on the welcome page."
   },
   "optCompact": {
     "message": "Короткая карточка"
@@ -381,19 +326,19 @@
     "message": "Выделите текст — в его конце появится маленькая кнопка. Нажмите её для точного перевода с учётом контекста; сохранять можно только по своему выбору."
   },
   "optPlanTitle": {
-    "message": "Subtitle Notes Pro"
+    "message": "Subtitle Notes Director’s Cut"
   },
   "optPlanFree": {
     "message": "Бесплатно"
   },
   "optPlanGet": {
-    "message": "Посмотреть Pro"
+    "message": "Посмотреть Director’s Cut"
   },
   "optPlanHelp": {
-    "message": "Десять разборов в день бесплатны. Слова сохраняются и дальше - только смысл берётся из словаря, а не из чтения всей фразы."
+    "message": "Десять разборов в день бесплатны. Слова сохраняются и дальше - только смысл берётся из словаря, а не из чтения всей фразы. Director’s Cut также произносит каждое слово естественным голосом Microsoft в любом браузере."
   },
   "optPlanOnHelp": {
-    "message": "Без дневного лимита. Каждое слово разбирается внимательно, сколько бы их за день ни набралось."
+    "message": "Без дневного лимита. Каждое слово разбирается внимательно, сколько бы их за день ни набралось. Director’s Cut также произносит каждое слово естественным голосом Microsoft в любом браузере."
   },
   "optKeyHelp": {
     "message": "Свой ключ снимает потолок. Он шифруется на сервере в ту же секунду, когда приходит, и больше не показывается - ни здесь, ни где-либо ещё."
@@ -410,20 +355,48 @@
   "optWorking": {
     "message": "Секунду…"
   },
-  "optTranslationTitle": { "message": "Быстрый и точный перевод" },
-  "optTranslationHelp": { "message": "Удерживайте Alt при выделении для быстрого перевода. Ctrl всегда запускает точный перевод с учётом контекста." },
-  "optSelectionTitle": { "message": "После выделения текста" },
-  "optSelectionHelp": { "message": "Выберите, что делает обычное выделение мышью. Ctrl всегда точный, Alt всегда быстрый." },
-  "optSelectionButton": { "message": "Показать кнопку" },
-  "optSelectionQuick": { "message": "Быстрый" },
-  "optSelectionCareful": { "message": "Точный" },
-  "optSelectionAutoSave": { "message": "Сохранять обычные выделения автоматически" },
-  "optSelectionAutoSaveHelp": { "message": "При включении выделенный текст также сохраняется в вашу библиотеку." },
-  "optSelectionSideTitle": { "message": "Рядом с выделением" },
-  "optSelectionSideHelp": { "message": "Выберите, показывать карточку над или под выделенным текстом. Авто избегает края экрана." },
-  "optSelectionSideAuto": { "message": "Авто" },
-  "optSelectionSideAbove": { "message": "Сверху" },
-  "optSelectionSideBelow": { "message": "Снизу" },
+  "optTranslationTitle": {
+    "message": "Быстрый и точный перевод"
+  },
+  "optTranslationHelp": {
+    "message": "Удерживайте Alt при выделении для быстрого перевода. Ctrl всегда запускает точный перевод с учётом контекста."
+  },
+  "optSelectionTitle": {
+    "message": "После выделения текста"
+  },
+  "optSelectionHelp": {
+    "message": "Выберите, что делает обычное выделение мышью. Ctrl всегда точный, Alt всегда быстрый."
+  },
+  "optSelectionButton": {
+    "message": "Показать кнопку"
+  },
+  "optSelectionQuick": {
+    "message": "Быстрый"
+  },
+  "optSelectionCareful": {
+    "message": "Точный"
+  },
+  "optSelectionAutoSave": {
+    "message": "Сохранять обычные выделения автоматически"
+  },
+  "optSelectionAutoSaveHelp": {
+    "message": "При включении выделенный текст также сохраняется в вашу библиотеку."
+  },
+  "optSelectionSideTitle": {
+    "message": "Рядом с выделением"
+  },
+  "optSelectionSideHelp": {
+    "message": "Выберите, показывать карточку над или под выделенным текстом. Авто избегает края экрана."
+  },
+  "optSelectionSideAuto": {
+    "message": "Авто"
+  },
+  "optSelectionSideAbove": {
+    "message": "Сверху"
+  },
+  "optSelectionSideBelow": {
+    "message": "Снизу"
+  },
   "optLinkTitle": {
     "message": "Подключить телефон"
   },
@@ -452,11 +425,155 @@
     "message": "Подтвердить"
   },
   "optDevicesNote": {
-    "message": "Бесплатный аккаунт можно подключить к двум устройствам одновременно, Pro — к любому количеству."
+    "message": "Бесплатный аккаунт можно подключить к двум устройствам одновременно, Director’s Cut — к любому количеству."
   },
   "optDeviceLimitAsk": {
     "message": "Аккаунт уже подключён к двум устройствам — это максимум для бесплатного аккаунта. Отключить то, которым пользовались давнее всего, и подключить это?"
   },
-  "optButtonModeTitle": { "message": "При нажатии кнопки у выделения" },
-  "optButtonModeHelp": { "message": "Точный ждёт перевод с контекстом; Быстрый показывает быстрый перевод. Автосохранение всё равно использует Smart-чтение." }
+  "optButtonModeTitle": {
+    "message": "При нажатии кнопки у выделения"
+  },
+  "optButtonModeHelp": {
+    "message": "Точный ждёт перевод с контекстом; Быстрый показывает быстрый перевод. Автосохранение всё равно использует Smart-чтение."
+  },
+  "quickTranslation": {
+    "message": "Перевод"
+  },
+  "quickListen": {
+    "message": "Кнопка «Послушать»"
+  },
+  "quickSpeak": {
+    "message": "Сразу произносить"
+  },
+  "quickAutoSave": {
+    "message": "Сохранять сразу"
+  },
+  "quickSite": {
+    "message": "На этом сайте"
+  },
+  "popupTune": {
+    "message": "Настроить меню"
+  },
+  "listenAgain": {
+    "message": "Нажмите ещё раз — медленнее"
+  },
+  "listenNoVoice": {
+    "message": "В этом браузере нет голоса для этого языка"
+  },
+  "optMenuTitle": {
+    "message": "Меню расширения"
+  },
+  "optMenuHelp": {
+    "message": "Выберите, какие настройки показывать по нажатию на значок Subtitle Notes, и перетащите их в нужном порядке."
+  },
+  "optMenuUp": {
+    "message": "Выше"
+  },
+  "optMenuDown": {
+    "message": "Ниже"
+  },
+  "optVoiceTitle": {
+    "message": "Произношение"
+  },
+  "optListen": {
+    "message": "Кнопка «Послушать»"
+  },
+  "optListenHelp": {
+    "message": "Маленький динамик на карточке произносит выделенное на его родном языке. Нажмите ещё раз — прозвучит медленнее."
+  },
+  "optVoice": {
+    "message": "Голос"
+  },
+  "optVoiceHelp": {
+    "message": "Лучший голос для каждого языка выбирается сам: сначала естественные, потом голоса Google. Здесь можно выбрать другой для любого языка."
+  },
+  "optVoiceAuto": {
+    "message": "Автоматически: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optVoiceGoogle": {
+    "message": "Google Переводчик (онлайн)"
+  },
+  "optVoiceEdgeTip": {
+    "message": "Самые живые голоса — естественные голоса Microsoft — есть в браузере Edge почти для всех языков, и Subtitle Notes работает и там."
+  },
+  "optVoiceLanguage": {
+    "message": "Язык"
+  },
+  "welSkip": {
+    "message": "Пропустить"
+  },
+  "welNext": {
+    "message": "Дальше"
+  },
+  "welBegin": {
+    "message": "Начать"
+  },
+  "welCtrl": {
+    "message": "Ctrl"
+  },
+  "welVideoTitle": {
+    "message": "Зажмите Ctrl над субтитром"
+  },
+  "welVideoBody": {
+    "message": "Пока идёт видео, зажмите Ctrl и проведите мышью по словам субтитра. Картинка замрёт на этом кадре, а прямо над словами появится их смысл в этой сцене — его можно сохранить. Клик по видео — и оно идёт дальше."
+  },
+  "welVideoNote": {
+    "message": "Без Ctrl плеер работает как обычно. Alt вместо Ctrl даёт быстрый словарный перевод."
+  },
+  "welPageTitle": {
+    "message": "На любой странице — просто выделите"
+  },
+  "welPageBody": {
+    "message": "Выделите слова в статье, комментарии или PDF и нажмите маленькую зелёную метку в их конце. Динамик произнесёт их на родном языке."
+  },
+  "welPageNote": {
+    "message": "Значок Subtitle Notes на панели браузера держит под рукой настройки, которые вы переключаете чаще всего."
+  },
+  "welRepeatTitle": {
+    "message": "Слова возвращаются, пока не запомнятся"
+  },
+  "welRepeatBody": {
+    "message": "Сначала через день, потом через три, потом через неделю. Что забывается — показывается чаще."
+  },
+  "welDays": {
+    "message": "дней между повторениями"
+  },
+  "welMeaning": {
+    "message": "никому не нужна судимость"
+  },
+  "optHowItWorks": {
+    "message": "Как это работает"
+  },
+  "optCarefulKey": {
+    "message": "Клавиша точного перевода"
+  },
+  "optDevicesTitle": {
+    "message": "Другие устройства"
+  },
+  "optNavLabel": {
+    "message": "Разделы настроек"
+  },
+  "optVoicePremium": {
+    "message": "Естественный голос Microsoft (Director’s Cut)"
+  },
+  "optVoiceProTip": {
+    "message": "С Director’s Cut у каждого языка есть естественный голос Microsoft в любом браузере — даже у тех, для которых в этом браузере голоса нет."
+  },
+  "voiceDayFull": {
+    "message": "Естественные голоса отдыхают до завтра — сейчас звучит обычный голос."
+  },
+  "voiceUnavailable": {
+    "message": "Естественный голос сейчас недоступен — звучит обычный."
+  },
+  "voiceNoNatural": {
+    "message": "Для этого языка нет естественного голоса — звучит обычный."
+  },
+  "voiceProEnded": {
+    "message": "Director’s Cut закончился — звучит обычный голос."
+  }
 }

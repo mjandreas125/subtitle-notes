@@ -57,8 +57,17 @@ const SN_DEFAULTS = {
   /// person visits that is an intrusion, not a feature - so it can be pointed
   /// at the two or three sites they actually watch films on.
   subtitleSites: [],
-  /// Say the English word out loud when a card opens.
+  /// Say the selected words out loud as soon as a card opens.
   speak: false,
+  /// A small speaker on the card that says the selected words when pressed.
+  listenButton: true,
+  /// A voice chosen by hand for a language, keyed by its base code ("ar").
+  /// Anything missing is picked automatically, best voice first.
+  voices: {},
+  /// The quick settings shown in the toolbar menu, in their order, with
+  /// whether each one is shown. Kept whole so the order of hidden ones
+  /// survives switching them off and on.
+  quickMenu: null,
   /// The short card: the meaning and nothing else.
   compactCard: true,
   /// Space reads the caption that is on screen.
@@ -84,6 +93,55 @@ const SN_DEFAULTS = {
   /// Saving is a separate deliberate preference from translating.
   selectionAutoSave: false,
 };
+
+/// Every setting that can sit in the toolbar menu as a small block of its own.
+///
+/// A function rather than a table so the labels are read in the browser's
+/// language at the moment they are drawn.
+function snQuickBlocks() {
+  return [
+    {
+      // Careful or fast, for whatever an ordinary selection does - the one
+      // choice people switch back and forth. With the button by the selection
+      // it is the button's mode; without it, the selection's own.
+      id: 'translation', kind: 'choice', label: t('quickTranslation'),
+      options: [['careful', t('optSelectionCareful')], ['quick', t('optSelectionQuick')]],
+      read: (s) => ((s.selectionMode || 'button') === 'button' ? s.buttonMode || 'careful' : s.selectionMode),
+      write: (s, value) => ((s.selectionMode || 'button') === 'button' ? { buttonMode: value } : { selectionMode: value }),
+    },
+    {
+      id: 'selectionMode', kind: 'choice', label: t('optSelectionTitle'),
+      options: [['button', t('optSelectionButton')], ['quick', t('optSelectionQuick')], ['careful', t('optSelectionCareful')]],
+      read: (s) => s.selectionMode || 'button',
+      write: (s, value) => ({ selectionMode: value }),
+    },
+    { id: 'listen', kind: 'switch', label: t('quickListen'), read: (s) => s.listenButton !== false, write: (s, on) => ({ listenButton: on }) },
+    { id: 'speak', kind: 'switch', label: t('quickSpeak'), read: (s) => s.speak === true, write: (s, on) => ({ speak: on }) },
+    { id: 'autoSave', kind: 'switch', label: t('quickAutoSave'), read: (s) => s.selectionAutoSave === true, write: (s, on) => ({ selectionAutoSave: on }) },
+    { id: 'compact', kind: 'switch', label: t('optCompact'), read: (s) => s.compactCard !== false, write: (s, on) => ({ compactCard: on }) },
+    { id: 'pause', kind: 'switch', label: t('optPause'), read: (s) => s.pauseVideo !== false, write: (s, on) => ({ pauseVideo: on }) },
+    { id: 'subtitles', kind: 'switch', label: t('optSubtitles'), read: (s) => s.subtitles !== false, write: (s, on) => ({ subtitles: on }) },
+    { id: 'spaceLine', kind: 'switch', label: t('optSpaceLine'), read: (s) => s.spaceLine === true, write: (s, on) => ({ spaceLine: on }) },
+    // Works on the site behind the menu, so it is drawn by the menu itself.
+    { id: 'site', kind: 'site', label: t('quickSite') },
+  ];
+}
+
+/// Shown until somebody arranges the menu themselves.
+const SN_QUICK_DEFAULT = ['translation', 'listen'];
+
+/// The menu as stored, made whole: blocks that no longer exist are dropped and
+/// blocks added since are appended, switched off, so an update never reshuffles
+/// what somebody arranged.
+function snQuickMenu(settings) {
+  const known = snQuickBlocks().map((block) => block.id);
+  const stored = Array.isArray(settings?.quickMenu) ? settings.quickMenu : null;
+  const menu = stored
+    ? stored.filter((item) => item && known.includes(item.id)).map((item) => ({ id: item.id, on: item.on === true }))
+    : SN_QUICK_DEFAULT.map((id) => ({ id, on: true }));
+  for (const id of known) if (!menu.some((item) => item.id === id)) menu.push({ id, on: false });
+  return menu.filter((item, index) => menu.findIndex((other) => other.id === item.id) === index);
+}
 
 function snMatchesHotkey(event, hotkey) {
   if (!hotkey.ctrl && !hotkey.alt && !hotkey.shift && !hotkey.meta && !hotkey.key) return false;

@@ -262,6 +262,7 @@ async function loadLanguage(token) {
     if (!response.ok) return;
     const profile = await response.json();
     language = profile.language || 'ru';
+    chrome.storage.local.set({ cardLanguage: language, cardLanguageAt: Date.now() });
     if (profile.email) {
       view('email').textContent = profile.email;
       view('initial').textContent = profile.email.charAt(0);
@@ -295,6 +296,8 @@ view('language').addEventListener('click', async (event) => {
   });
   if (!response.ok) return flash(t('failed'));
   language = chosen;
+  // The dictionary lookups answer in this language straight away.
+  await chrome.storage.local.set({ cardLanguage: chosen, cardLanguageAt: Date.now() });
   const profile = await authed('/me');
   if (profile.id) await chrome.storage.local.set({ [`language_choice_${profile.id}`]: true });
   confirmKey = null;
@@ -334,7 +337,14 @@ async function loadPlan() {
     const [profile, usage] = await Promise.all([authed('/me'), authed('/usage')]);
     const own = profile.own_key;
     const pro = usage.plan === 'pro';
-    view('planName').textContent = pro ? 'Pro' : t('optPlanFree');
+    // The voice list offers Pro's natural voices only to Pro.
+    if ((accountPlan === 'pro') !== pro) {
+      accountPlan = pro ? 'pro' : 'free';
+      await chrome.storage.local.set({ plan: accountPlan });
+      paintVoiceLanguages(view('voiceLang').value);
+      paintVoices();
+    }
+    view('planName').textContent = pro ? 'Director’s Cut' : t('optPlanFree');
     view('planLeft').textContent = pro || own ? ''
       : `${usage.smart} / ${usage.smart_per_day}`;
     view('planNote').textContent = pro ? t('optPlanOnHelp') : t('optPlanHelp');
@@ -422,11 +432,13 @@ view('getPhone').addEventListener('click', () => openLatest('getPhone', 'android
 let settings = { ...SN_DEFAULTS };
 let toastTimer = null;
 
-function flash(message) {
+/// A short line at the bottom of the page. "Saved" goes quickly; an
+/// explanation stays long enough to be read.
+function flash(message, ms) {
   view('toast').textContent = message || t('optSavedToast');
   view('toast').classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => view('toast').classList.remove('show'), 1100);
+  toastTimer = setTimeout(() => view('toast').classList.remove('show'), ms || (message ? 2600 : 1100));
 }
 
 async function store(patch) {
@@ -442,6 +454,9 @@ function translatePage() {
   for (const node of document.querySelectorAll('[data-i18n]')) {
     node.textContent = t(node.dataset.i18n);
   }
+  for (const node of document.querySelectorAll('[data-i18n-label]')) {
+    node.setAttribute('aria-label', t(node.dataset.i18nLabel));
+  }
   document.documentElement.lang = chrome.i18n.getUILanguage().split('-')[0];
 }
 
@@ -451,6 +466,8 @@ function paintSettings() {
   view('selectionAutoSave').checked = settings.selectionAutoSave === true;
   view('pauseVideo').checked = settings.pauseVideo !== false;
   view('speak').checked = Boolean(settings.speak);
+  view('listenButton').checked = settings.listenButton !== false;
+  paintMenu();
   view('compactCard').checked = settings.compactCard !== false;
   view('spaceLine').checked = settings.spaceLine === true;
   view('spaceSaves').checked = settings.spaceSaves === true;
@@ -528,6 +545,7 @@ view('subtitles').addEventListener('change', (event) => store({ subtitles: event
 view('selectionAutoSave').addEventListener('change', (event) => store({ selectionAutoSave: event.target.checked }));
 view('pauseVideo').addEventListener('change', (event) => store({ pauseVideo: event.target.checked }));
 view('speak').addEventListener('change', (event) => store({ speak: event.target.checked }));
+view('listenButton').addEventListener('change', (event) => store({ listenButton: event.target.checked }));
 view('compactCard').addEventListener('change', (event) => store({ compactCard: event.target.checked }));
 /// Both follow-up questions belong to the space key: there is nothing to ask
 /// about a key that is switched off.
@@ -599,6 +617,292 @@ view('buttonMode').addEventListener('click', async (event) => {
   paintSettings();
 });
 
+// ---- the toolbar menu -------------------------------------------------------
+//
+// Which quick settings the menu behind the toolbar icon shows, and in what
+// order. Dragging by the grip and the two arrows do the same thing; the arrows
+// are there for a keyboard, and for a trackpad that makes dragging a chore.
+
+const GRIP = '<svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
+const ARROW_UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
+const ARROW_DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+
+async function storeMenu(menu, focusId, focusWhich) {
+  await store({ quickMenu: menu });
+  paintMenu();
+  // Keep the keyboard where it was after the list is redrawn.
+  if (focusId) view('menuList').querySelector(`li[data-id="${focusId}"] .${focusWhich}`)?.focus();
+}
+
+function moveBlock(id, to) {
+  const menu = snQuickMenu(settings);
+  const from = menu.findIndex((item) => item.id === id);
+  if (from < 0) return menu;
+  const [item] = menu.splice(from, 1);
+  menu.splice(Math.max(0, Math.min(menu.length, to)), 0, item);
+  return menu;
+}
+
+let dragged = null;
+
+function paintMenu() {
+  const list = view('menuList');
+  const names = new Map(snQuickBlocks().map((block) => [block.id, block.label]));
+  const menu = snQuickMenu(settings);
+  list.textContent = '';
+  menu.forEach((item, index) => {
+    const row = document.createElement('li');
+    row.dataset.id = item.id;
+    row.classList.toggle('off', !item.on);
+    row.draggable = true;
+    row.innerHTML = `
+      <span class="grip" title="${t('optMenuHelp').replace(/"/g, '&quot;')}">${GRIP}</span>
+      <span class="menu-name"></span>
+      <button class="menu-move up" type="button">${ARROW_UP}</button>
+      <button class="menu-move down" type="button">${ARROW_DOWN}</button>
+      <label class="switch"><input type="checkbox" /><i></i></label>`;
+    const name = names.get(item.id) || item.id;
+    row.querySelector('.menu-name').textContent = name;
+    const up = row.querySelector('.up');
+    const down = row.querySelector('.down');
+    up.title = t('optMenuUp');
+    up.setAttribute('aria-label', `${t('optMenuUp')}: ${name}`);
+    down.title = t('optMenuDown');
+    down.setAttribute('aria-label', `${t('optMenuDown')}: ${name}`);
+    up.disabled = index === 0;
+    down.disabled = index === menu.length - 1;
+    up.addEventListener('click', () => storeMenu(moveBlock(item.id, index - 1), item.id, index - 1 === 0 ? 'down' : 'up'));
+    down.addEventListener('click', () => storeMenu(moveBlock(item.id, index + 1), item.id, index + 1 === menu.length - 1 ? 'up' : 'down'));
+    const box = row.querySelector('input');
+    box.checked = item.on;
+    box.setAttribute('aria-label', name);
+    box.addEventListener('change', () => {
+      const next = snQuickMenu(settings).map((other) => (other.id === item.id ? { ...other, on: box.checked } : other));
+      storeMenu(next);
+    });
+
+    row.addEventListener('dragstart', (event) => {
+      // Only the grip starts a drag; anywhere else a press is a press.
+      if (dragged !== item.id) {
+        event.preventDefault();
+        return;
+      }
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', item.id);
+      row.classList.add('dragging');
+    });
+    row.querySelector('.grip').addEventListener('pointerdown', () => { dragged = item.id; });
+    row.addEventListener('dragend', () => {
+      dragged = null;
+      for (const other of list.children) other.classList.remove('dragging', 'over-before', 'over-after');
+    });
+    row.addEventListener('dragover', (event) => {
+      if (!dragged || dragged === item.id) return;
+      event.preventDefault();
+      const box = row.getBoundingClientRect();
+      const after = event.clientY > box.top + box.height / 2;
+      row.classList.toggle('over-after', after);
+      row.classList.toggle('over-before', !after);
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('over-before', 'over-after'));
+    row.addEventListener('drop', (event) => {
+      event.preventDefault();
+      const moving = dragged;
+      const after = row.classList.contains('over-after');
+      row.classList.remove('over-before', 'over-after');
+      if (!moving || moving === item.id) return;
+      const order = snQuickMenu(settings).map((other) => other.id).filter((id) => id !== moving);
+      const target = order.indexOf(item.id) + (after ? 1 : 0);
+      storeMenu(moveBlock(moving, target));
+    });
+    list.appendChild(row);
+  });
+}
+
+// Whatever is pressed down without moving is not a drag.
+document.addEventListener('pointerup', () => { setTimeout(() => { dragged = null; }, 0); });
+
+// ---- voices -----------------------------------------------------------------
+
+const uiLanguage = chrome.i18n.getUILanguage();
+let allVoices = [];
+
+function languageName(code) {
+  try {
+    const name = new Intl.DisplayNames([uiLanguage], { type: 'language' }).of(code);
+    return name ? name.charAt(0).toLocaleUpperCase(uiLanguage) + name.slice(1) : code;
+  } catch (_) {
+    return code;
+  }
+}
+
+/// "Microsoft زارية Online (Natural) - Arabic (Saudi Arabia)" is a lot of name
+/// for a dropdown: the person and the accent are what tell voices apart. The
+/// name is isolated so an Arabic or Hebrew one does not reorder the line.
+function voiceLabel(voice) {
+  if (voice.id === SN_GOOGLE_VOICE) return t('optVoiceGoogle');
+  if (voice.id === SN_PREMIUM_VOICE) return t('optVoicePremium');
+  const microsoft = voice.id.match(/^Microsoft (.+?)(?: Online \(Natural\))? - (.+)$/);
+  if (microsoft) return `⁨${microsoft[1]}⁩ — ${microsoft[2]}`;
+  const region = snLangTag(voice.lang);
+  return region && !voice.id.includes(region) ? `⁨${voice.id}⁩ · ${region}` : voice.id;
+}
+
+/// Every language something here can say, named in the reader's language.
+function paintVoiceLanguages(selected) {
+  const codes = new Set([...SN_GOOGLE_LANGS, ...(accountPlan === 'pro' ? SN_PREMIUM_LANGS : [])]);
+  for (const voice of allVoices) {
+    const base = snLangBase(voice.lang);
+    if (base) codes.add(base);
+  }
+  const select = view('voiceLang');
+  select.textContent = '';
+  for (const code of [...codes].sort((a, b) => languageName(a).localeCompare(languageName(b), uiLanguage))) {
+    const option = document.createElement('option');
+    option.value = code;
+    option.textContent = languageName(code);
+    select.appendChild(option);
+  }
+  select.value = codes.has(selected) ? selected : 'en';
+}
+
+function paintVoices() {
+  const lang = view('voiceLang').value;
+  if (!lang) return; // the list has not been read yet
+  const ranked = snRankVoices(allVoices, lang, accountPlan === 'pro');
+  const select = view('voiceName');
+  select.textContent = '';
+  const now = view('voiceNow');
+  if (!ranked.length) {
+    select.disabled = true;
+    view('voiceTry').disabled = true;
+    now.textContent = t('listenNoVoice');
+    now.hidden = false;
+    return;
+  }
+  select.disabled = false;
+  view('voiceTry').disabled = false;
+  const auto = document.createElement('option');
+  auto.value = 'auto';
+  auto.textContent = t('optVoiceAuto', voiceLabel(ranked[0]));
+  select.appendChild(auto);
+  for (const voice of ranked) {
+    const option = document.createElement('option');
+    option.value = voice.id;
+    option.textContent = voiceLabel(voice);
+    select.appendChild(option);
+  }
+  const chosen = settings.voices?.[lang];
+  select.value = chosen && ranked.some((voice) => voice.id === chosen) ? chosen : 'auto';
+  // Where the voice here is not a natural one, say how to get one: Pro gives
+  // Microsoft's natural voice in every browser; Edge has them built in.
+  const best = select.value === 'auto' ? ranked[0] : ranked.find((voice) => voice.id === select.value);
+  const inEdge = navigator.userAgent.includes('Edg/');
+  const natural = best && best.score >= 100;
+  const proHelps = accountPlan !== 'pro' && SN_PREMIUM_LANGS.has(lang);
+  now.textContent = proHelps ? t('optVoiceProTip') : t('optVoiceEdgeTip');
+  now.hidden = natural || accountPlan === 'pro' || (!proHelps && inEdge);
+}
+
+let accountPlan = 'free';
+
+async function loadVoices() {
+  accountPlan = (await chrome.storage.local.get('plan')).plan || 'free';
+  try {
+    // Chromium's voice engine, or - in Firefox, which has none - the same
+    // Web Speech voices the background speaks with.
+    allVoices = chrome.tts?.getVoices
+      ? (await chrome.tts.getVoices()).map((voice) => ({ ...voice, name: voice.voiceName }))
+      : speechSynthesis.getVoices().map((voice) => ({
+        voiceName: voice.name, name: voice.name, lang: voice.lang, remote: !voice.localService,
+      }));
+  } catch (_) {
+    allVoices = [];
+  }
+  // The language last listened to is the one somebody is learning, so the
+  // list opens on it.
+  const { lastSpeechLang } = await chrome.storage.local.get('lastSpeechLang');
+  paintVoiceLanguages(view('voiceLang').value || lastSpeechLang || 'en');
+  paintVoices();
+}
+
+// The browser fills its voice list lazily; a list read too early is short.
+// Asking once is what makes it start.
+if ('speechSynthesis' in window) {
+  speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  speechSynthesis.getVoices();
+}
+
+// The toolbar menu changes the same settings while this page may be open.
+// Without this, the next change made here would write the old values back.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || !changes.settings) return;
+  const next = { ...SN_DEFAULTS, ...(changes.settings.newValue ?? {}) };
+  // Our own write coming back: redrawing would only lose the keyboard focus.
+  if (JSON.stringify(next) === JSON.stringify(settings)) return;
+  settings = next;
+  paintSettings();
+  paintVoices();
+});
+
+view('voiceLang').addEventListener('change', paintVoices);
+view('voiceName').addEventListener('change', async () => {
+  const lang = view('voiceLang').value;
+  const voices = { ...(settings.voices ?? {}) };
+  if (view('voiceName').value === 'auto') delete voices[lang];
+  else voices[lang] = view('voiceName').value;
+  await store({ voices });
+  paintVoices();
+});
+view('voiceTry').addEventListener('click', async () => {
+  const lang = view('voiceLang').value;
+  const button = view('voiceTry');
+  button.disabled = true;
+  const reply = await chrome.runtime.sendMessage({
+    type: 'speak', text: snVoiceSample(lang), lang, voice: view('voiceName').value,
+  }).catch(() => null);
+  button.disabled = false;
+  if (!reply?.ok) return flash(reply?.error === 'no-voice' ? t('listenNoVoice') : t('failed'));
+  // Director's Cut's natural voice was meant to answer and another did.
+  const notes = {
+    speech_day_full: t('voiceDayFull'), speech_unavailable: t('voiceUnavailable'),
+    no_voice: t('voiceNoNatural'), pro_required: t('voiceProEnded'),
+  };
+  if (notes[reply.data?.notice]) flash(notes[reply.data.notice], 4200);
+});
+
+// ---- where you are on the page ------------------------------------------------
+//
+// The section being read is marked in the list on the left: the one whose top
+// is nearest above the upper third of the window.
+function markSection() {
+  const links = [...document.querySelectorAll('#nav a')];
+  const line = window.innerHeight * 0.32;
+  let current = links[0];
+  for (const link of links) {
+    const section = document.querySelector(link.getAttribute('href'));
+    if (section && section.getBoundingClientRect().top <= line) current = link;
+  }
+  // Scrolled to the very end: the last section is the one in view.
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = links.at(-1);
+  for (const link of links) {
+    const on = link === current;
+    link.classList.toggle('on', on);
+    if (on) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+  // On a narrow screen the list is a strip; keep the marked one in it.
+  if (current && matchMedia('(max-width: 900px)').matches) {
+    current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+}
+let marking = 0;
+addEventListener('scroll', () => {
+  cancelAnimationFrame(marking);
+  marking = requestAnimationFrame(markSection);
+}, { passive: true });
+addEventListener('resize', markSection);
+
 // Anki reads plain tab-separated text, so the server hands back a file the
 // browser can download without anything in between.
 view('export').addEventListener('click', async (event) => {
@@ -620,5 +924,9 @@ view('export').addEventListener('click', async (event) => {
   settings = await snLoadSettings();
   paintSettings();
   paintAccount();
+  loadVoices();
   document.documentElement.classList.remove('loading');
+  markSection();
+  // Opened from the menu's own "customize" link.
+  if (location.hash === '#menu') setTimeout(() => view('menu').scrollIntoView({ block: 'start' }), 250);
 })();

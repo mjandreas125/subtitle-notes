@@ -26,7 +26,7 @@ for (const name of readdirSync(here)) {
   // t('key'), chrome.i18n.getMessage('key'), data-i18n="key", __MSG_key__
   for (const match of source.matchAll(/\bt\(\s*'([A-Za-z0-9_]+)'/g)) wanted.add(match[1]);
   for (const match of source.matchAll(/getMessage\(\s*'([A-Za-z0-9_]+)'/g)) wanted.add(match[1]);
-  for (const match of source.matchAll(/data-i18n="([A-Za-z0-9_]+)"/g)) wanted.add(match[1]);
+  for (const match of source.matchAll(/data-i18n(?:-label)?="([A-Za-z0-9_]+)"/g)) wanted.add(match[1]);
   for (const match of source.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)) wanted.add(match[1]);
 }
 
